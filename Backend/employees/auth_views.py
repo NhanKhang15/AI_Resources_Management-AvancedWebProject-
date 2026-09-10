@@ -102,10 +102,23 @@ def register_view(request):
     )
 
 
-@api_view(['GET'])
+@api_view(['GET', 'PATCH'])
 def me_view(request):
     employee = getattr(request.user, 'employee', None)
     if employee is None:
         return Response({'detail': 'Tài khoản chưa được gắn với nhân viên nào'}, status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'PATCH':
+        data = request.data
+        update_fields = []
+        if data.get('avatar_url'):
+            employee.avatar_url = data['avatar_url']
+            update_fields.append('avatar_url')
+        for field in ('phone', 'zalo', 'address', 'dependents', 'hobbies', 'dreams'):
+            if field in data:
+                setattr(employee, field, data[field] or '')
+                update_fields.append(field)
+        if update_fields:
+            employee.save(update_fields=update_fields)
 
     return Response(EmployeeSerializer(employee).data)

@@ -10,6 +10,9 @@ import { TasksPage } from "./app/TasksPage";
 import { ProjectsPage } from "./app/ProjectsPage";
 import { CalendarPage } from "./app/CalendarPage";
 import { EventsPage } from "./app/EventsPage";
+import { EventDetailPage } from "./app/EventDetailPage";
+import { EventManagePage } from "./app/EventManagePage";
+import { PublicEventPage } from "./app/PublicEventPage";
 import { MeetingRecorderPage } from "./features/meetings/MeetingRecorderPage";
 import { WikiPage } from "./app/WikiPage";
 import { OkrPage } from "./app/OkrPage";
@@ -48,6 +51,7 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/apply/:token" element={<ApplyPage />} />
+          <Route path="/e/:slug" element={<PublicEventPage />} />
 
           <Route element={<RequireAuth />}>
             <Route path="/assistant" element={<AssistantPage />} />
@@ -57,6 +61,8 @@ function App() {
             <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/meetings/recorder" element={<MeetingRecorderPage />} />
             <Route path="/events" element={<EventsPage />} />
+            <Route path="/events/:id" element={<EventDetailPage />} />
+            <Route path="/events/:id/manage" element={<EventManagePage />} />
             <Route path="/wiki" element={<WikiPage />} />
             <Route path="/okr" element={<OkrPage />} />
             <Route path="/time" element={<TimeTrackingPage />} />

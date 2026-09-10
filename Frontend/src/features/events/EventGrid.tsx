@@ -1,9 +1,9 @@
-import type { EventItem } from "../../types/events";
+import type { CommunityEventItem } from "../../api/communityEvents";
 import { EventCard } from "./EventCard";
 
 export interface EventGridProps {
-  events: EventItem[];
-  onSelectEvent?: (event: EventItem) => void;
+  events: CommunityEventItem[];
+  onSelectEvent?: (event: CommunityEventItem) => void;
 }
 
 export function EventGrid({ events, onSelectEvent }: EventGridProps) {

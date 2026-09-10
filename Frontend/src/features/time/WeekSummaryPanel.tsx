@@ -1,13 +1,18 @@
 import { Panel } from "../../components/ui/Panel";
 import { Button } from "../../components/ui/Button";
-import type { TimeLogEntry } from "../../types/timeTracking";
+import type { TimeLogItem } from "../../api/timeTracking";
 
 export interface WeekSummaryPanelProps {
   weekLabel: string;
-  logs: TimeLogEntry[];
+  logs: TimeLogItem[];
   onPrevWeek: () => void;
   onThisWeek: () => void;
   onNextWeek: () => void;
+}
+
+function formatDateVi(iso: string): string {
+  const [y, m, d] = iso.split("-");
+  return `${d}/${m}/${y}`;
 }
 
 export function WeekSummaryPanel({ weekLabel, logs, onPrevWeek, onThisWeek, onNextWeek }: WeekSummaryPanelProps) {
@@ -33,8 +38,8 @@ export function WeekSummaryPanel({ weekLabel, logs, onPrevWeek, onThisWeek, onNe
       ) : (
         logs.map((l) => (
           <div key={l.id} className="dash-row">
-            <div className="dash-row-title">{l.taskName}{l.note ? ` — ${l.note}` : ""}</div>
-            <span className="muted" style={{ fontSize: 12.5 }}>{l.date}</span>
+            <div className="dash-row-title">{l.task_name}{l.note ? ` — ${l.note}` : ""}</div>
+            <span className="muted" style={{ fontSize: 12.5 }}>{formatDateVi(l.log_date)}</span>
             <b style={{ fontSize: 13 }}>{Math.floor(l.minutes / 60)}h{l.minutes % 60}m</b>
           </div>
         ))

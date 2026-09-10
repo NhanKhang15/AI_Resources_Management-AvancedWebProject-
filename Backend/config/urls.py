@@ -5,16 +5,29 @@ from companies import views as company_views
 from projects import views as project_views
 from tasks import views as task_views
 from tasks import templates_views as task_templates_views
+from tasks import time_views as task_time_views
+from tasks import report_views as task_report_views
 from employees import views as employee_views
 from employees import auth_views as employee_auth_views
 from employees import scoring_views
 from events import views as event_views
+from events import community_views as community_event_views
 from meetings import views as meeting_views
 from integrations import views as integrations_views
 from assistant import views as assistant_views
 from proposals import views as proposal_views
 from clients import views as client_views
 from recruitment import views as recruitment_views
+from wiki import views as wiki_views
+from okr import views as okr_views
+from payroll import views as payroll_views
+from performance import views as performance_views
+from offboarding import views as offboarding_views
+from finance import views as finance_views
+from documents import views as documents_views
+from leave import views as leave_views
+from attendance import views as attendance_views
+from automations import views as automations_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -29,6 +42,7 @@ urlpatterns = [
     path('api/companies/options/', company_views.company_options, name='company_options'),
     path('api/companies/create-with-folder/', company_views.create_company_with_folder, name='create_company_with_folder'),
     path('api/companies/sync-drive/', company_views.sync_drive_view, name='sync_drive'),
+    path('api/statistics/overview/', company_views.statistics_overview, name='statistics_overview'),
     path('api/companies/<str:pk>/alert-settings/', company_views.company_alert_settings, name='company_alert_settings'),
     path('api/companies/<str:pk>/', company_views.delete_company, name='delete_company'),
     path('api/projects/', project_views.create_project, name='create_project'),
@@ -40,6 +54,11 @@ urlpatterns = [
     path('api/tasks/department/', task_views.department_tasks_view, name='department_tasks'),
     path('api/tasks/reorder/', task_views.reorder_tasks, name='reorder_tasks'),
     path('api/tasks/<str:task_id>/checklist/', task_views.task_checklist, name='task_checklist'),
+    path('api/tasks/<str:pk>/remind/', task_views.task_remind_view, name='task_remind'),
+    path('api/time-logs/', task_time_views.time_logs_view, name='time_logs'),
+    path('api/time-logs/<str:pk>/', task_time_views.time_log_detail_view, name='time_log_detail'),
+    path('api/reports/work-summary/', task_report_views.work_report_view, name='work_report'),
+    path('api/reports/send/', task_report_views.send_work_report_view, name='send_work_report'),
     path('api/tasks/<str:pk>/', task_views.task_detail, name='task_detail'),
     path('api/task-assignments/', task_views.create_task_assignment, name='create_task_assignment'),
     path('api/checklist-items/<str:pk>/', task_views.checklist_item_detail, name='checklist_item_detail'),
@@ -82,11 +101,47 @@ urlpatterns = [
     # Công khai — trang ứng tuyển không đăng nhập (xem recruitment.views)
     path('api/recruitment/public/<str:token>/', recruitment_views.public_job_posting_view, name='public_job_posting'),
     path('api/recruitment/public/<str:token>/apply/', recruitment_views.public_apply_view, name='public_apply'),
+    path('api/wiki/pages/', wiki_views.wiki_pages_view, name='wiki_pages'),
+    path('api/wiki/pages/<str:pk>/', wiki_views.wiki_page_detail_view, name='wiki_page_detail'),
+    path('api/wiki/ai-assist/', wiki_views.wiki_ai_assist_view, name='wiki_ai_assist'),
+    path('api/okr/objectives/', okr_views.objectives_view, name='objectives'),
+    path('api/okr/objectives/<str:pk>/', okr_views.objective_detail_view, name='objective_detail'),
+    path('api/okr/objectives/<str:pk>/key-results/', okr_views.key_results_view, name='key_results'),
+    path('api/okr/key-results/<str:pk>/', okr_views.key_result_detail_view, name='key_result_detail'),
+    path('api/payroll/payslips/', payroll_views.payslips_view, name='payslips'),
+    path('api/payroll/payslips/<str:pk>/decide/', payroll_views.payslip_decide_view, name='payslip_decide'),
+    path('api/payroll/summary/', payroll_views.payroll_summary_view, name='payroll_summary'),
+    path('api/performance/team/', performance_views.team_performance_view, name='team_performance'),
+    path('api/performance/reviews/', performance_views.submit_review_view, name='submit_performance_review'),
+    path('api/offboarding/records/', offboarding_views.offboarding_records_view, name='offboarding_records'),
+    path('api/offboarding/process/', offboarding_views.process_offboarding_view, name='process_offboarding'),
+    path('api/finance/entries/', finance_views.finance_entries_view, name='finance_entries'),
+    path('api/finance/summary/', finance_views.finance_summary_view, name='finance_summary'),
+    path('api/finance/ai-analyze/', finance_views.finance_ai_analyze_view, name='finance_ai_analyze'),
+    path('api/documents/', documents_views.employee_documents_view, name='employee_documents'),
+    path('api/leave/requests/', leave_views.leave_requests_view, name='leave_requests'),
+    path('api/leave/requests/<str:pk>/decide/', leave_views.leave_decide_view, name='leave_decide'),
+    path('api/leave/balance/', leave_views.leave_balance_view, name='leave_balance'),
+    path('api/attendance/today/', attendance_views.attendance_today_view, name='attendance_today'),
+    path('api/attendance/check-in/', attendance_views.attendance_check_in_view, name='attendance_check_in'),
+    path('api/attendance/check-out/', attendance_views.attendance_check_out_view, name='attendance_check_out'),
+    path('api/attendance/history/', attendance_views.attendance_history_view, name='attendance_history'),
+    path('api/automations/workflows/', automations_views.workflows_view, name='workflows'),
+    path('api/automations/workflows/<str:pk>/', automations_views.workflow_detail_view, name='workflow_detail'),
+    path('api/automations/workflows/<str:pk>/run/', automations_views.run_workflow_view, name='run_workflow'),
+    path('api/automations/suggest-name/', automations_views.suggest_workflow_name_view, name='suggest_workflow_name'),
 
     # Events & Drivers
     path('api/events/', event_views.get_events, name='get_events'),
     path('api/events/create/', event_views.create_event_view, name='create_event'),
     path('api/events/<str:pk>/', event_views.event_detail_view, name='event_detail'),
+    path('api/community-events/', community_event_views.community_events_view, name='community_events'),
+    path('api/community-events/public/<str:slug>/', community_event_views.public_community_event_view, name='public_community_event'),
+    path('api/community-events/public/<str:slug>/register/', community_event_views.public_community_event_register_view, name='public_community_event_register'),
+    path('api/community-events/<str:pk>/', community_event_views.community_event_detail_view, name='community_event_detail'),
+    path('api/community-events/<str:pk>/register/', community_event_views.community_event_register_view, name='community_event_register'),
+    path('api/community-events/<str:pk>/registrations/', community_event_views.community_event_registrations_view, name='community_event_registrations'),
+    path('api/community-events/registrations/<str:pk>/checkin/', community_event_views.registration_checkin_view, name='community_event_checkin'),
     path('api/drivers/', event_views.get_drivers, name='get_drivers'),
 
     # Notifications
@@ -104,6 +159,7 @@ urlpatterns = [
 
     # AI settings (module AI dùng chung)
     path('api/settings/ai/', integrations_views.ai_settings_view, name='ai_settings'),
+    path('api/settings/integrations/', integrations_views.company_integration_settings_view, name='company_integration_settings'),
     path('api/activity/', integrations_views.recent_activity_view, name='recent_activity'),
     path('api/integrations/google-drive/config/', integrations_views.google_drive_config_view, name='google_drive_config'),
     path('api/integrations/google-drive/oauth/start/', integrations_views.google_drive_oauth_start_view, name='google_drive_oauth_start'),

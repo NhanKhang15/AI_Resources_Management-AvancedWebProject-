@@ -1,36 +1,79 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Button } from "../components/ui/Button";
 import { WikiPageList } from "../features/wiki/WikiPageList";
 import { WikiPageView } from "../features/wiki/WikiPageView";
+import { WikiPageEditor, type WikiPageDraft } from "../features/wiki/WikiPageEditor";
 import { useToast } from "../components/ui/Toast";
-import { currentUser } from "../mocks/user";
-import { mockWikiPages } from "../mocks/wiki";
-import type { WikiPage as WikiPageItem } from "../types/wiki";
 import { useAuth } from "../auth/AuthContext";
+import { getWikiPages, createWikiPage, updateWikiPage, deleteWikiPage, type WikiPageItem } from "../api/wiki";
+
+type Mode = { kind: "view" } | { kind: "new"; parentId: string | null } | { kind: "edit" };
 
 export function WikiPage() {
-  const [pages, setPages] = useState<WikiPageItem[]>(mockWikiPages);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const { showToast } = useToast();
   const { employee } = useAuth();
+  const companyId = employee?.companies?.[0]?.id ?? null;
+  const { showToast } = useToast();
 
-  function handleCreate() {
-    const title = window.prompt("Tên trang mới:");
-    if (!title || !title.trim()) return;
-    const page: WikiPageItem = {
-      id: `wiki-${Date.now()}`,
-      title: `📄 ${title.trim()}`,
-      content: "Trang mới — bắt đầu soạn nội dung ở đây.",
-      author: employee?.full_name || currentUser.name,
-      updatedAt: new Date().toLocaleDateString("vi-VN"),
-    };
-    setPages((prev) => [page, ...prev]);
-    setSelectedId(page.id);
-    showToast("Đã tạo trang mới", "success");
-  }
+  const [pages, setPages] = useState<WikiPageItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [mode, setMode] = useState<Mode>({ kind: "view" });
+
+  useEffect(() => {
+    if (!companyId) return;
+    getWikiPages(companyId)
+      .then(setPages)
+      .catch(() => showToast("Không tải được danh sách trang", "danger"))
+      .finally(() => setLoading(false));
+  }, [companyId, showToast]);
 
   const selected = pages.find((p) => p.id === selectedId) ?? null;
+
+  function handleSelect(page: WikiPageItem) {
+    setSelectedId(page.id);
+    setMode({ kind: "view" });
+  }
+
+  function handleCreateNew() {
+    setSelectedId(null);
+    setMode({ kind: "new", parentId: null });
+  }
+
+  function handleAddChild() {
+    if (!selected) return;
+    setMode({ kind: "new", parentId: selected.id });
+  }
+
+  async function handleSaveDraft(draft: WikiPageDraft) {
+    if (!companyId) return;
+    if (mode.kind === "new") {
+      const page = await createWikiPage(companyId, { ...draft });
+      setPages((prev) => [...prev, page]);
+      setSelectedId(page.id);
+      setMode({ kind: "view" });
+      showToast("Đã tạo trang mới", "success");
+    } else if (mode.kind === "edit" && selected) {
+      const updated = await updateWikiPage(selected.id, draft);
+      setPages((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+      setMode({ kind: "view" });
+      showToast("Đã lưu thay đổi", "success");
+    }
+  }
+
+  async function handleDelete() {
+    if (!selected) return;
+    if (!window.confirm(`Xoá trang "${selected.title}"?`)) return;
+    try {
+      await deleteWikiPage(selected.id);
+      setPages((prev) => prev.filter((p) => p.id !== selected.id && p.parent_id !== selected.id));
+      setSelectedId(null);
+      setMode({ kind: "view" });
+      showToast("Đã xoá trang", "default");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Xoá trang thất bại", "danger");
+    }
+  }
 
   return (
     <AppShellPage initialNavId="wiki">
@@ -39,15 +82,44 @@ export function WikiPage() {
           <h1>📚 Tài liệu / Wiki</h1>
           <p className="page-sub">Kho tri thức nội bộ — quy trình, SOP, ghi chú. Soạn bằng markdown, lồng trang, AI hỗ trợ viết.</p>
         </div>
-        <Button variant="primary" onClick={handleCreate}>
+        <Button variant="primary" onClick={handleCreateNew}>
           ✨ Tạo trang
         </Button>
       </div>
 
-      <div style={{ display: "flex", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
-        <WikiPageList pages={pages} selectedId={selectedId} onSelect={(p) => setSelectedId(p.id)} />
-        <WikiPageView page={selected} onCreateNew={handleCreate} />
-      </div>
+      {loading ? (
+        <p className="muted">Đang tải...</p>
+      ) : (
+        <div style={{ display: "flex", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
+          <WikiPageList pages={pages} selectedId={selectedId} onSelect={handleSelect} />
+
+          {mode.kind === "new" ? (
+            <WikiPageEditor
+              isNew
+              initial={{ icon: "📄", title: "", content: "", parent_id: mode.parentId, is_public: true }}
+              otherPages={pages}
+              onSave={handleSaveDraft}
+              onCancel={() => setMode({ kind: "view" })}
+            />
+          ) : mode.kind === "edit" && selected ? (
+            <WikiPageEditor
+              isNew={false}
+              initial={{ icon: selected.icon, title: selected.title, content: selected.content, parent_id: selected.parent_id, is_public: selected.is_public }}
+              otherPages={pages.filter((p) => p.id !== selected.id)}
+              onSave={handleSaveDraft}
+              onCancel={() => setMode({ kind: "view" })}
+              onDelete={handleDelete}
+            />
+          ) : (
+            <WikiPageView
+              page={selected}
+              onCreateNew={handleCreateNew}
+              onEdit={() => setMode({ kind: "edit" })}
+              onAddChild={handleAddChild}
+            />
+          )}
+        </div>
+      )}
     </AppShellPage>
   );
 }

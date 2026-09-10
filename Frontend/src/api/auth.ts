@@ -13,8 +13,14 @@ export interface AuthEmployee {
   full_name: string;
   email: string;
   phone: string | null;
+  zalo: string | null;
   avatar_url: string | null;
+  address: string;
+  dependents: string;
+  hobbies: string;
+  dreams: string;
   position_title: string | null;
+  department: string | null;
   is_active: boolean;
   companies: EmployeeCompanyRef[];
   rating: number;
@@ -48,4 +54,20 @@ export function register(fullName: string, email: string, password: string): Pro
 
 export function getMe(): Promise<AuthEmployee> {
   return apiFetch<AuthEmployee>("/auth/me/");
+}
+
+export function updateMyAvatar(avatarUrl: string): Promise<AuthEmployee> {
+  return apiFetch<AuthEmployee>("/auth/me/", {
+    method: "PATCH",
+    body: JSON.stringify({ avatar_url: avatarUrl }),
+  });
+}
+
+export function updateMyProfile(data: Partial<{
+  phone: string; zalo: string; address: string; dependents: string; hobbies: string; dreams: string;
+}>): Promise<AuthEmployee> {
+  return apiFetch<AuthEmployee>("/auth/me/", {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
 }

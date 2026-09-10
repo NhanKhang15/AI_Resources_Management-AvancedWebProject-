@@ -65,6 +65,7 @@ class Task(models.Model):
     is_problem = models.BooleanField(default=False)
     can_automate = models.BooleanField(default=False)
     effort_points = models.IntegerField(null=True, blank=True, choices=EFFORT_CHOICES)
+    estimate_hours = models.FloatField(null=True, blank=True, help_text='Số giờ ước lượng để hoàn thành (Chấm giờ)')
     notes = models.TextField(blank=True, default='')
     drive_file_id = models.CharField(max_length=255, null=True, blank=True)
     drive_file_url = models.CharField(max_length=500, null=True, blank=True)
@@ -195,3 +196,22 @@ class TaskDependency(models.Model):
 
     def __str__(self):
         return f"{self.task.name} phụ thuộc {self.depends_on.name}"
+
+
+class TimeLog(models.Model):
+    """1 lượt log công (Chấm giờ) — bấm giờ tự động hoặc nhập tay, gắn vào 1 Task
+    thật của nhân viên (không phải task rời)."""
+    id = models.CharField(max_length=36, primary_key=True, default=uuid.uuid4, editable=False)
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name='time_logs')
+    employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name='time_logs')
+    minutes = models.PositiveIntegerField()
+    log_date = models.DateField()
+    note = models.CharField(max_length=255, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'time_logs'
+        ordering = ['-log_date', '-created_at']
+
+    def __str__(self):
+        return f"{self.employee.full_name} · {self.task.name} · {self.minutes}p"

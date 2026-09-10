@@ -1,16 +1,37 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Button } from "../components/ui/Button";
 import { EventGrid } from "../features/events/EventGrid";
-import { CreateEventModal } from "../features/events/CreateEventModal";
+import { CreateEventModal, type CreateEventData } from "../features/events/CreateEventModal";
 import { useToast } from "../components/ui/Toast";
-import { mockEvents } from "../mocks/events";
-import type { EventItem } from "../types/events";
+import { useAuth } from "../auth/AuthContext";
+import { getCommunityEvents, createCommunityEvent, type CommunityEventItem } from "../api/communityEvents";
 
 export function EventsPage() {
-  const [events, setEvents] = useState<EventItem[]>(mockEvents);
-  const [modalOpen, setModalOpen] = useState(false);
+  const { employee } = useAuth();
+  const companyId = employee?.companies?.[0]?.id ?? null;
+  const navigate = useNavigate();
   const { showToast } = useToast();
+
+  const [events, setEvents] = useState<CommunityEventItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!companyId) return;
+    getCommunityEvents(companyId)
+      .then(setEvents)
+      .catch(() => showToast("Không tải được danh sách sự kiện", "danger"))
+      .finally(() => setLoading(false));
+  }, [companyId, showToast]);
+
+  async function handleCreate(data: CreateEventData) {
+    if (!companyId) return;
+    const event = await createCommunityEvent(companyId, data);
+    setEvents((prev) => [event, ...prev]);
+    showToast("Đã tạo sự kiện mới", "success");
+  }
 
   return (
     <AppShellPage initialNavId="events">
@@ -24,16 +45,13 @@ export function EventsPage() {
         </Button>
       </div>
 
-      <EventGrid events={events} onSelectEvent={(ev) => showToast(`Xem chi tiết sự kiện: ${ev.title}`, "default")} />
+      {loading ? (
+        <p className="muted">Đang tải...</p>
+      ) : (
+        <EventGrid events={events} onSelectEvent={(ev) => navigate(`/events/${ev.id}`)} />
+      )}
 
-      <CreateEventModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        onCreate={(ev) => {
-          setEvents((prev) => [ev, ...prev]);
-          showToast("Đã tạo sự kiện mới", "success");
-        }}
-      />
+      <CreateEventModal isOpen={modalOpen} onClose={() => setModalOpen(false)} onCreate={handleCreate} />
     </AppShellPage>
   );
 }

@@ -13,7 +13,7 @@ from companies.models import Company
 from employees.models import EmployeeCompany
 from employees.services import get_employee_from_request
 from integrations.crypto import encrypt_api_key
-from integrations.models import AuditLog, CompanyAISetting, GoogleDriveConfig
+from integrations.models import AuditLog, CompanyAISetting, CompanyIntegrationSettings, GoogleDriveConfig
 from integrations.google_drive import sync_entire_tree_to_drive, verify_write_access
 from integrations.google_oauth import build_authorization_url, exchange_code_for_tokens, fetch_userinfo_email
 
@@ -310,3 +310,68 @@ def google_drive_oauth_callback_view(request):
     cfg.save()
 
     return _oauth_popup_response(True, email=email, company_id=company_id)
+
+
+def _serialize_integration_settings(company_id, setting):
+    return {
+        'company_id': company_id,
+        'google_calendar_id': setting.google_calendar_id if setting else '',
+        'is_calendar_connected': bool(setting and setting.google_calendar_id),
+        'zalo_oa_id': setting.zalo_oa_id if setting else '',
+        'has_zalo_token': bool(setting and setting.zalo_oa_token_encrypted),
+        'is_zalo_connected': bool(setting and setting.zalo_oa_id and setting.zalo_oa_token_encrypted),
+        'gsheet_id': setting.gsheet_id if setting else '',
+        'gsheet_gid': setting.gsheet_gid if setting else '0',
+        'is_gsheet_connected': bool(setting and setting.gsheet_id),
+        'mail_from': setting.mail_from if setting else '',
+        'mail_display_name': setting.mail_display_name if setting else '',
+        'mail_portal_base_url': setting.mail_portal_base_url if setting else '',
+        'is_mail_connected': bool(setting and setting.mail_from),
+    }
+
+
+@api_view(['GET', 'PATCH'])
+def company_integration_settings_view(request):
+    """Kết nối Calendar/Zalo OA/Sheet/Email — 1 dòng/công ty, cùng mẫu quyền với
+    ai_settings_view (chỉ Giám đốc/Quản lý được sửa; Google Drive dùng
+    GoogleDriveConfig + luồng OAuth riêng ở trên, không nằm trong bảng này)."""
+    current_emp = get_employee_from_request(request)
+    if current_emp is None:
+        return Response({'detail': 'Tài khoản chưa gắn với nhân viên nào'}, status=status.HTTP_403_FORBIDDEN)
+
+    company_id = request.query_params.get('company_id') or request.data.get('company_id')
+    if not company_id:
+        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+
+    setting = CompanyIntegrationSettings.objects.filter(company_id=company_id).first()
+
+    if request.method == 'GET':
+        return Response(_serialize_integration_settings(company_id, setting))
+
+    if not _is_manager(current_emp, company_id):
+        return Response({'detail': 'Chỉ Giám đốc/Quản lý mới được cấu hình kết nối'}, status=status.HTTP_403_FORBIDDEN)
+
+    if setting is None:
+        setting = CompanyIntegrationSettings(company_id=company_id)
+
+    data = request.data
+    if 'google_calendar_id' in data:
+        setting.google_calendar_id = (data.get('google_calendar_id') or '').strip()
+    if 'zalo_oa_id' in data:
+        setting.zalo_oa_id = (data.get('zalo_oa_id') or '').strip()
+    if data.get('zalo_oa_token'):
+        setting.zalo_oa_token_encrypted = encrypt_api_key(data['zalo_oa_token'])
+    if 'gsheet_id' in data:
+        setting.gsheet_id = (data.get('gsheet_id') or '').strip()
+    if 'gsheet_gid' in data:
+        setting.gsheet_gid = (data.get('gsheet_gid') or '0').strip() or '0'
+    if 'mail_from' in data:
+        setting.mail_from = (data.get('mail_from') or '').strip()
+    if 'mail_display_name' in data:
+        setting.mail_display_name = (data.get('mail_display_name') or '').strip()
+    if 'mail_portal_base_url' in data:
+        setting.mail_portal_base_url = (data.get('mail_portal_base_url') or '').strip()
+
+    setting.updated_by = current_emp
+    setting.save()
+    return Response(_serialize_integration_settings(company_id, setting))

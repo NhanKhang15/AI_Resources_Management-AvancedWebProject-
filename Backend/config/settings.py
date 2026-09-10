@@ -61,6 +61,16 @@ INSTALLED_APPS = [
     'proposals',
     'clients',
     'recruitment',
+    'wiki',
+    'okr',
+    'payroll',
+    'performance',
+    'offboarding',
+    'finance',
+    'documents',
+    'leave',
+    'attendance',
+    'automations',
 ]
 
 # Celery Configuration

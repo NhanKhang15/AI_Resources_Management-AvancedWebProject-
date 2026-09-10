@@ -11,16 +11,34 @@ MAX_TOOL_ITERATIONS = 5
 DEFAULT_TITLE = 'Cuộc trò chuyện mới'
 
 
+IMAGE_EXTENSIONS = ('.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp')
+
+
 def _to_llm_content(row):
-    """Chèn thông tin tệp đính kèm (nếu có) vào nội dung gửi cho LLM — AI chỉ
-    biết tên/link tệp, không đọc được nội dung bên trong tệp."""
+    """Chèn tệp đính kèm (nếu có) vào nội dung gửi cho LLM. Ảnh được gửi dạng
+    multimodal (image_url) để model (Gemini, có khả năng vision) đọc được chữ/nội
+    dung thật trong ảnh — các loại tệp khác AI vẫn chỉ biết tên/link, không đọc được."""
     text = row['content']
-    if row['attachment_name']:
-        note = f"\n\n[Tệp đính kèm: {row['attachment_name']}]"
-        if row['attachment_url']:
-            note += f" ({row['attachment_url']})"
-        text += note
-    return text
+    attachment_name = row['attachment_name']
+    attachment_url = row['attachment_url']
+    if not attachment_name:
+        return text
+
+    if attachment_url and attachment_name.lower().endswith(IMAGE_EXTENSIONS):
+        parts = []
+        if text:
+            parts.append({"type": "text", "text": text})
+        parts.append({
+            "type": "text",
+            "text": f"[Ảnh đính kèm: {attachment_name}] Hãy đọc nội dung/chữ viết (kể cả chữ viết tay) trong ảnh này rồi trả lời/tóm tắt theo yêu cầu.",
+        })
+        parts.append({"type": "image_url", "image_url": {"url": attachment_url}})
+        return parts
+
+    note = f"\n\n[Tệp đính kèm: {attachment_name}]"
+    if attachment_url:
+        note += f" ({attachment_url})"
+    return text + note
 
 
 def send_message(conversation, employee, user_content, attachment_url=None, attachment_name=None):

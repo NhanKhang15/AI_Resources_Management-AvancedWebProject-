@@ -57,6 +57,64 @@ class Event(models.Model):
         return f"[{self.type}] {self.title} ({self.event_date})"
 
 
+def _short_code():
+    return uuid.uuid4().hex[:6].upper()
+
+
+class CommunityEvent(models.Model):
+    """Sự kiện công ty/cộng đồng (ra mắt sản phẩm, team building...) — khác Event
+    (lịch họp/cá nhân) ở chỗ có đăng ký tham gia công khai + check-in. public_slug
+    dùng cho trang đăng ký công khai (không cần đăng nhập, xem events.community_views)."""
+    VISIBILITY_CHOICES = (('public', 'Công khai'), ('private', 'Nội bộ'))
+    STATUS_CHOICES = (('active', 'Đang diễn ra'), ('cancelled', 'Đã huỷ'))
+
+    id = models.CharField(max_length=36, primary_key=True, default=uuid.uuid4, editable=False)
+    company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name='community_events', db_column='company_id')
+    title = models.CharField(max_length=255)
+    description = models.TextField(blank=True, default='')
+    location = models.CharField(max_length=255, blank=True, default='')
+    start_at = models.DateTimeField()
+    end_at = models.DateTimeField(null=True, blank=True)
+    visibility = models.CharField(max_length=10, choices=VISIBILITY_CHOICES, default='public')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='active')
+    public_slug = models.CharField(max_length=16, unique=True, default=_short_code, editable=False)
+    host = models.ForeignKey(Employee, on_delete=models.SET_NULL, null=True, blank=True, related_name='hosted_community_events', db_column='host_id')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'community_events'
+        ordering = ['-start_at']
+
+    def __str__(self):
+        return self.title
+
+
+class EventRegistration(models.Model):
+    """1 lượt đăng ký tham gia CommunityEvent — tạo qua trang công khai (ẩn danh,
+    employee=None) hoặc tự đăng ký khi đã đăng nhập (employee được gán sẵn)."""
+    STATUS_CHOICES = (('registered', 'Sẽ tham gia'), ('cancelled', 'Đã huỷ'))
+
+    id = models.CharField(max_length=36, primary_key=True, default=uuid.uuid4, editable=False)
+    event = models.ForeignKey(CommunityEvent, on_delete=models.CASCADE, related_name='registrations', db_column='event_id')
+    employee = models.ForeignKey(Employee, on_delete=models.SET_NULL, null=True, blank=True, related_name='event_registrations', db_column='employee_id')
+    full_name = models.CharField(max_length=255)
+    email = models.EmailField(max_length=255, null=True, blank=True)
+    phone = models.CharField(max_length=50, blank=True, default='')
+    note = models.TextField(blank=True, default='')
+    ticket_code = models.CharField(max_length=12, unique=True, default=_short_code, editable=False)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='registered')
+    checked_in_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'event_registrations'
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f"{self.full_name} → {self.event.title}"
+
+
 class EventDepartmentInvite(models.Model):
     id = models.CharField(max_length=36, primary_key=True, default=uuid.uuid4, editable=False)
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='department_invites', db_column='event_id')

@@ -9,10 +9,13 @@ export interface FeatureOption {
 }
 
 export const FEATURE_OPTIONS: FeatureOption[] = [
-  { id: "task", label: "Giao việc", icon: "tasks" },
-  { id: "calendar", label: "Tạo lịch hẹn", icon: "calendar" },
-  { id: "event", label: "Tạo sự kiện", icon: "events" },
-  { id: "template", label: "Dùng mẫu việc", icon: "templates" },
+  { id: "assign_task", label: "Giao việc", icon: "tasks" },
+  { id: "create_meeting", label: "Tạo cuộc họp", icon: "calendar" },
+  { id: "personal_reminder", label: "Lịch cá nhân / nhắc", icon: "clock" },
+  { id: "create_report", label: "Tạo báo cáo", icon: "wiki" },
+  { id: "clevel_advisor", label: "Cố vấn C-level", icon: "user" },
+  { id: "today_tasks", label: "Hôm nay làm gì", icon: "dashboard" },
+  { id: "read_image", label: "Đọc ảnh / chữ viết tay", icon: "edit" },
 ];
 
 /**

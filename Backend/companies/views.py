@@ -272,3 +272,47 @@ def sync_drive_view(request):
     from integrations.google_drive import sync_entire_tree_to_drive
     res = sync_entire_tree_to_drive(company.drive_account_company_id)
     return Response(res, status=status.HTTP_200_OK if res.get('success') else status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['GET'])
+def statistics_overview(request):
+    """Bức tranh tổng quan toàn tổ chức (trang Thống kê) — đếm thật từ Employee/
+    Department/Project/Task/Proposal, không phải số liệu giả lập."""
+    from django.utils import timezone
+    from projects.models import Project
+    from tasks.models import Task
+    from proposals.models import Proposal
+    from employees.models import Employee, EmployeeDepartment
+
+    company_id = request.query_params.get('company_id')
+    if not company_id:
+        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+
+    emp_ids = list(EmployeeCompany.objects.filter(company_id=company_id).values_list('employee_id', flat=True))
+    employee_count = Employee.objects.filter(id__in=emp_ids, is_active=True, is_approved=True).count()
+    department_count = Department.objects.filter(company_id=company_id).count()
+    project_count = Project.objects.filter(company_id=company_id).count()
+
+    task_stats = Task.objects.filter(project__company_id=company_id).aggregate(
+        total=Count('id'), completed=Count('id', filter=Q(is_completed=True)),
+    )
+    task_overdue = Task.objects.filter(
+        project__company_id=company_id, is_completed=False, due_date__lt=timezone.localdate(),
+    ).count()
+    proposals_pending = Proposal.objects.filter(company_id=company_id, status='pending').count()
+
+    dept_rows = (
+        EmployeeDepartment.objects.filter(department__company_id=company_id, employee_id__in=emp_ids)
+        .values('department__name').annotate(count=Count('employee_id', distinct=True)).order_by('-count')
+    )
+
+    return Response({
+        'employee_count': employee_count,
+        'department_count': department_count,
+        'project_count': project_count,
+        'task_total': task_stats['total'] or 0,
+        'task_completed': task_stats['completed'] or 0,
+        'task_overdue': task_overdue,
+        'proposals_pending': proposals_pending,
+        'department_distribution': [{'name': r['department__name'], 'count': r['count']} for r in dept_rows],
+    })

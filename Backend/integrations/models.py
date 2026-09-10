@@ -36,6 +36,37 @@ class CompanyAISetting(models.Model):
         return f"AI settings - {self.company.name}"
 
 
+class CompanyIntegrationSettings(models.Model):
+    """Cấu hình các kết nối còn lại của trang Kết nối (Calendar/Zalo OA/Sheet/Email)
+    — 1 dòng/công ty, cùng mẫu với CompanyAISetting. Token nhạy cảm (Zalo) mã hoá
+    như api_key_encrypted; is_ai_enabled không áp dụng ở đây, is_*_connected chỉ
+    bật khi có đủ trường bắt buộc của mục đó."""
+    id = models.CharField(max_length=36, primary_key=True, default=uuid.uuid4, editable=False)
+    company = models.OneToOneField(Company, on_delete=models.CASCADE, related_name='integration_settings', db_column='company_id')
+
+    google_calendar_id = models.CharField(max_length=255, blank=True, default='')
+
+    zalo_oa_id = models.CharField(max_length=255, blank=True, default='')
+    zalo_oa_token_encrypted = models.TextField(null=True, blank=True)
+
+    gsheet_id = models.CharField(max_length=255, blank=True, default='')
+    gsheet_gid = models.CharField(max_length=50, blank=True, default='0')
+
+    mail_from = models.CharField(max_length=255, blank=True, default='')
+    mail_display_name = models.CharField(max_length=255, blank=True, default='')
+    mail_portal_base_url = models.CharField(max_length=500, blank=True, default='')
+
+    updated_by = models.ForeignKey(Employee, on_delete=models.SET_NULL, null=True, blank=True, related_name='+', db_column='updated_by')
+    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'company_integration_settings'
+
+    def __str__(self):
+        return f"Integration settings - {self.company.name}"
+
+
 class GoogleDriveConfig(models.Model):
     """Kết nối Google Drive theo TỪNG công ty gốc (pháp nhân đầu nhóm) — mỗi
     công ty đăng nhập 1 tài khoản Gmail cá nhân riêng qua OAuth (không phải

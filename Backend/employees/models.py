@@ -18,6 +18,10 @@ class Employee(models.Model):
     email = models.EmailField(max_length=255, unique=True)
     phone = models.CharField(max_length=50, null=True, blank=True)
     zalo = models.CharField(max_length=50, null=True, blank=True)
+    address = models.CharField(max_length=500, blank=True, default='')
+    dependents = models.TextField(blank=True, default='', help_text='Mỗi người phụ thuộc 1 dòng')
+    hobbies = models.CharField(max_length=500, blank=True, default='')
+    dreams = models.TextField(blank=True, default='')
     avatar_url = models.CharField(max_length=500, null=True, blank=True)
     position_title = models.CharField(max_length=255, null=True, blank=True)
     manager = models.ForeignKey(

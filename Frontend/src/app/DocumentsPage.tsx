@@ -1,45 +1,81 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Panel } from "../components/ui/Panel";
 import { Button } from "../components/ui/Button";
 import { useToast } from "../components/ui/Toast";
+import { useAuth } from "../auth/AuthContext";
+import { getEmployees, type EmployeeListItem } from "../api/employees";
+import { uploadFile } from "../api/events";
+import { getEmployeeDocuments, createEmployeeDocument, type EmployeeDocumentItem, type DocType } from "../api/documents";
 
-export interface EmployeeDoc {
-  id: string;
-  empName: string;
-  docType: string;
-  title: string;
-  note?: string;
-  createdAt: string;
-}
+const MANAGER_ROLES = ["Giám đốc", "Quản lý"];
 
 export function DocumentsPage() {
+  const { employee } = useAuth();
+  const companyId = employee?.companies?.[0]?.id ?? null;
+  const isManager = MANAGER_ROLES.includes(employee?.companies?.[0]?.role_in_company ?? "");
   const { showToast } = useToast();
-  const [selectedEmp, setSelectedEmp] = useState("Joseph Tuấn");
-  const [targetEmp, setTargetEmp] = useState("Joseph Tuấn");
-  const [docType, setDocType] = useState("Hợp đồng lao động");
+
+  const [employees, setEmployees] = useState<EmployeeListItem[]>([]);
+  const [selectedEmp, setSelectedEmp] = useState("");
+  const [docs, setDocs] = useState<EmployeeDocumentItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const [targetEmp, setTargetEmp] = useState("");
+  const [docType, setDocType] = useState<DocType>("contract");
   const [title, setTitle] = useState("");
   const [note, setNote] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
 
-  const [docs, setDocs] = useState<EmployeeDoc[]>([]);
+  useEffect(() => {
+    if (!companyId || !employee) return;
+    const self = employee.id;
+    setSelectedEmp(self);
+    setTargetEmp(self);
+    if (isManager) {
+      getEmployees(companyId, { compact: true }).then(setEmployees).catch(() => {});
+    } else {
+      setEmployees([{ id: employee.id, full_name: employee.full_name } as EmployeeListItem]);
+    }
+  }, [companyId, employee, isManager]);
 
-  function handleAddDocument(e: FormEvent) {
+  useEffect(() => {
+    if (!companyId || !selectedEmp) return;
+    setLoading(true);
+    getEmployeeDocuments(companyId, selectedEmp)
+      .then(setDocs)
+      .catch(() => showToast("Không tải được văn bản", "danger"))
+      .finally(() => setLoading(false));
+  }, [companyId, selectedEmp, showToast]);
+
+  async function handleAddDocument(e: FormEvent) {
     e.preventDefault();
-    if (!title.trim()) return;
-
-    const newDoc: EmployeeDoc = {
-      id: `doc-${Date.now()}`,
-      empName: targetEmp,
-      docType,
-      title: title.trim(),
-      note,
-      createdAt: "Hôm nay",
-    };
-
-    setDocs((prev) => [newDoc, ...prev]);
-    setTitle("");
-    setNote("");
-    showToast("Đã lưu và đính kèm văn bản thành công", "success");
+    if (!companyId || !targetEmp || !title.trim()) return;
+    setUploading(true);
+    try {
+      let fileUrl: string | null = null;
+      let fileName: string | null = null;
+      const file = fileRef.current?.files?.[0];
+      if (file) {
+        const res = await uploadFile(file);
+        fileUrl = res.url;
+        fileName = res.name;
+      }
+      const doc = await createEmployeeDocument({
+        company_id: companyId, employee_id: targetEmp, doc_type: docType,
+        title: title.trim(), file_url: fileUrl, file_name: fileName, note,
+      });
+      if (targetEmp === selectedEmp) setDocs((prev) => [doc, ...prev]);
+      setTitle("");
+      setNote("");
+      if (fileRef.current) fileRef.current.value = "";
+      showToast("Đã lưu và đính kèm văn bản thành công", "success");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Lưu văn bản thất bại", "danger");
+    } finally {
+      setUploading(false);
+    }
   }
 
   return (
@@ -47,114 +83,74 @@ export function DocumentsPage() {
       <div className="page-head">
         <h1>📂 Văn bản của tôi</h1>
         <p className="page-sub">
-          Tất cả văn bản liên quan đến bạn — hợp đồng, quyết định bổ nhiệm, khen thưởng, kỷ luật… Bấm <b>Xem</b> để đọc ngay bằng PDF viewer.
+          Tất cả văn bản liên quan đến bạn — hợp đồng, quyết định bổ nhiệm, khen thưởng, kỷ luật…
         </p>
       </div>
 
-      {/* Select Employee */}
-      <Panel>
-        <div className="panel-h">🔎 Xem hồ sơ nhân viên</div>
-        <form className="settings-form" style={{ maxWidth: 420 }}>
-          <label>
-            Nhân viên
-            <select value={selectedEmp} onChange={(e) => setSelectedEmp(e.target.value)}>
-              <option value="Joseph Tuấn">Joseph Tuấn</option>
-              <option value="Lê Xuân Huy">Lê Xuân Huy</option>
-              <option value="Trần Hữu Thành">Trần Hữu Thành</option>
-              <option value="Nguyễn Thu Lan">Nguyễn Thu Lan</option>
-            </select>
-          </label>
-        </form>
-      </Panel>
+      {isManager && (
+        <Panel>
+          <div className="panel-h">🔎 Xem hồ sơ nhân viên</div>
+          <form className="settings-form" style={{ maxWidth: 420 }} onSubmit={(e) => e.preventDefault()}>
+            <label>
+              Nhân viên
+              <select value={selectedEmp} onChange={(e) => setSelectedEmp(e.target.value)}>
+                {employees.map((emp) => (
+                  <option key={emp.id} value={emp.id}>{emp.full_name}</option>
+                ))}
+              </select>
+            </label>
+          </form>
+        </Panel>
+      )}
 
-      {/* Electronic Contracts TCVN */}
-      <Panel>
-        <div className="panel-h">📜 Hợp đồng điện tử (TCVN)</div>
-        <p className="muted" style={{ fontSize: 13, marginBottom: 10 }}>
-          Văn bản công ty soạn theo chuẩn TCVN — bấm để xem &amp; lưu PDF.
-        </p>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <Button size="sm" variant="ghost" onClick={() => showToast("Mở Hợp đồng lao động", "default")}>
-            📄 Hợp đồng lao động
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => showToast("Mở Thỏa thuận bảo mật (NDA)", "default")}>
-            🔒 Thỏa thuận bảo mật (NDA)
-          </Button>
-        </div>
-      </Panel>
-
-      {/* Documents List */}
       <Panel>
         <div className="panel-h">📄 Văn bản ({docs.length})</div>
-        {docs.length === 0 ? (
+        {loading ? (
+          <p className="muted">Đang tải...</p>
+        ) : docs.length === 0 ? (
           <p className="muted" style={{ fontSize: 13, padding: "4px 0" }}>Chưa có văn bản nào.</p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {docs.map((d) => (
               <div key={d.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", border: "1px solid var(--line)", borderRadius: 8, fontSize: 13 }}>
                 <div>
-                  <b>{d.title}</b> <span className="muted">({d.docType} · {d.empName})</span>
+                  <b>{d.title}</b> <span className="muted">({d.doc_type_label}{d.note ? ` · ${d.note}` : ""})</span>
                 </div>
-                <Button size="sm" variant="ghost" onClick={() => showToast(`Xem văn bản ${d.title}`, "default")}>
-                  📄 Xem PDF
-                </Button>
+                {d.file_url ? (
+                  <Button size="sm" variant="ghost" onClick={() => window.open(d.file_url!, "_blank")}>
+                    📄 Xem tệp
+                  </Button>
+                ) : (
+                  <span className="muted" style={{ fontSize: 12 }}>Không có tệp</span>
+                )}
               </div>
             ))}
           </div>
         )}
       </Panel>
 
-      {/* System Appointments */}
       <Panel>
-        <div className="panel-h">🎖️ Quyết định bổ nhiệm / thăng chức (hệ thống)</div>
-        <div className="table-wrap">
-          <table className="task-table">
-            <thead>
-              <tr>
-                <th>Số QĐ</th>
-                <th>Hình thức</th>
-                <th>Chức vụ</th>
-                <th>Hiệu lực</th>
-                <th style={{ width: 100 }}></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><b>01/QĐ</b></td>
-                <td>Thăng chức</td>
-                <td>CPO</td>
-                <td className="muted">2026-07-12</td>
-                <td>
-                  <Button size="sm" variant="ghost" onClick={() => showToast("Xem Quyết định", "default")}>
-                    📄 Xem QĐ
-                  </Button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </Panel>
-
-      {/* Add Document Form */}
-      <Panel>
-        <div className="panel-h">➕ Thêm văn bản cho nhân viên</div>
+        <div className="panel-h">➕ Thêm văn bản{isManager ? " cho nhân viên" : ""}</div>
         <form onSubmit={handleAddDocument} className="settings-form" style={{ maxWidth: 640 }}>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-            <label style={{ flex: 1, minWidth: 200 }}>
-              Nhân viên
-              <select value={targetEmp} onChange={(e) => setTargetEmp(e.target.value)}>
-                <option value="Joseph Tuấn">Joseph Tuấn</option>
-                <option value="Lê Xuân Huy">Lê Xuân Huy</option>
-                <option value="Nguyễn Thu Lan">Nguyễn Thu Lan</option>
-              </select>
-            </label>
+            {isManager && (
+              <label style={{ flex: 1, minWidth: 200 }}>
+                Nhân viên
+                <select value={targetEmp} onChange={(e) => setTargetEmp(e.target.value)}>
+                  {employees.map((emp) => (
+                    <option key={emp.id} value={emp.id}>{emp.full_name}</option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label style={{ flex: 1, minWidth: 200 }}>
               Loại văn bản
-              <select value={docType} onChange={(e) => setDocType(e.target.value)}>
-                <option value="Hợp đồng lao động">Hợp đồng lao động</option>
-                <option value="Quyết định bổ nhiệm">Quyết định bổ nhiệm</option>
-                <option value="Khen thưởng">Khen thưởng</option>
-                <option value="Khác">Khác</option>
+              <select value={docType} onChange={(e) => setDocType(e.target.value as DocType)}>
+                <option value="contract">Hợp đồng lao động</option>
+                <option value="appointment">Quyết định bổ nhiệm</option>
+                <option value="reward">Khen thưởng</option>
+                <option value="discipline">Kỷ luật</option>
+                <option value="other">Khác</option>
               </select>
             </label>
           </div>
@@ -172,7 +168,7 @@ export function DocumentsPage() {
 
           <label>
             Tệp (PDF khuyến nghị · doc/docx/ảnh)
-            <input type="file" accept=".pdf,.doc,.docx,image/*" />
+            <input type="file" ref={fileRef} accept=".pdf,.doc,.docx,image/*" />
           </label>
 
           <label>
@@ -180,8 +176,8 @@ export function DocumentsPage() {
             <input type="text" placeholder="Ghi chú ngắn" value={note} onChange={(e) => setNote(e.target.value)} />
           </label>
 
-          <Button variant="primary" type="submit" style={{ alignSelf: "flex-start", marginTop: 8 }}>
-            Lưu văn bản
+          <Button variant="primary" type="submit" disabled={uploading} style={{ alignSelf: "flex-start", marginTop: 8 }}>
+            {uploading ? "Đang lưu..." : "Lưu văn bản"}
           </Button>
         </form>
       </Panel>

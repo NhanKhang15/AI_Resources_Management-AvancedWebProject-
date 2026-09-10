@@ -44,10 +44,7 @@ export function HeroBanner({ user, greeting, pendingTasksCount, quote, onChangeA
       <HeroInner
         avatar={{
           avatarUrl: user.avatarUrl,
-          onChangeAvatar: (file) => {
-            onChangeAvatar?.(file);
-            showToast("Đã cập nhật ảnh đại diện", "success");
-          },
+          onChangeAvatar: (file) => onChangeAvatar?.(file),
         }}
         body={{
           dateLabel: formatVietnameseDate(now),

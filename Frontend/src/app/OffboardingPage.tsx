@@ -1,37 +1,69 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Panel } from "../components/ui/Panel";
 import { Button } from "../components/ui/Button";
 import { useToast } from "../components/ui/Toast";
+import { useAuth } from "../auth/AuthContext";
+import { getEmployees, type EmployeeListItem } from "../api/employees";
+import { getOffboardingRecords, processOffboarding, type OffboardingRecordItem, type OffboardingKind } from "../api/offboarding";
 
 export function OffboardingPage() {
+  const { employee } = useAuth();
+  const companyId = employee?.companies?.[0]?.id ?? null;
   const { showToast } = useToast();
+
+  const [employees, setEmployees] = useState<EmployeeListItem[]>([]);
+  const [history, setHistory] = useState<OffboardingRecordItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
   const [leavingUserId, setLeavingUserId] = useState("");
   const [recipientId, setRecipientId] = useState("");
-  const [kind, setKind] = useState("thoi_viec");
-  const [effectiveDate, setEffectiveDate] = useState("2026-07-28");
+  const [kind, setKind] = useState<OffboardingKind>("resignation");
+  const [effectiveDate, setEffectiveDate] = useState(new Date().toISOString().slice(0, 10));
   const [reason, setReason] = useState("");
   const [handoverNote, setHandoverNote] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const [history, setHistory] = useState<any[]>([]);
+  useEffect(() => {
+    if (!companyId) return;
+    Promise.all([getEmployees(companyId, { compact: true }), getOffboardingRecords(companyId)])
+      .then(([emps, records]) => {
+        setEmployees(emps);
+        setHistory(records);
+      })
+      .catch(() => showToast("Không tải được dữ liệu", "danger"))
+      .finally(() => setLoading(false));
+  }, [companyId, showToast]);
 
-  function handleProcessOffboarding(e: FormEvent) {
+  async function handleProcessOffboarding(e: FormEvent) {
     e.preventDefault();
-    if (!leavingUserId || !recipientId) {
+    if (!companyId || !leavingUserId || !recipientId) {
       showToast("Vui lòng chọn nhân viên nghỉ và người nhận bàn giao", "default");
       return;
     }
-    const item = {
-      id: `off-${Date.now()}`,
-      decisionNo: `01/QĐ-TV`,
-      user: "Joseph Tuấn",
-      kind: kind === "thoi_viec" ? "Thôi việc (theo nguyện vọng)" : "Chấm dứt HĐLĐ",
-      recipient: "Lê Xuân Huy",
-      transferred: "Tất cả công việc & KH",
-      effectiveDate,
-    };
-    setHistory((prev) => [item, ...prev]);
-    showToast("Đã xử lý nghỉ việc & bàn giao thành công", "success");
+    setSubmitting(true);
+    try {
+      const record = await processOffboarding({
+        company_id: companyId,
+        employee_id: leavingUserId,
+        recipient_id: recipientId,
+        kind,
+        effective_date: effectiveDate,
+        reason,
+        handover_note: handoverNote,
+      });
+      setHistory((prev) => [record, ...prev]);
+      setEmployees((prev) => prev.filter((e) => e.id !== leavingUserId));
+      setLeavingUserId("");
+      setRecipientId("");
+      setReason("");
+      setHandoverNote("");
+      showToast(`Đã xử lý nghỉ việc & bàn giao ${record.tasks_transferred} việc, ${record.clients_transferred} khách hàng`, "success");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Xử lý nghỉ việc thất bại", "danger");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -39,7 +71,7 @@ export function OffboardingPage() {
       <div className="page-head">
         <h1>👋 Nghỉ việc / Bàn giao</h1>
         <p className="page-sub">
-          Chọn nhân viên nghỉ + người nhận bàn giao → tự <b>chuyển toàn bộ việc/dự án/khách hàng</b>, <b>vô hiệu hóa tài khoản</b> (giữ lịch sử) và sinh <b>Quyết định thôi việc theo TCVN</b>.
+          Chọn nhân viên nghỉ + người nhận bàn giao → tự <b>chuyển toàn bộ việc &amp; khách hàng</b>, <b>vô hiệu hóa tài khoản</b> (giữ lịch sử) và sinh <b>Quyết định thôi việc</b>.
         </p>
       </div>
 
@@ -50,11 +82,11 @@ export function OffboardingPage() {
             Nhân viên nghỉ việc
             <select value={leavingUserId} onChange={(e) => setLeavingUserId(e.target.value)} required>
               <option value="">— Chọn nhân viên —</option>
-              <option value="9">Joseph Tuấn — CPO</option>
-              <option value="1">Lê Xuân Huy — Giám đốc</option>
-              <option value="2">Trần Hữu Thành — Chủ tịch HĐQT</option>
-              <option value="4">Hoàng Sơn — Trưởng phòng KD</option>
-              <option value="3">Nguyễn Thu Lan — Trưởng nhóm Tech</option>
+              {employees.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.full_name}{e.position_title ? ` — ${e.position_title}` : ""}
+                </option>
+              ))}
             </select>
           </label>
 
@@ -62,17 +94,19 @@ export function OffboardingPage() {
             Người nhận bàn giao
             <select value={recipientId} onChange={(e) => setRecipientId(e.target.value)} required>
               <option value="">— Chọn người nhận —</option>
-              <option value="1">Lê Xuân Huy — Giám đốc</option>
-              <option value="9">Joseph Tuấn — CPO</option>
-              <option value="75">Trần Quản Nhân — Giám đốc Nhân sự</option>
+              {employees.filter((e) => e.id !== leavingUserId).map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.full_name}{e.position_title ? ` — ${e.position_title}` : ""}
+                </option>
+              ))}
             </select>
           </label>
 
           <label>
             Hình thức
-            <select value={kind} onChange={(e) => setKind(e.target.value)}>
-              <option value="thoi_viec">Thôi việc (theo nguyện vọng)</option>
-              <option value="sa_thai">Chấm dứt HĐLĐ</option>
+            <select value={kind} onChange={(e) => setKind(e.target.value as OffboardingKind)}>
+              <option value="resignation">Thôi việc (theo nguyện vọng)</option>
+              <option value="termination">Chấm dứt HĐLĐ</option>
             </select>
           </label>
 
@@ -91,12 +125,12 @@ export function OffboardingPage() {
             <input type="text" placeholder="VD: bàn giao thêm tài khoản email, tài liệu phòng…" value={handoverNote} onChange={(e) => setHandoverNote(e.target.value)} />
           </label>
 
-          <Button variant="primary" type="submit" style={{ alignSelf: "flex-start", marginTop: 8 }}>
-            👋 Cho nghỉ &amp; bàn giao &amp; xuất văn bản
+          <Button variant="primary" type="submit" disabled={submitting} style={{ alignSelf: "flex-start", marginTop: 8 }}>
+            {submitting ? "Đang xử lý..." : "👋 Cho nghỉ & bàn giao"}
           </Button>
 
           <p className="setting-note" style={{ marginTop: 12 }}>
-            Toàn bộ <b>công việc chưa xong</b>, <b>dự án</b> và <b>khách hàng</b> của người nghỉ sẽ chuyển sang người nhận. Người nhận &amp; cấp trên nhận thông báo. Tài khoản người nghỉ bị vô hiệu hóa nhưng dữ liệu lịch sử vẫn giữ.
+            Toàn bộ <b>công việc chưa xong</b> (vai trò PIC/phối hợp) và <b>khách hàng</b> của người nghỉ sẽ chuyển sang người nhận. Người nhận nhận thông báo. Tài khoản người nghỉ bị vô hiệu hóa nhưng dữ liệu lịch sử vẫn giữ.
           </p>
         </form>
       </Panel>
@@ -107,30 +141,28 @@ export function OffboardingPage() {
           <table className="task-table">
             <thead>
               <tr>
-                <th style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--muted)" }}>SỐ QĐ</th>
-                <th style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--muted)" }}>NHÂN VIÊN</th>
-                <th style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--muted)" }}>HÌNH THỨC</th>
-                <th style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--muted)" }}>BÀN GIAO CHO</th>
-                <th style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--muted)" }}>ĐÃ CHUYỂN</th>
-                <th style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--muted)" }}>HIỆU LỰC</th>
+                <th>SỐ QĐ</th>
+                <th>NHÂN VIÊN</th>
+                <th>HÌNH THỨC</th>
+                <th>BÀN GIAO CHO</th>
+                <th>ĐÃ CHUYỂN</th>
+                <th>HIỆU LỰC</th>
               </tr>
             </thead>
             <tbody>
-              {history.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="muted" style={{ textAlign: "center", padding: 24, fontSize: 13 }}>
-                    Chưa có.
-                  </td>
-                </tr>
+              {loading ? (
+                <tr><td colSpan={6} className="muted" style={{ textAlign: "center", padding: 24, fontSize: 13 }}>Đang tải...</td></tr>
+              ) : history.length === 0 ? (
+                <tr><td colSpan={6} className="muted" style={{ textAlign: "center", padding: 24, fontSize: 13 }}>Chưa có.</td></tr>
               ) : (
                 history.map((h) => (
                   <tr key={h.id}>
-                    <td><b>{h.decisionNo}</b></td>
-                    <td>{h.user}</td>
-                    <td>{h.kind}</td>
-                    <td>{h.recipient}</td>
-                    <td>{h.transferred}</td>
-                    <td className="muted">{h.effectiveDate}</td>
+                    <td><b>{h.decision_no}</b></td>
+                    <td>{h.employee_name}</td>
+                    <td>{h.kind_label}</td>
+                    <td>{h.recipient_name || "—"}</td>
+                    <td>{h.tasks_transferred} việc · {h.clients_transferred} KH</td>
+                    <td className="muted">{h.effective_date}</td>
                   </tr>
                 ))
               )}

@@ -32,7 +32,7 @@ export function AppShellPage({ initialNavId, children }: AppShellPageProps) {
     ? {
         employeeId: employee.id,
         name: employee.full_name,
-        role: employee.position_title || "Nhân viên",
+        role: employee.companies?.[0]?.role_in_company || employee.position_title || "Nhân viên",
         avatarUrl: employee.avatar_url || "/avatar-placeholder.svg",
         email: employee.email,
         rating: employee.rating,

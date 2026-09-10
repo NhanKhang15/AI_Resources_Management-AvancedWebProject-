@@ -1,22 +1,23 @@
 import { useState } from "react";
 import { Panel } from "../../components/ui/Panel";
 import { Button } from "../../components/ui/Button";
-import { trackedTaskNames } from "../../mocks/timeTracking";
+import type { FlatTask } from "../../api/tasks";
 
 export interface ManualLogFormProps {
-  onSubmit: (taskName: string, minutes: number, date: string, note: string) => void;
+  tasks: FlatTask[];
+  onSubmit: (taskId: string, minutes: number, date: string, note: string) => void;
 }
 
-export function ManualLogForm({ onSubmit }: ManualLogFormProps) {
-  const [taskName, setTaskName] = useState("");
+export function ManualLogForm({ tasks, onSubmit }: ManualLogFormProps) {
+  const [taskId, setTaskId] = useState("");
   const [hours, setHours] = useState(0);
   const [minutes, setMinutes] = useState(30);
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [note, setNote] = useState("");
 
   function handleSubmit() {
-    if (!taskName || hours * 60 + minutes <= 0) return;
-    onSubmit(taskName, hours * 60 + minutes, date, note.trim());
+    if (!taskId || hours * 60 + minutes <= 0) return;
+    onSubmit(taskId, hours * 60 + minutes, date, note.trim());
     setNote("");
   }
 
@@ -25,11 +26,11 @@ export function ManualLogForm({ onSubmit }: ManualLogFormProps) {
       <form className="settings-form" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
         <label>
           Task
-          <select value={taskName} onChange={(e) => setTaskName(e.target.value)} required>
+          <select value={taskId} onChange={(e) => setTaskId(e.target.value)} required>
             <option value="">— Chọn task —</option>
-            {trackedTaskNames.map((t) => (
-              <option key={t} value={t}>
-                {t}
+            {tasks.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
               </option>
             ))}
           </select>

@@ -406,6 +406,9 @@ def task_detail(request, pk):
     if 'effort_points' in data:
         task.effort_points = data['effort_points'] or None
 
+    if 'estimate_hours' in data:
+        task.estimate_hours = data['estimate_hours'] if data['estimate_hours'] not in ('', None) else None
+
     if 'notes' in data:
         task.notes = (data['notes'] or '').strip()
         changed_labels.append("cập nhật ghi chú")
@@ -587,6 +590,26 @@ def create_task_assignment(request):
         role=role
     )
     return Response({'id': str(assignment.id), 'role': assignment.role}, status=status.HTTP_201_CREATED)
+
+
+@api_view(['POST'])
+def task_remind_view(request, pk):
+    employee = get_employee_from_request(request)
+    if employee is None:
+        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+
+    try:
+        task = Task.objects.get(id=pk)
+    except Task.DoesNotExist:
+        return Response({'detail': 'Không tìm thấy công việc'}, status=status.HTTP_404_NOT_FOUND)
+
+    due_note = f" (hạn {task.due_date})" if task.due_date else ""
+    notify_task_event(
+        task, employee, 'overdue_task',
+        f"Nhắc trễ hạn: {task.name}",
+        body=f"{employee.full_name} nhắc bạn công việc \"{task.name}\" đã quá hạn{due_note}.",
+    )
+    return Response({'detail': 'Đã gửi nhắc hẹn'})
 
 
 @api_view(['GET', 'POST'])

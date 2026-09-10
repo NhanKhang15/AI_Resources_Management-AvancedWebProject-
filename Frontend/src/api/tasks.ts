@@ -18,6 +18,7 @@ export interface FlatTask {
   is_problem?: boolean;
   can_automate?: boolean;
   effort_points: number | null;
+  estimate_hours: number | null;
   notes: string;
   parent: string | null;
   checklist_percent: number | null;
@@ -53,6 +54,7 @@ export interface UpdateTaskData {
   is_problem?: boolean;
   can_automate?: boolean;
   effort_points?: number | null;
+  estimate_hours?: number | null;
   notes?: string;
   due_date?: string | null;
   parent_id?: string | null;
@@ -135,6 +137,10 @@ export async function deleteTask(id: string): Promise<void> {
 
 export async function getTaskDetail(id: string): Promise<TreeNode> {
   return apiFetch<TreeNode>(`/tasks/${id}/`);
+}
+
+export async function remindTask(id: string): Promise<{ detail: string }> {
+  return apiFetch<{ detail: string }>(`/tasks/${id}/remind/`, { method: "POST" });
 }
 
 export async function getTaskChecklist(taskId: string): Promise<TaskChecklistItemDto[]> {

@@ -1,57 +1,96 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Modal } from "../../components/ui/Modal";
 import { Button } from "../../components/ui/Button";
-import type { EventItem } from "../../types/events";
+import type { EventVisibility } from "../../api/communityEvents";
+import { toDatetimeLocalValue } from "./eventFormat";
 
-const GRADIENTS = [
-  "linear-gradient(135deg,#6366f1,#8b5cf6,#ec4899)",
-  "linear-gradient(135deg,#0ea5e9,#22c7e8,#10b981)",
-  "linear-gradient(135deg,#f59e0b,#ef4444)",
-];
+export interface CreateEventData {
+  title: string;
+  location: string;
+  start_at: string;
+  end_at: string | null;
+  visibility: EventVisibility;
+  description: string;
+}
 
 /**
  * CreateEventModal
- * Form tạo sự kiện mới (tên, ngày giờ, địa điểm, công khai/nội bộ).
+ * Form tạo/sửa sự kiện (tên, ngày giờ, địa điểm, công khai/nội bộ) — gọi
+ * onCreate với dữ liệu thật để cha gửi lên backend. Truyền `initial` để dùng
+ * làm form sửa (EventManagePage).
  */
 export interface CreateEventModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onCreate: (event: EventItem) => void;
+  onCreate: (data: CreateEventData) => void | Promise<void>;
+  initial?: CreateEventData;
+  modalTitle?: string;
+  submitLabel?: string;
 }
 
-export function CreateEventModal({ isOpen, onClose, onCreate }: CreateEventModalProps) {
-  const [title, setTitle] = useState("");
-  const [date, setDate] = useState("");
-  const [time, setTime] = useState("");
-  const [location, setLocation] = useState("");
-  const [visibility, setVisibility] = useState<EventItem["visibility"]>("public");
+export function CreateEventModal({ isOpen, onClose, onCreate, initial, modalTitle, submitLabel }: CreateEventModalProps) {
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [startAt, setStartAt] = useState(initial ? toDatetimeLocalValue(initial.start_at) : "");
+  const [endAt, setEndAt] = useState(initial ? toDatetimeLocalValue(initial.end_at) : "");
+  const [location, setLocation] = useState(initial?.location ?? "");
+  const [description, setDescription] = useState(initial?.description ?? "");
+  const [visibility, setVisibility] = useState<EventVisibility>(initial?.visibility ?? "public");
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit() {
+  useEffect(() => {
+    if (!isOpen) return;
+    setTitle(initial?.title ?? "");
+    setStartAt(initial ? toDatetimeLocalValue(initial.start_at) : "");
+    setEndAt(initial ? toDatetimeLocalValue(initial.end_at) : "");
+    setLocation(initial?.location ?? "");
+    setDescription(initial?.description ?? "");
+    setVisibility(initial?.visibility ?? "public");
+    setError(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
+
+  function reset() {
+    setTitle("");
+    setStartAt("");
+    setEndAt("");
+    setLocation("");
+    setDescription("");
+    setVisibility("public");
+    setError(null);
+  }
+
+  async function handleSubmit() {
     if (!title.trim()) {
       setError("Vui lòng nhập tên sự kiện (bắt buộc).");
       return;
     }
+    if (!startAt) {
+      setError("Vui lòng chọn ngày giờ bắt đầu.");
+      return;
+    }
     setError(null);
-    onCreate({
-      id: `ev-${Date.now()}`,
-      title: title.trim(),
-      datetime: `${time || "00:00"} · ${date || "—"}`,
-      location: location.trim() || "Chưa xác định",
-      attendees: 0,
-      visibility,
-      gradient: GRADIENTS[Math.floor(Math.random() * GRADIENTS.length)],
-    });
-    setTitle("");
-    setDate("");
-    setTime("");
-    setLocation("");
-    setVisibility("public");
-    onClose();
+    setSubmitting(true);
+    try {
+      await onCreate({
+        title: title.trim(),
+        location: location.trim(),
+        start_at: new Date(startAt).toISOString(),
+        end_at: endAt ? new Date(endAt).toISOString() : null,
+        visibility,
+        description: description.trim(),
+      });
+      reset();
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Tạo sự kiện thất bại");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
-    <Modal isOpen={isOpen} title="✨ Tạo sự kiện" onClose={onClose}>
+    <Modal isOpen={isOpen} title={modalTitle ?? "✨ Tạo sự kiện"} onClose={onClose}>
       <form className="settings-form" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
         <label>
           Tên sự kiện <span className="text-red-500" title="Bắt buộc">*</span>
@@ -68,13 +107,13 @@ export function CreateEventModal({ isOpen, onClose, onCreate }: CreateEventModal
           />
         </label>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <label style={{ flex: 1, minWidth: 120 }}>
-            Ngày
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <label style={{ flex: 1, minWidth: 180 }}>
+            Bắt đầu <span className="text-red-500">*</span>
+            <input type="datetime-local" required value={startAt} onChange={(e) => setStartAt(e.target.value)} />
           </label>
-          <label style={{ flex: 1, minWidth: 100 }}>
-            Giờ
-            <input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+          <label style={{ flex: 1, minWidth: 180 }}>
+            Kết thúc (tuỳ chọn)
+            <input type="datetime-local" value={endAt} onChange={(e) => setEndAt(e.target.value)} />
           </label>
         </div>
         <label>
@@ -82,17 +121,21 @@ export function CreateEventModal({ isOpen, onClose, onCreate }: CreateEventModal
           <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="VD: Khách sạn Rex" />
         </label>
         <label>
+          Mô tả (tuỳ chọn)
+          <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Nội dung, chương trình sự kiện..." />
+        </label>
+        <label>
           Phạm vi
-          <select value={visibility} onChange={(e) => setVisibility(e.target.value as EventItem["visibility"])}>
-            <option value="public">🌐 Công khai</option>
+          <select value={visibility} onChange={(e) => setVisibility(e.target.value as EventVisibility)}>
+            <option value="public">🌐 Công khai (có trang đăng ký ngoài)</option>
             <option value="private">🔒 Nội bộ</option>
           </select>
         </label>
 
         {error && <div className="text-sm text-red-600 font-medium">{error}</div>}
 
-        <Button variant="primary" type="submit">
-          ✨ Tạo sự kiện
+        <Button variant="primary" type="submit" disabled={submitting}>
+          {submitting ? "Đang lưu..." : submitLabel ?? "✨ Tạo sự kiện"}
         </Button>
       </form>
     </Modal>

@@ -103,7 +103,7 @@ class TaskTreeSerializer(serializers.ModelSerializer):
             'id', 'type', 'name', 'status', 'completed', 'completed_at', 'due_date',
             'order_index', 'assignees', 'department', 'department_id', 'pic', 'is_milestone',
             'is_flagged', 'is_problem', 'can_automate',
-            'effort_points', 'notes', 'parent', 'children', 'childCount', 'progress_percent',
+            'effort_points', 'estimate_hours', 'notes', 'parent', 'children', 'childCount', 'progress_percent',
             'checklist', 'drive_file_id', 'drive_file_url', 'created_at',
         ]
 
@@ -153,7 +153,7 @@ class TaskFlatSerializer(serializers.ModelSerializer):
             'id', 'name', 'status', 'completed', 'completed_at', 'due_date', 'project',
             'assignees', 'department', 'department_id', 'pic', 'is_milestone',
             'is_flagged', 'is_problem', 'can_automate',
-            'effort_points', 'notes', 'parent', 'checklist_percent', 'checklist_count',
+            'effort_points', 'estimate_hours', 'notes', 'parent', 'checklist_percent', 'checklist_count',
             'drive_file_id', 'drive_file_url',
         ]
 

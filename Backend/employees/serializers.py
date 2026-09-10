@@ -9,14 +9,21 @@ class EmployeeSerializer(serializers.ModelSerializer):
     points = serializers.SerializerMethodField()
     level = serializers.SerializerMethodField()
     direct_reports_count = serializers.SerializerMethodField()
+    department = serializers.SerializerMethodField()
 
     class Meta:
         model = Employee
         fields = [
-            'id', 'full_name', 'email', 'phone', 'avatar_url',
-            'position_title', 'is_active', 'companies',
+            'id', 'full_name', 'email', 'phone', 'zalo', 'avatar_url',
+            'address', 'dependents', 'hobbies', 'dreams',
+            'position_title', 'department', 'is_active', 'companies',
             'rating', 'points', 'level', 'direct_reports_count',
         ]
+
+    def get_department(self, obj):
+        depts = list(obj.employee_departments.all())
+        primary = next((d for d in depts if d.is_primary), depts[0] if depts else None)
+        return primary.department.name if primary and primary.department_id else None
 
     def get_companies(self, obj):
         links = EmployeeCompany.objects.filter(employee=obj).select_related('company')

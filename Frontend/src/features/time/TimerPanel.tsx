@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Panel } from "../../components/ui/Panel";
 import { Button } from "../../components/ui/Button";
-import { trackedTaskNames } from "../../mocks/timeTracking";
+import type { FlatTask } from "../../api/tasks";
 
 function formatElapsed(seconds: number): string {
   const h = Math.floor(seconds / 3600);
@@ -12,15 +12,17 @@ function formatElapsed(seconds: number): string {
 
 /**
  * TimerPanel
- * Đồng hồ bấm giờ cho task đang chọn — start/stop, log phút khi dừng.
+ * Đồng hồ bấm giờ cho task đang chọn (task thật của tôi) — start/stop, log
+ * phút khi dừng.
  * CSS gốc tham chiếu: .panel (id=timerBox)
  */
 export interface TimerPanelProps {
-  onStop: (taskName: string, minutes: number) => void;
+  tasks: FlatTask[];
+  onStop: (taskId: string, minutes: number) => void;
 }
 
-export function TimerPanel({ onStop }: TimerPanelProps) {
-  const [taskName, setTaskName] = useState("");
+export function TimerPanel({ tasks, onStop }: TimerPanelProps) {
+  const [taskId, setTaskId] = useState("");
   const [running, setRunning] = useState(false);
   const [elapsed, setElapsed] = useState(0);
 
@@ -31,7 +33,7 @@ export function TimerPanel({ onStop }: TimerPanelProps) {
   }, [running]);
 
   function handleStart() {
-    if (!taskName) return;
+    if (!taskId) return;
     setElapsed(0);
     setRunning(true);
   }
@@ -39,7 +41,7 @@ export function TimerPanel({ onStop }: TimerPanelProps) {
   function handleStop() {
     setRunning(false);
     const minutes = Math.max(1, Math.round(elapsed / 60));
-    onStop(taskName, minutes);
+    onStop(taskId, minutes);
     setElapsed(0);
   }
 
@@ -47,15 +49,15 @@ export function TimerPanel({ onStop }: TimerPanelProps) {
     <Panel title="⏱️ Đồng hồ bấm giờ" style={{ border: "2px solid var(--line)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         <select
-          value={taskName}
-          onChange={(e) => setTaskName(e.target.value)}
+          value={taskId}
+          onChange={(e) => setTaskId(e.target.value)}
           disabled={running}
           style={{ padding: "8px 10px", border: "1px solid var(--line)", borderRadius: 8, minWidth: 260 }}
         >
           <option value="">— Chọn task đang làm —</option>
-          {trackedTaskNames.map((t) => (
-            <option key={t} value={t}>
-              {t}
+          {tasks.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.name}
             </option>
           ))}
         </select>
@@ -71,11 +73,16 @@ export function TimerPanel({ onStop }: TimerPanelProps) {
             ⏹ Dừng &amp; lưu công
           </Button>
         ) : (
-          <Button variant="primary" onClick={handleStart} disabled={!taskName}>
+          <Button variant="primary" onClick={handleStart} disabled={!taskId}>
             ▶ Bắt đầu bấm giờ
           </Button>
         )}
       </div>
+      {tasks.length === 0 && (
+        <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>
+          Bạn chưa có task nào đang mở. Tạo/nhận task ở mục Công việc.
+        </p>
+      )}
     </Panel>
   );
 }
