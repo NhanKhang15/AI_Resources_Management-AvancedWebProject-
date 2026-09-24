@@ -7,6 +7,7 @@ import { useToast } from "../components/ui/Toast";
 import {
   getCommunityEvent,
   updateCommunityEvent,
+  deleteCommunityEvent,
   getEventRegistrations,
   checkInRegistration,
   type CommunityEventItem,
@@ -62,6 +63,29 @@ export function EventManagePage() {
     }
   }
 
+  async function handleReactivateEvent() {
+    if (!event) return;
+    try {
+      const updated = await updateCommunityEvent(event.id, { status: "active" });
+      setEvent(updated);
+      showToast("Đã kích hoạt lại sự kiện", "success");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Kích hoạt lại thất bại", "danger");
+    }
+  }
+
+  async function handleDeleteEvent() {
+    if (!event) return;
+    if (!window.confirm(`Xóa vĩnh viễn sự kiện "${event.title}"? Hành động này không thể hoàn tác.`)) return;
+    try {
+      await deleteCommunityEvent(event.id);
+      showToast("Đã xóa sự kiện", "success");
+      navigate("/events");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Xóa sự kiện thất bại", "danger");
+    }
+  }
+
   async function handleEdit(data: CreateEventData) {
     if (!event) return;
     const updated = await updateCommunityEvent(event.id, data);
@@ -98,14 +122,17 @@ export function EventManagePage() {
             </p>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
               <Button onClick={() => setEditOpen(true)}>✏️ Sửa</Button>
+              <Button variant="reject" onClick={handleDeleteEvent}>🗑️ Xóa</Button>
               {event.visibility === "public" && (
                 <>
                   <Button onClick={() => window.open(`/e/${event.public_slug}`, "_blank")}>🔗 Xem trang công khai</Button>
                   <Button onClick={handleCopyLink}>📋 Copy link đăng ký</Button>
                 </>
               )}
-              {event.status !== "cancelled" && (
-                <Button variant="reject" onClick={handleCancelEvent}>🗑️ Huỷ sự kiện</Button>
+              {event.status !== "cancelled" ? (
+                <Button variant="reject" onClick={handleCancelEvent}>🚫 Huỷ sự kiện</Button>
+              ) : (
+                <Button variant="primary" onClick={handleReactivateEvent}>▶️ Kích hoạt lại</Button>
               )}
               <Button onClick={() => navigate(`/events/${event.id}`)}>← Về trang sự kiện</Button>
             </div>

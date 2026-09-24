@@ -95,6 +95,8 @@ export function CalendarPage() {
         inviteAllCompany: item.invite_all_company,
         invitedDepartmentIds: item.invited_department_ids || [],
         invitedEmployeeIds: item.invited_employee_ids || [],
+        invitedDepartmentNames: item.invited_department_names || [],
+        invitedEmployeeNames: item.invited_employee_names || [],
         attachments: (item.attachments || []).map((att: any) => ({
           url: att.file_url || att.url,
           name: att.file_name || att.name || (att.file_url || att.url || "").split("/").pop() || "Tệp đính kèm",

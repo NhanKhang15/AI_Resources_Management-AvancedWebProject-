@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, type FormEvent } from "react";
-import { createDepartment, type TreeNode } from "../../api/companies";
+import { createDepartment, updateDepartment, type TreeNode } from "../../api/companies";
 import { Button } from "../../components/ui/Button";
 
 // Tham chiếu ổn định — tránh mảng mặc định mới mỗi lần render khi prop không
@@ -13,6 +13,7 @@ export interface CreateDepartmentModalProps {
   companyId?: string;
   companyName?: string;
   availableCompanies?: { id: string; name: string }[];
+  editing?: { id: string; name: string; order_index?: number } | null;
 }
 
 export function CreateDepartmentModal({
@@ -22,6 +23,7 @@ export function CreateDepartmentModal({
   companyId = "",
   companyName = "",
   availableCompanies = EMPTY_COMPANIES,
+  editing = null,
 }: CreateDepartmentModalProps) {
   const [name, setName] = useState("");
   const [selectedCompanyId, setSelectedCompanyId] = useState(companyId);
@@ -32,14 +34,14 @@ export function CreateDepartmentModal({
 
   useEffect(() => {
     if (isOpen) {
-      setName("");
+      setName(editing?.name ?? "");
       setSelectedCompanyId(companyId || (availableCompanies[0]?.id ?? ""));
-      setOrderIndex(0);
+      setOrderIndex(editing?.order_index ?? 0);
       setError(null);
       setLoading(false);
       setTimeout(() => inputRef.current?.focus(), 60);
     }
-  }, [isOpen, companyId, availableCompanies]);
+  }, [isOpen, companyId, availableCompanies, editing]);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -58,8 +60,13 @@ export function CreateDepartmentModal({
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (loading) return;
     const trimmedName = name.trim();
-    if (!trimmedName || loading) return;
+    if (!trimmedName) {
+      setError("Vui lòng nhập tên phòng ban trước khi lưu.");
+      inputRef.current?.focus();
+      return;
+    }
 
     const targetCompanyId = selectedCompanyId || companyId;
     if (!targetCompanyId) {
@@ -71,15 +78,23 @@ export function CreateDepartmentModal({
     setError(null);
 
     try {
-      const newDept = await createDepartment({
-        company_id: targetCompanyId,
-        name: trimmedName,
-        order_index: Number(orderIndex) || 0,
-      });
-      onSuccess(newDept);
+      if (editing) {
+        const updated = await updateDepartment(editing.id, {
+          name: trimmedName,
+          order_index: Number(orderIndex) || 0,
+        });
+        onSuccess(updated);
+      } else {
+        const newDept = await createDepartment({
+          company_id: targetCompanyId,
+          name: trimmedName,
+          order_index: Number(orderIndex) || 0,
+        });
+        onSuccess(newDept);
+      }
       onClose();
     } catch (err: any) {
-      setError(err.message || "Không thể tạo phòng ban. Vui lòng kiểm tra lại kết nối hoặc thử lại.");
+      setError(err.message || (editing ? "Không thể lưu phòng ban. Vui lòng thử lại." : "Không thể tạo phòng ban. Vui lòng kiểm tra lại kết nối hoặc thử lại."));
     } finally {
       setLoading(false);
     }
@@ -151,7 +166,7 @@ export function CreateDepartmentModal({
                   letterSpacing: "-0.01em",
                 }}
               >
-                Tạo phòng ban mới
+                {editing ? "Sửa phòng ban" : "Tạo phòng ban mới"}
               </h2>
               <p
                 style={{
@@ -161,7 +176,7 @@ export function CreateDepartmentModal({
                   lineHeight: "1.4",
                 }}
               >
-                Thêm đơn vị phòng ban chức năng trong doanh nghiệp
+                {editing ? "Đổi tên hoặc thứ tự hiển thị phòng ban" : "Thêm đơn vị phòng ban chức năng trong doanh nghiệp"}
               </p>
             </div>
           </div>
@@ -194,7 +209,7 @@ export function CreateDepartmentModal({
         {/* Form Body */}
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           {/* Company Context Badge or Dropdown */}
-          {companyId && !availableCompanies.length ? (
+          {editing || (companyId && !availableCompanies.length) ? (
             <div
               style={{
                 display: "flex",
@@ -270,7 +285,6 @@ export function CreateDepartmentModal({
             <input
               ref={inputRef}
               type="text"
-              required
               disabled={loading}
               value={name}
               onChange={(e) => {
@@ -282,7 +296,7 @@ export function CreateDepartmentModal({
                 width: "100%",
                 padding: "10px 12px",
                 borderRadius: "10px",
-                border: "1px solid var(--line, #CBD5E1)",
+                border: `1px solid ${error ? "var(--danger, #EF4444)" : "var(--line, #CBD5E1)"}`,
                 background: "var(--panel, #FFFFFF)",
                 color: "var(--text, #1E2632)",
                 fontSize: "13.5px",
@@ -327,6 +341,7 @@ export function CreateDepartmentModal({
           </div>
 
           {/* Google Drive Integration Note */}
+          {!editing && (
           <div
             style={{
               display: "flex",
@@ -346,6 +361,7 @@ export function CreateDepartmentModal({
               <b>Đồng bộ Google Drive tự động:</b> Hệ thống sẽ tự động tạo thư mục đám mây <b>"Phòng {name.trim() || '...'}"</b> trong Google Drive của công ty để lưu trữ hồ sơ tài liệu.
             </div>
           </div>
+          )}
 
           {/* Error Message */}
           {error && (
@@ -385,14 +401,14 @@ export function CreateDepartmentModal({
             <Button
               type="submit"
               variant="primary"
-              disabled={!name.trim() || loading}
+              disabled={loading}
               style={{
                 background: "linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)",
                 borderColor: "#6D28D9",
                 minWidth: "120px",
               }}
             >
-              {loading ? "Đang tạo..." : "Tạo phòng ban"}
+              {loading ? (editing ? "Đang lưu..." : "Đang tạo...") : editing ? "Lưu thay đổi" : "Tạo phòng ban"}
             </Button>
           </div>
         </form>

@@ -4,7 +4,7 @@ import { Button } from "../../components/ui/Button";
 import { Icon } from "../../components/ui/Icon";
 import { deleteEvent } from "../../api/events";
 import { useToast } from "../../components/ui/Toast";
-import { eventTimeRange } from "./eventDisplay";
+import { eventTimeRange, attendeesLabel } from "./eventDisplay";
 import type { CalendarEventItem } from "../../types/calendar";
 
 export interface EventDetailModalProps {
@@ -49,10 +49,16 @@ export function EventDetailModal({ event, isOpen, onClose, onEdit, onDeleted }: 
           <span>{event.location || "Không có địa điểm"}</span>
         </div>
         {event.type === "meeting" && (
-          <div className="ev-detail-row">
-            <Icon name="user" size={16} />
-            <span>{event.creatorName || "—"}</span>
-          </div>
+          <>
+            <div className="ev-detail-row">
+              <Icon name="user" size={16} />
+              <span>Chủ trì: {event.creatorName || "—"}</span>
+            </div>
+            <div className="ev-detail-row">
+              <Icon name="people" size={16} />
+              <span>Thành phần tham dự: {attendeesLabel(event)}</span>
+            </div>
+          </>
         )}
         {event.onlineMeetingLink && (
           <div className="ev-detail-row">

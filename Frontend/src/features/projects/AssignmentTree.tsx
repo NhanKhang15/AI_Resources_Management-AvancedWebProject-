@@ -108,6 +108,14 @@ function deleteNode(nodes: TreeNode[], id: string): TreeNode[] {
   return nodes.filter((n) => n.id !== id).map((n) => (n.children ? { ...n, children: deleteNode(n.children, id) } : n));
 }
 
+function updateNodeFields(nodes: TreeNode[], id: string, fields: Partial<TreeNode>): TreeNode[] {
+  return nodes.map((n) => {
+    if (n.id === id) return { ...n, ...fields };
+    if (n.children) return { ...n, children: updateNodeFields(n.children, id, fields) };
+    return n;
+  });
+}
+
 function toggleTask(nodes: TreeNode[], id: string): TreeNode[] {
   return nodes.map((n) => {
     if (n.id === id && n.type === "task") {
@@ -306,10 +314,12 @@ export function AssignmentTree() {
   // 1. Company Modal
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [modalParentCompany, setModalParentCompany] = useState<{ id: string; name: string } | null>(null);
+  const [editingCompany, setEditingCompany] = useState<{ id: string; name: string } | null>(null);
 
   // 2. Department Modal
   const [deptModalOpen, setDeptModalOpen] = useState<boolean>(false);
   const [deptModalCompany, setDeptModalCompany] = useState<{ id: string; name: string } | null>(null);
+  const [editingDepartment, setEditingDepartment] = useState<{ id: string; name: string; order_index?: number } | null>(null);
 
   // 3. Folder Modal
   const [folderModalOpen, setFolderModalOpen] = useState<boolean>(false);
@@ -345,17 +355,32 @@ export function AssignmentTree() {
   const availableProjects = useMemo(() => collectNodes(data, "project"), [data]);
 
   async function handleSyncDrive() {
+    // Mỗi công ty gốc dùng 1 tài khoản Drive riêng nên API /sync-drive/ bắt
+    // buộc company_id — cây ở đây có thể chứa nhiều công ty gốc cùng lúc,
+    // nên đồng bộ lần lượt từng công ty gốc rồi gộp kết quả lại.
+    const rootCompanyIds = data.filter((n) => n.type === "company").map((n) => n.id);
+    if (rootCompanyIds.length === 0) return;
+
     setSyncing(true);
     setError(null);
     setSyncMessage(null);
+    const messages: string[] = [];
+    const errors: string[] = [];
     try {
-      const res = await syncGoogleDrive();
-      setSyncMessage(res.message);
+      for (const companyId of rootCompanyIds) {
+        try {
+          const res = await syncGoogleDrive(companyId);
+          messages.push(res.message);
+          if (res.errors?.length) errors.push(...res.errors);
+        } catch (err: any) {
+          errors.push(err.message || "Đồng bộ thất bại");
+        }
+      }
+      setSyncMessage(messages.join(" · "));
+      if (errors.length) setError(errors.join(" · "));
       const tree = await getCompaniesTree();
       setData(recomputeCounts(tree));
       setTimeout(() => setSyncMessage(null), 6000);
-    } catch (err: any) {
-      setError(err.message || "Đồng bộ Google Drive thất bại");
     } finally {
       setSyncing(false);
     }
@@ -392,6 +417,7 @@ export function AssignmentTree() {
   }, []);
 
   function handleOpenCreateCompany(parent?: TreeNode | null) {
+    setEditingCompany(null);
     if (parent) {
       setModalParentCompany({ id: parent.id, name: parent.name });
     } else {
@@ -400,39 +426,64 @@ export function AssignmentTree() {
     setModalOpen(true);
   }
 
-  function handleCreateCompanySuccess(newCompany: any) {
+  function handleOpenEditCompany(company: TreeNode) {
+    setModalParentCompany(null);
+    setEditingCompany({ id: company.id, name: company.name });
+    setModalOpen(true);
+  }
+
+  function handleCreateCompanySuccess(company: any) {
+    if (editingCompany) {
+      setData((prev) => recomputeCounts(updateNodeFields(prev, company.id, { name: company.name })));
+      setHighlightId(company.id);
+      setTimeout(() => setHighlightId(null), 2500);
+      return;
+    }
     const newNode: TreeNode = {
-      ...newCompany,
+      ...company,
       type: "company",
-      children: newCompany.children || [],
+      children: company.children || [],
     };
     if (modalParentCompany) {
       setData((prev) => recomputeCounts(addChildTo(prev, modalParentCompany.id, newNode)));
     } else {
       setData((prev) => recomputeCounts([...prev, newNode]));
     }
-    setHighlightId(newCompany.id);
+    setHighlightId(company.id);
     setTimeout(() => setHighlightId(null), 2500);
   }
 
   function handleOpenAddDepartment(company: TreeNode) {
+    setEditingDepartment(null);
     setDeptModalCompany({ id: company.id, name: company.name });
     setDeptModalOpen(true);
   }
 
-  function handleCreateDeptSuccess(newDept: any) {
-    const parentCompanyId = newDept.company_id || deptModalCompany?.id;
+  function handleOpenEditDepartment(dept: TreeNode) {
+    setDeptModalCompany(null);
+    setEditingDepartment({ id: dept.id, name: dept.name, order_index: (dept as any).order_index });
+    setDeptModalOpen(true);
+  }
+
+  function handleCreateDeptSuccess(dept: any) {
+    if (editingDepartment) {
+      setData((prev) => recomputeCounts(updateNodeFields(prev, dept.id, { name: dept.name })));
+      setHighlightId(dept.id);
+      setTimeout(() => setHighlightId(null), 2500);
+      return;
+    }
+    const parentCompanyId = dept.company_id || deptModalCompany?.id;
     const newNode: TreeNode = {
-      ...newDept,
+      ...dept,
       type: "department",
-      children: newDept.children || [],
+      children: dept.children || [],
     };
     if (parentCompanyId) {
       setData((prev) => recomputeCounts(addChildTo(prev, parentCompanyId, newNode)));
     } else {
       setData((prev) => recomputeCounts([...prev, newNode]));
     }
-    setHighlightId(newDept.id);
+    setHighlightId(dept.id);
     setTimeout(() => setHighlightId(null), 2500);
   }
 
@@ -728,6 +779,17 @@ export function AssignmentTree() {
           <>
             <button
               type="button"
+              style={iconBtnStyle}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleOpenEditCompany(item);
+              }}
+              title="Sửa tên công ty"
+            >
+              ✏️
+            </button>
+            <button
+              type="button"
               style={linkBtnStyle}
               onClick={(e) => {
                 e.stopPropagation();
@@ -754,6 +816,17 @@ export function AssignmentTree() {
         {/* Level 2: Phòng ban (chứa Folders & Công việc trực tiếp) */}
         {item.type === "department" && (
           <>
+            <button
+              type="button"
+              style={iconBtnStyle}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleOpenEditDepartment(item);
+              }}
+              title="Sửa phòng ban"
+            >
+              ✏️
+            </button>
             <button
               type="button"
               style={linkBtnStyle}
@@ -1005,26 +1078,32 @@ export function AssignmentTree() {
         )}
       </div>
 
-      {/* Create Company Modal */}
+      {/* Create/Edit Company Modal */}
       <CreateCompanyModal
         isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={() => {
+          setModalOpen(false);
+          setEditingCompany(null);
+        }}
         onSuccess={handleCreateCompanySuccess}
         parentCompany={modalParentCompany}
         availableParents={availableParents}
+        editing={editingCompany}
       />
 
-      {/* Create Department Modal */}
+      {/* Create/Edit Department Modal */}
       <CreateDepartmentModal
         isOpen={deptModalOpen}
         onClose={() => {
           setDeptModalOpen(false);
           setDeptModalCompany(null);
+          setEditingDepartment(null);
         }}
         onSuccess={handleCreateDeptSuccess}
         companyId={deptModalCompany?.id}
         companyName={deptModalCompany?.name}
         availableCompanies={availableCompanies}
+        editing={editingDepartment}
       />
 
       {/* Create Folder / Subfolder Modal */}

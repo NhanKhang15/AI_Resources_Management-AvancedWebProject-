@@ -20,6 +20,8 @@ class EventSerializer(serializers.ModelSerializer):
     creator_name = serializers.CharField(source='created_by.full_name', read_only=True)
     invited_department_ids = serializers.SerializerMethodField()
     invited_employee_ids = serializers.SerializerMethodField()
+    invited_department_names = serializers.SerializerMethodField()
+    invited_employee_names = serializers.SerializerMethodField()
 
     class Meta:
         model = Event
@@ -29,6 +31,7 @@ class EventSerializer(serializers.ModelSerializer):
             'created_by', 'creator_name', 'need_pickup_car', 'driver',
             'driver_name', 'has_gift', 'gift_note', 'invite_all_company',
             'invited_department_ids', 'invited_employee_ids',
+            'invited_department_names', 'invited_employee_names',
             'attachments', 'created_at'
         ]
 
@@ -37,6 +40,12 @@ class EventSerializer(serializers.ModelSerializer):
 
     def get_invited_employee_ids(self, obj):
         return list(obj.employee_invites.values_list('employee_id', flat=True))
+
+    def get_invited_department_names(self, obj):
+        return list(obj.department_invites.values_list('department__name', flat=True))
+
+    def get_invited_employee_names(self, obj):
+        return list(obj.employee_invites.values_list('employee__full_name', flat=True))
 
 
 class NotificationSerializer(serializers.ModelSerializer):

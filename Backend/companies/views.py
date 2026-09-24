@@ -149,17 +149,40 @@ def company_alert_settings(request, pk):
     return Response({'id': str(company.id), 'due_soon_days': company.due_soon_days})
 
 
-@api_view(['DELETE'])
-def delete_company(request, pk):
+@api_view(['PATCH', 'DELETE'])
+def company_detail(request, pk):
     try:
         company = Company.objects.get(id=pk)
-        if company.drive_folder_id:
-            from integrations.google_drive import trash_drive_item, run_async_drive_op
-            run_async_drive_op(trash_drive_item, company.drive_account_company_id, company.drive_folder_id)
-        company.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
     except Company.DoesNotExist:
         return Response({'detail': 'Công ty không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'PATCH':
+        name = request.data.get('name')
+        if name is not None:
+            if not name.strip():
+                return Response({'detail': 'Tên công ty không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+            new_name = name.strip()
+            if new_name != company.name and company.drive_folder_id:
+                from integrations.google_drive import rename_drive_item, run_async_drive_op
+                run_async_drive_op(rename_drive_item, company.drive_account_company_id, company.drive_folder_id, new_name)
+            company.name = new_name
+        if 'order_index' in request.data:
+            company.order_index = request.data.get('order_index') or 0
+        company.save()
+        return Response({
+            'id': str(company.id),
+            'type': 'company',
+            'name': company.name,
+            'order_index': company.order_index,
+            'drive_folder_id': company.drive_folder_id,
+            'drive_folder_url': company.drive_folder_url,
+        })
+
+    if company.drive_folder_id:
+        from integrations.google_drive import trash_drive_item, run_async_drive_op
+        run_async_drive_op(trash_drive_item, company.drive_account_company_id, company.drive_folder_id)
+    company.delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 @api_view(['GET', 'POST'])
@@ -246,17 +269,41 @@ def get_departments(request):
     return Response(data)
 
 
-@api_view(['DELETE'])
-def delete_department(request, pk):
+@api_view(['PATCH', 'DELETE'])
+def department_detail(request, pk):
     try:
         dept = Department.objects.get(id=pk)
-        if dept.drive_folder_id:
-            from integrations.google_drive import trash_drive_item, run_async_drive_op
-            run_async_drive_op(trash_drive_item, dept.company.drive_account_company_id, dept.drive_folder_id)
-        dept.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
     except Department.DoesNotExist:
         return Response({'detail': 'Phòng ban không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'PATCH':
+        name = request.data.get('name')
+        if name is not None:
+            if not name.strip():
+                return Response({'detail': 'Tên phòng ban không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+            new_name = name.strip()
+            if new_name != dept.name and dept.drive_folder_id:
+                from integrations.google_drive import rename_drive_item, run_async_drive_op
+                run_async_drive_op(rename_drive_item, dept.company.drive_account_company_id, dept.drive_folder_id, new_name)
+            dept.name = new_name
+        if 'order_index' in request.data:
+            dept.order_index = request.data.get('order_index') or 0
+        dept.save()
+        return Response({
+            'id': str(dept.id),
+            'type': 'department',
+            'name': dept.name,
+            'company_id': str(dept.company_id),
+            'order_index': dept.order_index,
+            'drive_folder_id': dept.drive_folder_id,
+            'drive_folder_url': dept.drive_folder_url,
+        })
+
+    if dept.drive_folder_id:
+        from integrations.google_drive import trash_drive_item, run_async_drive_op
+        run_async_drive_op(trash_drive_item, dept.company.drive_account_company_id, dept.drive_folder_id)
+    dept.delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 @api_view(['POST'])

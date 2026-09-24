@@ -71,8 +71,13 @@ export function CreateFolderModal({
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (loading) return;
     const trimmedName = name.trim();
-    if (!trimmedName || loading) return;
+    if (!trimmedName) {
+      setError(isSubfolder ? "Vui lòng nhập tên folder con trước khi lưu." : "Vui lòng nhập tên folder trước khi lưu.");
+      inputRef.current?.focus();
+      return;
+    }
 
     setLoading(true);
     setError(null);
@@ -321,7 +326,6 @@ export function CreateFolderModal({
             <input
               ref={inputRef}
               type="text"
-              required
               disabled={loading}
               value={name}
               onChange={(e) => {
@@ -333,7 +337,7 @@ export function CreateFolderModal({
                 width: "100%",
                 padding: "10px 12px",
                 borderRadius: "10px",
-                border: "1px solid var(--line, #CBD5E1)",
+                border: `1px solid ${error ? "var(--danger, #EF4444)" : "var(--line, #CBD5E1)"}`,
                 background: "var(--panel, #FFFFFF)",
                 color: "var(--text, #1E2632)",
                 fontSize: "13.5px",
@@ -512,7 +516,7 @@ export function CreateFolderModal({
             <Button
               type="submit"
               variant="primary"
-              disabled={!name.trim() || loading}
+              disabled={loading}
               style={{
                 background: "linear-gradient(135deg, #059669 0%, #047857 100%)",
                 borderColor: "#047857",

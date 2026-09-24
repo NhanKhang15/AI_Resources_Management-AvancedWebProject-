@@ -13,6 +13,7 @@ import type { EmployeeListItem } from "../../../api/employees";
 import type { UpdateTaskData } from "../../../api/tasks";
 import { addChecklistItem, updateChecklistItem, deleteChecklistItem } from "../../../api/tasks";
 import type { TaskChecklistItemDto } from "../../../api/companies";
+import { getWorkspaceComments, addWorkspaceComment, type WorkspaceCommentItem } from "../../../api/projects";
 import { STATUS_COLOR, findTaskById, projectColor, type ProjectNode, type ProjectTaskNode, type TaskStatus } from "../types";
 import { CreateFolderModal } from "../CreateFolderModal";
 import { CreateTaskModal } from "../../tasks/CreateTaskModal";
@@ -27,6 +28,10 @@ function formatDueShort(iso: string): string {
 
 function makeMessage(text: string, authorName: string): CommentMessage {
   return { id: `cmt-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, author: authorName, text, time: "Vừa xong" };
+}
+
+function toCommentMessage(c: WorkspaceCommentItem): CommentMessage {
+  return { id: c.id, author: c.author_name, text: c.content, time: new Date(c.created_at).toLocaleString("vi-VN") };
 }
 
 /**
@@ -90,11 +95,29 @@ export function WorkspaceBrowser({
   }
 
   function sendInternal(nodeKey: string, text: string) {
-    setInternalMessages((prev) => ({ ...prev, [nodeKey]: [...(prev[nodeKey] ?? []), makeMessage(text, authorName)] }));
+    const optimistic = makeMessage(text, authorName);
+    setInternalMessages((prev) => ({ ...prev, [nodeKey]: [...(prev[nodeKey] ?? []), optimistic] }));
+    addWorkspaceComment(nodeKey, text, true)
+      .then((saved) => {
+        setInternalMessages((prev) => ({
+          ...prev,
+          [nodeKey]: (prev[nodeKey] ?? []).map((m) => (m.id === optimistic.id ? toCommentMessage(saved) : m)),
+        }));
+      })
+      .catch((err: any) => showToast(err.message || "Gửi trao đổi nội bộ thất bại", "danger"));
   }
 
   function sendShared(nodeKey: string, text: string) {
-    setSharedMessages((prev) => ({ ...prev, [nodeKey]: [...(prev[nodeKey] ?? []), makeMessage(text, authorName)] }));
+    const optimistic = makeMessage(text, authorName);
+    setSharedMessages((prev) => ({ ...prev, [nodeKey]: [...(prev[nodeKey] ?? []), optimistic] }));
+    addWorkspaceComment(nodeKey, text, false)
+      .then((saved) => {
+        setSharedMessages((prev) => ({
+          ...prev,
+          [nodeKey]: (prev[nodeKey] ?? []).map((m) => (m.id === optimistic.id ? toCommentMessage(saved) : m)),
+        }));
+      })
+      .catch((err: any) => showToast(err.message || "Gửi trao đổi với khách thất bại", "danger"));
   }
 
   function handleAddChecklistItem(taskId: string, text: string) {
@@ -151,6 +174,22 @@ export function WorkspaceBrowser({
 
   const deepestTaskId = taskPath[taskPath.length - 1];
   const deepestTask = selectedProject && deepestTaskId ? findTaskById(selectedProject.tasks, deepestTaskId) : null;
+
+  // Trao đổi nội bộ/khách phải sống sót qua việc chuyển sang view khác rồi
+  // quay lại (WorkspaceBrowser unmount/remount) — nên nạp lại từ server theo
+  // đúng node đang xem, chứ không chỉ giữ trong state cục bộ (trước đây mất
+  // nội dung vì chỉ có setState, chưa từng gọi API).
+  const activeNodeKey = deepestTask ? `task-${deepestTask.id}` : selectedProject ? `project-${selectedProject.id}` : null;
+
+  useEffect(() => {
+    if (!activeNodeKey) return;
+    Promise.all([getWorkspaceComments(activeNodeKey, true), getWorkspaceComments(activeNodeKey, false)])
+      .then(([internal, shared]) => {
+        setInternalMessages((prev) => ({ ...prev, [activeNodeKey]: internal.map(toCommentMessage) }));
+        setSharedMessages((prev) => ({ ...prev, [activeNodeKey]: shared.map(toCommentMessage) }));
+      })
+      .catch(() => {});
+  }, [activeNodeKey]);
 
   let detail = null;
   if (deepestTask) {

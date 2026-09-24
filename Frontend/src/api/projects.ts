@@ -39,3 +39,30 @@ export async function getProjectOptions(companyId?: string, departmentId?: strin
   return apiFetch<ProjectOptionItem[]>(qStr ? `/projects/options/?${qStr}` : "/projects/options/");
 }
 
+export interface WorkspaceCommentItem {
+  id: string;
+  author_name: string;
+  content: string;
+  is_internal: boolean;
+  created_at: string;
+}
+
+function workspaceCommentTarget(nodeKey: string): { project_id?: string; task_id?: string } {
+  return nodeKey.startsWith("task-") ? { task_id: nodeKey.slice(5) } : { project_id: nodeKey.slice(8) };
+}
+
+export async function getWorkspaceComments(nodeKey: string, isInternal: boolean): Promise<WorkspaceCommentItem[]> {
+  const target = workspaceCommentTarget(nodeKey);
+  const query = new URLSearchParams({ is_internal: String(isInternal) });
+  if (target.project_id) query.append("project_id", target.project_id);
+  if (target.task_id) query.append("task_id", target.task_id);
+  return apiFetch<WorkspaceCommentItem[]>(`/workspace-comments/?${query.toString()}`);
+}
+
+export async function addWorkspaceComment(nodeKey: string, content: string, isInternal: boolean): Promise<WorkspaceCommentItem> {
+  return apiFetch<WorkspaceCommentItem>("/workspace-comments/", {
+    method: "POST",
+    body: JSON.stringify({ ...workspaceCommentTarget(nodeKey), content, is_internal: isInternal }),
+  });
+}
+

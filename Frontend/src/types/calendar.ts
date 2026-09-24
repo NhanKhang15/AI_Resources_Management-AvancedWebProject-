@@ -28,5 +28,7 @@ export interface CalendarEventItem {
   inviteAllCompany?: boolean;
   invitedDepartmentIds?: string[];
   invitedEmployeeIds?: string[];
+  invitedDepartmentNames?: string[];
+  invitedEmployeeNames?: string[];
   attachments?: { url: string; name: string }[];
 }

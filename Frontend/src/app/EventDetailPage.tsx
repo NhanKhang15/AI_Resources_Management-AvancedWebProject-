@@ -49,7 +49,10 @@ export function EventDetailPage() {
   return (
     <AppShellPage initialNavId="events">
       <div className="page-head">
-        <h1>{event ? event.title : "Sự kiện"}</h1>
+        <div>
+          <Button variant="ghost" onClick={() => navigate("/events")} style={{ marginBottom: 8 }}>← Quay lại danh sách sự kiện</Button>
+          <h1>{event ? event.title : "Sự kiện"}</h1>
+        </div>
       </div>
 
       {loading ? (

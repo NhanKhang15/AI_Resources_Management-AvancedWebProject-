@@ -2,11 +2,12 @@ from django.db.models import Prefetch
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from .models import Project
+from .models import Project, WorkspaceComment
 from companies.models import Company, Department
 from integrations.google_drive import create_drive_folder, get_root_folder_id, trash_drive_item, run_async_drive_op
 from tasks.models import Task
 from tasks.serializers import progress_percent_of_tasks
+from employees.services import get_employee_from_request
 
 
 @api_view(['POST'])
@@ -155,4 +156,46 @@ def project_options(request):
         for p in qs
     ]
     return Response(data)
+
+
+def _serialize_workspace_comment(cm):
+    return {
+        'id': cm.id,
+        'author_name': cm.author.full_name if cm.author_id else 'Ẩn danh',
+        'content': cm.content,
+        'is_internal': cm.is_internal,
+        'created_at': cm.created_at,
+    }
+
+
+@api_view(['GET', 'POST'])
+def workspace_comments_view(request):
+    """Trao đổi nội bộ/khách hàng ở trang Dự án › Thư mục — gắn vào đúng 1
+    Project hoặc 1 Task, khớp `nodeKey` ("project-<id>"/"task-<id>") bên
+    frontend (xem WorkspaceBrowser.tsx)."""
+    project_id = request.query_params.get('project_id') or request.data.get('project_id')
+    task_id = request.query_params.get('task_id') or request.data.get('task_id')
+    if not project_id and not task_id:
+        return Response({'detail': 'Thiếu project_id hoặc task_id'}, status=status.HTTP_400_BAD_REQUEST)
+
+    if request.method == 'POST':
+        content = (request.data.get('content') or '').strip()
+        if not content:
+            return Response({'detail': 'Nội dung không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+        author = get_employee_from_request(request)
+        comment = WorkspaceComment.objects.create(
+            project_id=project_id or None,
+            task_id=task_id or None,
+            author=author,
+            content=content,
+            is_internal=bool(request.data.get('is_internal', True)),
+        )
+        return Response(_serialize_workspace_comment(comment), status=status.HTTP_201_CREATED)
+
+    qs = WorkspaceComment.objects.all()
+    qs = qs.filter(project_id=project_id) if project_id else qs.filter(task_id=task_id)
+    is_internal = request.query_params.get('is_internal')
+    if is_internal is not None:
+        qs = qs.filter(is_internal=is_internal.lower() in ('true', '1'))
+    return Response([_serialize_workspace_comment(cm) for cm in qs.select_related('author')])
 

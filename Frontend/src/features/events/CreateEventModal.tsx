@@ -69,6 +69,10 @@ export function CreateEventModal({ isOpen, onClose, onCreate, initial, modalTitl
       setError("Vui lòng chọn ngày giờ bắt đầu.");
       return;
     }
+    if (endAt && endAt <= startAt) {
+      setError("Ngày giờ kết thúc phải sau ngày giờ bắt đầu.");
+      return;
+    }
     setError(null);
     setSubmitting(true);
     try {
@@ -93,7 +97,7 @@ export function CreateEventModal({ isOpen, onClose, onCreate, initial, modalTitl
     <Modal isOpen={isOpen} title={modalTitle ?? "✨ Tạo sự kiện"} onClose={onClose}>
       <form className="settings-form" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
         <label>
-          Tên sự kiện <span className="text-red-500" title="Bắt buộc">*</span>
+          <span>Tên sự kiện <span className="text-red-500" title="Bắt buộc">*</span></span>
           <input
             type="text"
             required
@@ -108,12 +112,20 @@ export function CreateEventModal({ isOpen, onClose, onCreate, initial, modalTitl
         </label>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <label style={{ flex: 1, minWidth: 180 }}>
-            Bắt đầu <span className="text-red-500">*</span>
+            <span>Bắt đầu <span className="text-red-500">*</span></span>
             <input type="datetime-local" required value={startAt} onChange={(e) => setStartAt(e.target.value)} />
           </label>
           <label style={{ flex: 1, minWidth: 180 }}>
-            Kết thúc (tuỳ chọn)
-            <input type="datetime-local" value={endAt} onChange={(e) => setEndAt(e.target.value)} />
+            <span>Kết thúc (tuỳ chọn)</span>
+            <input
+              type="datetime-local"
+              value={endAt}
+              onChange={(e) => {
+                setEndAt(e.target.value);
+                if (error) setError(null);
+              }}
+              style={{ borderColor: error && endAt && endAt <= startAt ? "var(--red, #ef4444)" : undefined }}
+            />
           </label>
         </div>
         <label>

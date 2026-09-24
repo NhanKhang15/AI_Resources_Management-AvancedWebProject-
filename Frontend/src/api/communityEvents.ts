@@ -84,6 +84,10 @@ export function updateCommunityEvent(
   });
 }
 
+export function deleteCommunityEvent(id: string): Promise<void> {
+  return apiFetch<void>(`/community-events/${id}/`, { method: "DELETE" });
+}
+
 export function registerForEvent(id: string): Promise<RegistrationItem> {
   return apiFetch<RegistrationItem>(`/community-events/${id}/register/`, { method: "POST" });
 }

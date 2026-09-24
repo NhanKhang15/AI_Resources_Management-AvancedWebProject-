@@ -103,7 +103,7 @@ def community_events_view(request):
     return Response([_serialize_event(e, employee=employee) for e in events])
 
 
-@api_view(['GET', 'PATCH'])
+@api_view(['GET', 'PATCH', 'DELETE'])
 def community_event_detail_view(request, pk):
     employee = get_employee_from_request(request)
     try:
@@ -116,6 +116,10 @@ def community_event_detail_view(request, pk):
 
     if not _can_manage(employee, event):
         return Response({'detail': 'Bạn không có quyền sửa sự kiện này'}, status=status.HTTP_403_FORBIDDEN)
+
+    if request.method == 'DELETE':
+        event.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     data = request.data
     for field in ('title', 'description', 'location', 'visibility'):

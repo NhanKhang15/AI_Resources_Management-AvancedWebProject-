@@ -44,9 +44,10 @@ urlpatterns = [
     path('api/companies/sync-drive/', company_views.sync_drive_view, name='sync_drive'),
     path('api/statistics/overview/', company_views.statistics_overview, name='statistics_overview'),
     path('api/companies/<str:pk>/alert-settings/', company_views.company_alert_settings, name='company_alert_settings'),
-    path('api/companies/<str:pk>/', company_views.delete_company, name='delete_company'),
+    path('api/companies/<str:pk>/', company_views.company_detail, name='company_detail'),
     path('api/projects/', project_views.create_project, name='create_project'),
     path('api/projects/options/', project_views.project_options, name='project_options'),
+    path('api/workspace-comments/', project_views.workspace_comments_view, name='workspace_comments'),
     path('api/projects/<str:pk>/', project_views.delete_project, name='delete_project'),
     path('api/tasks/', task_views.create_task, name='create_task'),
     path('api/tasks/all/', task_views.all_tasks_view, name='all_tasks'),
@@ -70,7 +71,7 @@ urlpatterns = [
     path('api/employees/<str:pk>/reject/', employee_views.reject_employee, name='reject_employee'),
     path('api/employees/<str:pk>/react/', employee_views.react_to_employee, name='react_to_employee'),
     path('api/departments/', company_views.get_departments, name='get_departments'),
-    path('api/departments/<str:pk>/', company_views.delete_department, name='delete_department'),
+    path('api/departments/<str:pk>/', company_views.department_detail, name='department_detail'),
 
     # Điểm/Level: Xếp hạng, Bảng vàng, Cấp bậc
     path('api/scoring/leaderboard/', scoring_views.leaderboard_view, name='scoring_leaderboard'),

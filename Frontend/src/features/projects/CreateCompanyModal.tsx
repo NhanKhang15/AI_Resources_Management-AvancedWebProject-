@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, type FormEvent } from "react";
-import { createCompanyWithFolder, type TreeNode } from "../../api/companies";
+import { createCompanyWithFolder, updateCompany, type TreeNode } from "../../api/companies";
 import { Button } from "../../components/ui/Button";
 
 export interface CreateCompanyModalProps {
@@ -8,6 +8,7 @@ export interface CreateCompanyModalProps {
   onSuccess: (newCompany: TreeNode) => void;
   parentCompany?: { id: string; name: string } | null;
   availableParents?: { id: string; name: string }[];
+  editing?: { id: string; name: string } | null;
 }
 
 export function CreateCompanyModal({
@@ -16,6 +17,7 @@ export function CreateCompanyModal({
   onSuccess,
   parentCompany = null,
   availableParents = [],
+  editing = null,
 }: CreateCompanyModalProps) {
   const [name, setName] = useState("");
   const [parentId, setParentId] = useState<string>("");
@@ -26,7 +28,7 @@ export function CreateCompanyModal({
 
   useEffect(() => {
     if (isOpen) {
-      setName("");
+      setName(editing?.name ?? "");
       setError(null);
       setLoading(false);
       if (parentCompany) {
@@ -38,7 +40,7 @@ export function CreateCompanyModal({
       }
       setTimeout(() => inputRef.current?.focus(), 60);
     }
-  }, [isOpen, parentCompany]);
+  }, [isOpen, parentCompany, editing]);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -54,28 +56,38 @@ export function CreateCompanyModal({
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (loading) return;
     const trimmedName = name.trim();
-    if (!trimmedName || loading) return;
+    if (!trimmedName) {
+      setError(editing ? "Vui lòng nhập tên công ty trước khi lưu." : "Vui lòng nhập tên công ty / đơn vị trước khi tạo.");
+      inputRef.current?.focus();
+      return;
+    }
 
     setLoading(true);
     setError(null);
 
     try {
-      const finalParentId = parentCompany?.id || (companyType === "sub" && parentId ? parentId : null);
-      const newCompany = await createCompanyWithFolder({
-        name: trimmedName,
-        parent_id: finalParentId,
-      });
-      onSuccess(newCompany);
+      if (editing) {
+        const updated = await updateCompany(editing.id, { name: trimmedName });
+        onSuccess(updated);
+      } else {
+        const finalParentId = parentCompany?.id || (companyType === "sub" && parentId ? parentId : null);
+        const newCompany = await createCompanyWithFolder({
+          name: trimmedName,
+          parent_id: finalParentId,
+        });
+        onSuccess(newCompany);
+      }
       onClose();
     } catch (err: any) {
-      setError(err.message || "Không thể tạo công ty. Vui lòng kiểm tra lại kết nối hoặc thử lại.");
+      setError(err.message || (editing ? "Không thể lưu công ty. Vui lòng thử lại." : "Không thể tạo công ty. Vui lòng kiểm tra lại kết nối hoặc thử lại."));
     } finally {
       setLoading(false);
     }
   }
 
-  const isChildCreation = Boolean(parentCompany);
+  const isChildCreation = Boolean(parentCompany) && !editing;
 
   return (
     <div
@@ -143,7 +155,7 @@ export function CreateCompanyModal({
                   letterSpacing: "-0.01em",
                 }}
               >
-                {isChildCreation ? "Tạo công ty con" : "Tạo công ty mới"}
+                {editing ? "Sửa công ty" : isChildCreation ? "Tạo công ty con" : "Tạo công ty mới"}
               </h2>
               <p
                 style={{
@@ -153,7 +165,9 @@ export function CreateCompanyModal({
                   lineHeight: "1.4",
                 }}
               >
-                {isChildCreation
+                {editing
+                  ? "Đổi tên công ty / đơn vị"
+                  : isChildCreation
                   ? `Thêm đơn vị thành viên trực thuộc ${parentCompany?.name}`
                   : "Khởi tạo đơn vị kinh doanh và thiết lập không gian số"}
               </p>
@@ -236,7 +250,7 @@ export function CreateCompanyModal({
           )}
 
           {/* Company Type selection (only if not pre-bound to a parent and parents exist) */}
-          {!isChildCreation && availableParents.length > 0 && (
+          {!editing && !isChildCreation && availableParents.length > 0 && (
             <div>
               <label
                 style={{
@@ -353,7 +367,6 @@ export function CreateCompanyModal({
               <input
                 ref={inputRef}
                 type="text"
-                required
                 disabled={loading}
                 value={name}
                 onChange={(e) => {
@@ -407,6 +420,7 @@ export function CreateCompanyModal({
           </div>
 
           {/* Google Drive Integration Callout */}
+          {!editing && (
           <div
             style={{
               display: "flex",
@@ -485,6 +499,7 @@ export function CreateCompanyModal({
               </div>
             </div>
           </div>
+          )}
 
           {/* Error Message */}
           {error && (
@@ -537,7 +552,7 @@ export function CreateCompanyModal({
             <Button
               type="submit"
               variant="primary"
-              disabled={loading || !name.trim()}
+              disabled={loading}
               style={{
                 padding: "9px 20px",
                 fontSize: "13.5px",
@@ -576,7 +591,7 @@ export function CreateCompanyModal({
                       d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                     />
                   </svg>
-                  <span>Đang khởi tạo thư mục...</span>
+                  <span>{editing ? "Đang lưu..." : "Đang khởi tạo thư mục..."}</span>
                 </>
               ) : (
                 <>
@@ -584,7 +599,7 @@ export function CreateCompanyModal({
                     <line x1="12" y1="5" x2="12" y2="19" />
                     <line x1="5" y1="12" x2="19" y2="12" />
                   </svg>
-                  <span>{isChildCreation ? "Tạo công ty con" : "Tạo công ty"}</span>
+                  <span>{editing ? "Lưu thay đổi" : isChildCreation ? "Tạo công ty con" : "Tạo công ty"}</span>
                 </>
               )}
             </Button>

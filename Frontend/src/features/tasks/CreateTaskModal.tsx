@@ -103,8 +103,13 @@ export function CreateTaskModal({
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (loading) return;
     const trimmedName = name.trim();
-    if (!trimmedName || loading) return;
+    if (!trimmedName) {
+      setError("Vui lòng nhập tên công việc trước khi lưu.");
+      nameInputRef.current?.focus();
+      return;
+    }
 
     if (!projectId && !departmentId) {
       setError("Vui lòng chọn Dự án hoặc Phòng ban cho công việc.");
@@ -276,7 +281,6 @@ export function CreateTaskModal({
             <input
               ref={nameInputRef}
               type="text"
-              required
               disabled={loading}
               value={name}
               onChange={(e) => {
@@ -288,7 +292,7 @@ export function CreateTaskModal({
                 width: "100%",
                 padding: "10px 12px",
                 borderRadius: "10px",
-                border: "1px solid var(--line, #CBD5E1)",
+                border: `1px solid ${error ? "var(--danger, #EF4444)" : "var(--line, #CBD5E1)"}`,
                 background: "var(--panel, #FFFFFF)",
                 color: "var(--text, #1E2632)",
                 fontSize: "13.5px",
@@ -789,7 +793,7 @@ export function CreateTaskModal({
             <Button
               type="submit"
               variant="primary"
-              disabled={!name.trim() || loading}
+              disabled={loading}
               style={{
                 background: "linear-gradient(135deg, #4F46E5 0%, #4338CA 100%)",
                 borderColor: "#4338CA",

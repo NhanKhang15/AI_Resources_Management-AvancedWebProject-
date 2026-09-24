@@ -85,6 +85,13 @@ export async function createCompanyWithFolder(data: { name: string; parent_id?: 
   });
 }
 
+export async function updateCompany(id: string, data: { name?: string; order_index?: number }): Promise<TreeNode> {
+  return apiFetch<TreeNode>(`/companies/${id}/`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
 export async function deleteCompany(id: string): Promise<void> {
   return apiFetch<void>(`/companies/${id}/`, {
     method: "DELETE",
@@ -98,6 +105,13 @@ export async function createDepartment(data: {
 }): Promise<TreeNode> {
   return apiFetch<TreeNode>("/departments/", {
     method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function updateDepartment(id: string, data: { name?: string; order_index?: number }): Promise<TreeNode> {
+  return apiFetch<TreeNode>(`/departments/${id}/`, {
+    method: "PATCH",
     body: JSON.stringify(data),
   });
 }

@@ -12,6 +12,15 @@ export function eventSubtitle(event: CalendarEventItem): string {
   return `${event.location || "Không có địa điểm"} · Lịch cá nhân`;
 }
 
+export function attendeesLabel(event: CalendarEventItem): string {
+  if (event.inviteAllCompany) return "Toàn công ty";
+  const names = [
+    ...(event.invitedDepartmentNames ?? []).map((n) => `Phòng ${n}`),
+    ...(event.invitedEmployeeNames ?? []),
+  ];
+  return names.length > 0 ? names.join(", ") : event.creatorName || "—";
+}
+
 export function eventChipClass(event: CalendarEventItem): string {
   return event.type === "meeting" ? "cal-ev" : event.type === "reminder" ? "cal-ev ev-reminder" : "cal-ev ev-personal";
 }
