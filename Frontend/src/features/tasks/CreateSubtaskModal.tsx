@@ -86,8 +86,13 @@ export function CreateSubtaskModal({
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (loading || !parentTask) return;
     const trimmedName = name.trim();
-    if (!trimmedName || loading || !parentTask) return;
+    if (!trimmedName) {
+      setError("Vui lòng nhập tên việc con trước khi lưu.");
+      nameInputRef.current?.focus();
+      return;
+    }
 
     setLoading(true);
     setError(null);
@@ -288,7 +293,6 @@ export function CreateSubtaskModal({
             <input
               ref={nameInputRef}
               type="text"
-              required
               disabled={loading}
               value={name}
               onChange={(e) => {
@@ -300,7 +304,7 @@ export function CreateSubtaskModal({
                 width: "100%",
                 padding: "10px 12px",
                 borderRadius: "10px",
-                border: "1px solid var(--line, #CBD5E1)",
+                border: `1px solid ${error ? "var(--danger, #EF4444)" : "var(--line, #CBD5E1)"}`,
                 background: "var(--panel, #FFFFFF)",
                 color: "var(--text, #1E2632)",
                 fontSize: "13.5px",
@@ -623,7 +627,7 @@ export function CreateSubtaskModal({
             <Button
               type="submit"
               variant="primary"
-              disabled={!name.trim() || loading}
+              disabled={loading}
               style={{
                 background: "linear-gradient(135deg, #D97706 0%, #B45309 100%)",
                 borderColor: "#B45309",

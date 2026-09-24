@@ -29,12 +29,17 @@ export function OkrObjectiveCard({ objective, onEdit, onDelete, onAddKeyResult, 
   const [krTarget, setKrTarget] = useState("100");
   const [krCurrent, setKrCurrent] = useState("0");
   const [krUnit, setKrUnit] = useState("");
+  const [krError, setKrError] = useState<string | null>(null);
 
   const overall = Math.round(objective.progress_percent);
   const progressColor = overall >= 70 ? "var(--brand)" : overall >= 30 ? "#F59E0B" : "#EF4444";
 
   async function handleAddKr() {
-    if (!krTitle.trim()) return;
+    if (!krTitle.trim()) {
+      setKrError("Vui lòng nhập tên kết quả then chốt.");
+      return;
+    }
+    setKrError(null);
     await onAddKeyResult({
       title: krTitle.trim(),
       unit: krUnit.trim(),
@@ -93,8 +98,18 @@ export function OkrObjectiveCard({ objective, onEdit, onDelete, onAddKeyResult, 
         <div style={{ marginTop: 10, padding: 10, border: "1px solid var(--line)", borderRadius: 8 }}>
           <label style={{ display: "block", marginBottom: 8 }}>
             Kết quả then chốt
-            <input type="text" value={krTitle} onChange={(e) => setKrTitle(e.target.value)} placeholder="VD: Ký 20 hợp đồng mới" />
+            <input
+              type="text"
+              value={krTitle}
+              onChange={(e) => {
+                setKrTitle(e.target.value);
+                if (krError) setKrError(null);
+              }}
+              placeholder="VD: Ký 20 hợp đồng mới"
+              style={{ borderColor: krError ? "#EF4444" : undefined }}
+            />
           </label>
+          {krError && <p style={{ color: "#EF4444", fontSize: 12.5, margin: "0 0 8px" }}>{krError}</p>}
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
             <label style={{ width: 90 }}>
               Bắt đầu
@@ -115,7 +130,7 @@ export function OkrObjectiveCard({ objective, onEdit, onDelete, onAddKeyResult, 
           </div>
           <div style={{ display: "flex", gap: 8 }}>
             <Button variant="primary" size="sm" onClick={handleAddKr}>Thêm</Button>
-            <Button size="sm" onClick={() => setAddingKr(false)}>Huỷ</Button>
+            <Button size="sm" onClick={() => { setAddingKr(false); setKrError(null); }}>Huỷ</Button>
           </div>
         </div>
       ) : (

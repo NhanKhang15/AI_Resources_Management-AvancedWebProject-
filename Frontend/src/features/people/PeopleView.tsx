@@ -135,7 +135,11 @@ export function PeopleView() {
 
   const handleBookSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!meetingTopic.trim() || !selectedPersonForMeeting) return;
+    if (!selectedPersonForMeeting) return;
+    if (!meetingTopic.trim()) {
+      showToast("Vui lòng nhập chủ đề cuộc họp.", "default");
+      return;
+    }
     showToast(`Đã đặt lịch họp với ${selectedPersonForMeeting.name}: "${meetingTopic}"`, "success");
     setSelectedPersonForMeeting(null);
     setMeetingTopic("");
@@ -286,7 +290,6 @@ export function PeopleView() {
                 placeholder="VD: Thảo luận kế hoạch dự án..."
                 value={meetingTopic}
                 onChange={(e) => setMeetingTopic(e.target.value)}
-                required
               />
             </label>
             <div className="modal-actions">

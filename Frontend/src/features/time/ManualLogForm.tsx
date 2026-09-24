@@ -14,9 +14,18 @@ export function ManualLogForm({ tasks, onSubmit }: ManualLogFormProps) {
   const [minutes, setMinutes] = useState(30);
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [note, setNote] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
   function handleSubmit() {
-    if (!taskId || hours * 60 + minutes <= 0) return;
+    if (!taskId) {
+      setError("Vui lòng chọn task trước khi lưu công.");
+      return;
+    }
+    if (hours * 60 + minutes <= 0) {
+      setError("Vui lòng nhập thời lượng lớn hơn 0.");
+      return;
+    }
+    setError(null);
     onSubmit(taskId, hours * 60 + minutes, date, note.trim());
     setNote("");
   }
@@ -26,7 +35,13 @@ export function ManualLogForm({ tasks, onSubmit }: ManualLogFormProps) {
       <form className="settings-form" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
         <label>
           Task
-          <select value={taskId} onChange={(e) => setTaskId(e.target.value)} required>
+          <select
+            value={taskId}
+            onChange={(e) => {
+              setTaskId(e.target.value);
+              if (error) setError(null);
+            }}
+          >
             <option value="">— Chọn task —</option>
             {tasks.map((t) => (
               <option key={t.id} value={t.id}>
@@ -53,6 +68,7 @@ export function ManualLogForm({ tasks, onSubmit }: ManualLogFormProps) {
           Ghi chú
           <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Làm gì trong thời gian này…" />
         </label>
+        {error && <p style={{ color: "#EF4444", fontSize: 13, margin: 0 }}>{error}</p>}
         <Button variant="primary" type="submit">
           ➕ Lưu công
         </Button>

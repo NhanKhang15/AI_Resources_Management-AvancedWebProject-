@@ -51,6 +51,14 @@ export function LeavePage() {
   async function handleSubmitLeave(e: FormEvent) {
     e.preventDefault();
     if (!companyId) return;
+    if (!startDate || !endDate) {
+      showToast("Vui lòng chọn đầy đủ ngày bắt đầu và kết thúc.", "default");
+      return;
+    }
+    if (endDate < startDate) {
+      showToast("Ngày kết thúc phải sau ngày bắt đầu.", "default");
+      return;
+    }
     try {
       const newLeave = await createLeaveRequest({ company_id: companyId, leave_type: leaveType, start_date: startDate, end_date: endDate, reason });
       setMyLeaves((prev) => [newLeave, ...prev]);
@@ -116,11 +124,11 @@ export function LeavePage() {
           </label>
           <label style={{ flex: 1, minWidth: 130 }}>
             Từ ngày
-            <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} required />
+            <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
           </label>
           <label style={{ flex: 1, minWidth: 130 }}>
             Đến ngày
-            <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} required />
+            <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
           </label>
           <label style={{ flex: 2, minWidth: 200 }}>
             Lý do

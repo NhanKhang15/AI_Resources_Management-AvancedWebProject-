@@ -88,7 +88,11 @@ export function RecruitmentPage() {
 
   function handleCreatePost(e: FormEvent) {
     e.preventDefault();
-    if (!title.trim() || !companyId) return;
+    if (!companyId) return;
+    if (!title.trim()) {
+      showToast("Vui lòng nhập vị trí tuyển dụng.", "danger");
+      return;
+    }
     setIsSubmitting(true);
     createJobPosting(companyId, { title: title.trim(), department_id: deptId || undefined, level, requirements_note: reqs, jd, channels })
       .then((post) => {
@@ -166,8 +170,8 @@ export function RecruitmentPage() {
         <form onSubmit={handleCreatePost} className="settings-form" style={{ maxWidth: 760 }}>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <label style={{ flex: 2, minWidth: 220 }}>
-              Vị trí tuyển <span className="text-red-500">*</span>
-              <input type="text" required placeholder="VD: Nhân viên Kinh doanh" value={title} onChange={(e) => setTitle(e.target.value)} />
+              <span>Vị trí tuyển <span className="text-red-500">*</span></span>
+              <input type="text" placeholder="VD: Nhân viên Kinh doanh" value={title} onChange={(e) => setTitle(e.target.value)} />
             </label>
             <label style={{ flex: 1, minWidth: 140 }}>
               Phòng ban

@@ -100,7 +100,6 @@ export function CreateEventModal({ isOpen, onClose, onCreate, initial, modalTitl
           <span>Tên sự kiện <span className="text-red-500" title="Bắt buộc">*</span></span>
           <input
             type="text"
-            required
             value={title}
             onChange={(e) => {
               setTitle(e.target.value);
@@ -113,7 +112,15 @@ export function CreateEventModal({ isOpen, onClose, onCreate, initial, modalTitl
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <label style={{ flex: 1, minWidth: 180 }}>
             <span>Bắt đầu <span className="text-red-500">*</span></span>
-            <input type="datetime-local" required value={startAt} onChange={(e) => setStartAt(e.target.value)} />
+            <input
+              type="datetime-local"
+              value={startAt}
+              onChange={(e) => {
+                setStartAt(e.target.value);
+                if (error) setError(null);
+              }}
+              style={{ borderColor: error && !startAt ? "var(--red, #ef4444)" : undefined }}
+            />
           </label>
           <label style={{ flex: 1, minWidth: 180 }}>
             <span>Kết thúc (tuỳ chọn)</span>

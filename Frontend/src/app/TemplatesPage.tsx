@@ -80,7 +80,11 @@ export function TemplatesPage() {
   // Handle Save Template
   function handleCreateTemplate(e: FormEvent) {
     e.preventDefault();
-    if (!tplName.trim() || !companyId) return;
+    if (!companyId) return;
+    if (!tplName.trim()) {
+      showToast("Vui lòng nhập tên mẫu.", "default");
+      return;
+    }
 
     createTaskTemplate(companyId, {
       name: tplName.trim(),
@@ -236,7 +240,6 @@ export function TemplatesPage() {
                 Tên mẫu <span className="text-red-500">*</span>
                 <input
                   type="text"
-                  required
                   placeholder="VD: Quy trình viết bài blog"
                   value={tplName}
                   onChange={(e) => setTplName(e.target.value)}
@@ -309,7 +312,6 @@ export function TemplatesPage() {
           <label style={{ flex: 2, minWidth: 220, fontSize: 12, display: "flex", flexDirection: "column", gap: 4 }}>
             Chọn việc
             <select
-              required
               value={recurTaskId}
               onChange={(e) => setRecurTaskId(e.target.value)}
               style={{ width: "100%", padding: "6px 8px", border: "1px solid var(--line)", borderRadius: 8, fontSize: 13 }}
@@ -396,7 +398,6 @@ export function TemplatesPage() {
           <label style={{ flex: 1, minWidth: 220, fontSize: 12, display: "flex", flexDirection: "column", gap: 4 }}>
             Việc
             <select
-              required
               value={depTaskId}
               onChange={(e) => setDepTaskId(e.target.value)}
               style={{ width: "100%", padding: "6px 8px", border: "1px solid var(--line)", borderRadius: 8, fontSize: 13 }}
@@ -415,7 +416,6 @@ export function TemplatesPage() {
           <label style={{ flex: 1, minWidth: 220, fontSize: 12, display: "flex", flexDirection: "column", gap: 4 }}>
             Phải xong trước
             <select
-              required
               value={depDependsOnId}
               onChange={(e) => setDepDependsOnId(e.target.value)}
               style={{ width: "100%", padding: "6px 8px", border: "1px solid var(--line)", borderRadius: 8, fontSize: 13 }}

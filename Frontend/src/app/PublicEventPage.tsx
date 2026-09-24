@@ -34,7 +34,11 @@ export function PublicEventPage() {
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!slug || !fullName.trim()) return;
+    if (!slug) return;
+    if (!fullName.trim()) {
+      setSubmitError("Vui lòng nhập họ và tên.");
+      return;
+    }
     setSubmitting(true);
     setSubmitError(null);
     registerPublicly(slug, {
@@ -92,8 +96,17 @@ export function PublicEventPage() {
 
             <form onSubmit={handleSubmit} className="settings-form">
               <label>
-                Họ và tên <span className="text-red-500">*</span>
-                <input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Nguyễn Văn A" />
+                <span>Họ và tên <span className="text-red-500">*</span></span>
+                <input
+                  type="text"
+                  value={fullName}
+                  onChange={(e) => {
+                    setFullName(e.target.value);
+                    if (submitError) setSubmitError(null);
+                  }}
+                  placeholder="Nguyễn Văn A"
+                  style={{ borderColor: submitError && !fullName.trim() ? "#EF4444" : undefined }}
+                />
               </label>
               <label>
                 Email

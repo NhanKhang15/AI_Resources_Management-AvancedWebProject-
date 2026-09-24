@@ -32,6 +32,7 @@ export function ObjectiveFormModal({ isOpen, onClose, onSave, defaultPeriod, dep
   const [ownerId, setOwnerId] = useState("");
   const [okrStatus, setOkrStatus] = useState<ObjectiveStatus>("active");
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -41,10 +42,19 @@ export function ObjectiveFormModal({ isOpen, onClose, onSave, defaultPeriod, dep
     setDepartmentId(editing?.department_id ?? "");
     setOwnerId(editing?.owner_id ?? "");
     setOkrStatus(editing?.status ?? "active");
+    setError(null);
   }, [isOpen, editing, defaultPeriod]);
 
   async function handleSubmit() {
-    if (!title.trim() || !period.trim()) return;
+    if (!title.trim()) {
+      setError("Vui lòng nhập tên mục tiêu.");
+      return;
+    }
+    if (!period.trim()) {
+      setError("Vui lòng nhập kỳ (VD: Q3/2026).");
+      return;
+    }
+    setError(null);
     setSaving(true);
     try {
       await onSave({
@@ -66,7 +76,16 @@ export function ObjectiveFormModal({ isOpen, onClose, onSave, defaultPeriod, dep
       <form className="settings-form" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
         <label>
           Objective — Mục tiêu
-          <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="VD: Tăng trưởng doanh thu quý 3" />
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              if (error) setError(null);
+            }}
+            placeholder="VD: Tăng trưởng doanh thu quý 3"
+            style={{ borderColor: error && !title.trim() ? "var(--red, #ef4444)" : undefined }}
+          />
         </label>
         <label>
           Mô tả (tuỳ chọn)
@@ -75,7 +94,16 @@ export function ObjectiveFormModal({ isOpen, onClose, onSave, defaultPeriod, dep
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <label style={{ flex: 1, minWidth: 100 }}>
             Kỳ
-            <input type="text" value={period} onChange={(e) => setPeriod(e.target.value)} placeholder="Q3/2026" />
+            <input
+              type="text"
+              value={period}
+              onChange={(e) => {
+                setPeriod(e.target.value);
+                if (error) setError(null);
+              }}
+              placeholder="Q3/2026"
+              style={{ borderColor: error && !period.trim() ? "var(--red, #ef4444)" : undefined }}
+            />
           </label>
           <label style={{ flex: 1, minWidth: 160 }}>
             Người phụ trách
@@ -110,6 +138,7 @@ export function ObjectiveFormModal({ isOpen, onClose, onSave, defaultPeriod, dep
             </label>
           )}
         </div>
+        {error && <p style={{ color: "#EF4444", fontSize: 13, margin: 0 }}>{error}</p>}
         <Button variant="primary" type="submit" disabled={saving}>
           💾 {saving ? "Đang lưu..." : editing ? "Lưu mục tiêu" : "Tạo mục tiêu"}
         </Button>

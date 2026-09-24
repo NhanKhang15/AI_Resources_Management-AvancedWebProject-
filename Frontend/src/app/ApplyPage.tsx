@@ -35,7 +35,11 @@ export function ApplyPage() {
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!token || !fullName.trim()) return;
+    if (!token) return;
+    if (!fullName.trim()) {
+      setSubmitError("Vui lòng nhập họ và tên.");
+      return;
+    }
     setSubmitting(true);
     setSubmitError(null);
     applyToJobPosting(token, {
@@ -98,8 +102,17 @@ export function ApplyPage() {
 
             <form onSubmit={handleSubmit} className="settings-form">
               <label>
-                Họ và tên <span className="text-red-500">*</span>
-                <input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Nguyễn Văn A" />
+                <span>Họ và tên <span className="text-red-500">*</span></span>
+                <input
+                  type="text"
+                  value={fullName}
+                  onChange={(e) => {
+                    setFullName(e.target.value);
+                    if (submitError) setSubmitError(null);
+                  }}
+                  placeholder="Nguyễn Văn A"
+                  style={{ borderColor: submitError && !fullName.trim() ? "#EF4444" : undefined }}
+                />
               </label>
               <label>
                 Email

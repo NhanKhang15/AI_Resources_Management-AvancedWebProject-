@@ -80,7 +80,7 @@ export function OffboardingPage() {
         <form onSubmit={handleProcessOffboarding} className="settings-form" style={{ maxWidth: 640 }}>
           <label>
             Nhân viên nghỉ việc
-            <select value={leavingUserId} onChange={(e) => setLeavingUserId(e.target.value)} required>
+            <select value={leavingUserId} onChange={(e) => setLeavingUserId(e.target.value)}>
               <option value="">— Chọn nhân viên —</option>
               {employees.map((e) => (
                 <option key={e.id} value={e.id}>
@@ -92,7 +92,7 @@ export function OffboardingPage() {
 
           <label>
             Người nhận bàn giao
-            <select value={recipientId} onChange={(e) => setRecipientId(e.target.value)} required>
+            <select value={recipientId} onChange={(e) => setRecipientId(e.target.value)}>
               <option value="">— Chọn người nhận —</option>
               {employees.filter((e) => e.id !== leavingUserId).map((e) => (
                 <option key={e.id} value={e.id}>

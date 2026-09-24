@@ -167,6 +167,14 @@ export function EventFormModal({
       titleInputRef.current?.focus();
       return;
     }
+    if (!date) {
+      setError("Vui lòng chọn ngày.");
+      return;
+    }
+    if (tabType === "meeting" && needPickupCar && !driverId) {
+      setError("Vui lòng chọn tài xế đưa đón.");
+      return;
+    }
     if (loading) return;
 
     setLoading(true);
@@ -239,7 +247,6 @@ export function EventFormModal({
           <input
             ref={titleInputRef}
             type="text"
-            required
             disabled={loading}
             placeholder="Họp giao ban, demo khách hàng…"
             value={title}
@@ -257,8 +264,17 @@ export function EventFormModal({
 
         <div style={{ display: "flex", gap: 8 }}>
           <label style={{ flex: 1 }}>
-            Ngày 
-            <input type="date" required disabled={loading} value={date} onChange={(e) => setDate(e.target.value)} />
+            Ngày
+            <input
+              type="date"
+              disabled={loading}
+              value={date}
+              onChange={(e) => {
+                setDate(e.target.value);
+                if (error) setError(null);
+              }}
+              style={{ borderColor: error && !date ? "var(--red, #ef4444)" : undefined }}
+            />
           </label>
           <label style={{ flex: 1 }}>
             Bắt đầu
@@ -325,9 +341,11 @@ export function EventFormModal({
                     Chọn tài xế <span className="text-red-500">*</span>
                     <select
                       value={driverId}
-                      onChange={(e) => setDriverId(e.target.value)}
-                      required={needPickupCar}
-                      style={{ width: "100%", padding: "6px 8px", borderRadius: 8, border: "1px solid var(--line)", marginTop: 4 }}
+                      onChange={(e) => {
+                        setDriverId(e.target.value);
+                        if (error) setError(null);
+                      }}
+                      style={{ width: "100%", padding: "6px 8px", borderRadius: 8, border: `1px solid ${error && needPickupCar && !driverId ? "var(--red, #ef4444)" : "var(--line)"}`, marginTop: 4 }}
                     >
                       <option value="">-- Chọn tài xế --</option>
                       {drivers.map((d) => (

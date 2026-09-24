@@ -51,7 +51,11 @@ export function DocumentsPage() {
 
   async function handleAddDocument(e: FormEvent) {
     e.preventDefault();
-    if (!companyId || !targetEmp || !title.trim()) return;
+    if (!companyId || !targetEmp) return;
+    if (!title.trim()) {
+      showToast("Vui lòng nhập tiêu đề văn bản.", "default");
+      return;
+    }
     setUploading(true);
     try {
       let fileUrl: string | null = null;
@@ -159,7 +163,6 @@ export function DocumentsPage() {
             Tiêu đề
             <input
               type="text"
-              required
               placeholder="VD: HĐLĐ số 123/2026 — Nguyễn Văn A"
               value={title}
               onChange={(e) => setTitle(e.target.value)}

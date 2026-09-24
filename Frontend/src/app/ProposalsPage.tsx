@@ -42,7 +42,11 @@ export function ProposalsPage() {
 
   async function handleCreateProposal(e: FormEvent) {
     e.preventDefault();
-    if (!title.trim() || !companyId || submitting) return;
+    if (!companyId || submitting) return;
+    if (!title.trim()) {
+      showToast("Vui lòng nhập tiêu đề đề xuất.", "danger");
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -95,10 +99,9 @@ export function ProposalsPage() {
             <form onSubmit={handleCreateProposal} className="settings-form" style={{ maxWidth: 640 }}>
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                 <label style={{ flex: 2, minWidth: 220 }}>
-                  Tiêu đề <span className="text-red-500">*</span>
+                  <span>Tiêu đề <span className="text-red-500">*</span></span>
                   <input
                     type="text"
-                    required
                     placeholder="VD: Mua 5 màn hình cho phòng KD"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
