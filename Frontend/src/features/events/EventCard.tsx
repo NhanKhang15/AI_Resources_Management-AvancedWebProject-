@@ -14,7 +14,14 @@ export interface EventCardProps {
 export function EventCard({ event, onClick }: EventCardProps) {
   return (
     <button type="button" className="ev-card" onClick={() => onClick?.(event)}>
-      <div className="ev-card-banner" style={{ background: gradientForId(event.id) }} />
+      <div
+        className="ev-card-banner"
+        style={
+          event.cover_image_url
+            ? { backgroundImage: `url(${event.cover_image_url})`, backgroundSize: "cover", backgroundPosition: "center" }
+            : { background: gradientForId(event.id) }
+        }
+      />
       <div className="ev-card-body">
         <div className="ev-card-time">{formatEventDateTime(event.start_at)}</div>
         <div className="ev-card-title">

@@ -1,6 +1,6 @@
 import { getAccessToken, getRefreshToken, setAccessToken, clearTokens } from "../auth/tokenStorage";
 
-const BASE_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api";
+export const BASE_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api";
 
 // Nhiều request có thể 401 gần như cùng lúc (vd. load trang gọi vài API song
 // song) — dùng chung 1 promise refresh đang chạy thay vì bắn nhiều lệnh

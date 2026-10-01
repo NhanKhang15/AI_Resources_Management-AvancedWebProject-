@@ -10,6 +10,7 @@ import {
   deleteCommunityEvent,
   getEventRegistrations,
   checkInRegistration,
+  decideRegistration,
   type CommunityEventItem,
   type RegistrationItem,
 } from "../api/communityEvents";
@@ -49,6 +50,15 @@ export function EventManagePage() {
       setRegistrations((prev) => prev.map((r) => (r.id === regId ? updated : r)));
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Check-in thất bại", "danger");
+    }
+  }
+
+  async function handleDecide(regId: string, decision: "registered" | "cancelled") {
+    try {
+      const updated = await decideRegistration(regId, decision);
+      setRegistrations((prev) => prev.map((r) => (r.id === regId ? updated : r)));
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Cập nhật thất bại", "danger");
     }
   }
 
@@ -174,14 +184,20 @@ export function EventManagePage() {
                         </td>
                         <td style={{ padding: "8px" }}>{r.email || r.phone || "—"}</td>
                         <td style={{ padding: "8px" }}>
-                          {r.checked_in_at ? "✅ Đã check-in" : "🎟️ Sẽ tham gia"}
+                          {r.status === "pending" ? "⏳ Chờ duyệt" : r.checked_in_at ? "✅ Đã check-in" : "🎟️ Sẽ tham gia"}
+                          {r.ticket_type_name && <div className="muted" style={{ fontSize: 11 }}>{r.ticket_type_name}</div>}
                         </td>
                         <td style={{ padding: "8px" }}>
                           <code>{r.ticket_code}</code>
                         </td>
-                        <td style={{ padding: "8px" }}>
-                          {!r.checked_in_at && (
-                            <Button onClick={() => handleCheckIn(r.id)}>Check-in</Button>
+                        <td style={{ padding: "8px", display: "flex", gap: 6 }}>
+                          {r.status === "pending" ? (
+                            <>
+                              <Button onClick={() => handleDecide(r.id, "registered")}>Duyệt</Button>
+                              <Button variant="reject" onClick={() => handleDecide(r.id, "cancelled")}>Từ chối</Button>
+                            </>
+                          ) : (
+                            !r.checked_in_at && <Button onClick={() => handleCheckIn(r.id)}>Check-in</Button>
                           )}
                         </td>
                       </tr>
@@ -201,10 +217,17 @@ export function EventManagePage() {
             initial={{
               title: event.title,
               location: event.location,
+              map_url: event.map_url,
+              cover_image_url: event.cover_image_url,
               start_at: event.start_at,
               end_at: event.end_at,
               visibility: event.visibility,
               description: event.description,
+              requires_approval: event.requires_approval,
+              capacity: event.capacity,
+              is_paid: event.is_paid,
+              bank_transfer_info: event.bank_transfer_info,
+              ticket_types: event.ticket_types.map((t) => ({ name: t.name, price: t.price, quantity: t.quantity })),
             }}
           />
         </>

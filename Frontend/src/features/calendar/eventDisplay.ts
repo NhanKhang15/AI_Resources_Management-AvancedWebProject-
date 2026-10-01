@@ -7,7 +7,7 @@ export function eventTimeRange(event: CalendarEventItem): string {
 
 export function eventSubtitle(event: CalendarEventItem): string {
   if (event.type === "meeting") {
-    return `${event.location || "Trực tuyến"} · Chủ trì: ${event.creatorName || "—"}`;
+    return `${event.location || "Trực tuyến"} · Chủ trì: ${event.hostName || event.creatorName || "—"}`;
   }
   return `${event.location || "Không có địa điểm"} · Lịch cá nhân`;
 }

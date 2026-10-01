@@ -18,7 +18,7 @@ import { getCompaniesTree, getCompanyOptions } from "../api/companies";
 import { getEmployees, type EmployeeListItem } from "../api/employees";
 import { createProject } from "../api/projects";
 import { createTask, updateTask, type UpdateTaskData } from "../api/tasks";
-import { toProjectNodes, flattenProjectTasks, type ProjectNode, type ProjectTaskNode, type TaskStatus } from "../features/projects/types";
+import { toProjectNodes, flattenProjectTasks, patchTaskStatusLocally, replaceTaskInProjects, type ProjectNode, type ProjectTaskNode, type TaskStatus } from "../features/projects/types";
 import type { CompanyOption } from "../features/projects/CompanySelector";
 
 export function ProjectsPage() {
@@ -91,10 +91,24 @@ export function ProjectsPage() {
   }
 
   async function handleUpdateTask(taskId: string, patch: UpdateTaskData) {
+    // Trước đây gọi refetch() sau mỗi lần PATCH — fetch lại NGUYÊN cây
+    // company→department→project→task chỉ để đồng bộ 1 task, rất nặng trên
+    // server yếu (Render free tier): kéo-thả Kanban cảm giác trễ/"lúc được
+    // lúc không". PATCH /tasks/<id>/ đã trả về đúng task vừa cập nhật, nên
+    // vá thẳng vào state cục bộ — không cần fetch lại toàn bộ.
+    const snapshot = projects;
+    if (patch.status !== undefined || patch.is_completed !== undefined) {
+      const nextStatus = patch.status as TaskStatus | undefined;
+      const nextCompleted = patch.is_completed ?? (nextStatus === "Hoàn thành");
+      if (nextStatus) {
+        setProjects((prev) => patchTaskStatusLocally(prev, taskId, nextStatus, nextCompleted));
+      }
+    }
     try {
-      await updateTask(taskId, patch);
-      refetch();
+      const updated = await updateTask(taskId, patch);
+      setProjects((prev) => replaceTaskInProjects(prev, updated));
     } catch (err) {
+      setProjects(snapshot);
       showToast(err instanceof Error ? err.message : "Cập nhật thất bại", "danger");
     }
   }

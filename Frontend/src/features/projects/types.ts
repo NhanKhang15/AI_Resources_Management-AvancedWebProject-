@@ -119,6 +119,30 @@ export function findTaskById(tasks: ProjectTaskNode[], id: string): ProjectTaskN
   return null;
 }
 
+function mapTaskDeep(tasks: ProjectTaskNode[], id: string, fn: (t: ProjectTaskNode) => ProjectTaskNode): ProjectTaskNode[] {
+  return tasks.map((t) => {
+    if (t.id === id) return fn(t);
+    if (t.children.length > 0) return { ...t, children: mapTaskDeep(t.children, id, fn) };
+    return t;
+  });
+}
+
+/**
+ * Đổi status/completed của 1 task ngay tại chỗ (không đợi server) — cho cảm
+ * giác kéo-thả Kanban tức thời, không phụ thuộc độ trễ mạng (đặc biệt trên
+ * server free tier hay bị chậm/cold start). Gọi trước khi PATCH; kết quả thật
+ * từ server sẽ ghi đè lại qua replaceTaskInProjects khi request xong.
+ */
+export function patchTaskStatusLocally(projects: ProjectNode[], taskId: string, status: TaskStatus, completed: boolean): ProjectNode[] {
+  return projects.map((p) => ({ ...p, tasks: mapTaskDeep(p.tasks, taskId, (t) => ({ ...t, status, completed })) }));
+}
+
+/** Thay 1 task bằng dữ liệu chuẩn trả về từ PATCH/GET — tránh phải fetch lại
+ * toàn bộ cây company→department→project→task (rất nặng) chỉ để đồng bộ 1 task. */
+export function replaceTaskInProjects(projects: ProjectNode[], updated: TreeNode): ProjectNode[] {
+  return projects.map((p) => ({ ...p, tasks: mapTaskDeep(p.tasks, updated.id, () => toTaskNode(updated, p.id)) }));
+}
+
 export function projectColor(name: string): string {
   return colorFromName(name);
 }

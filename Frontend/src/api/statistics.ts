@@ -11,8 +11,13 @@ export interface StatisticsOverview {
   project_count: number;
   task_total: number;
   task_completed: number;
+  task_completed_this_month: number;
   task_overdue: number;
   proposals_pending: number;
+  client_total: number;
+  client_new_this_month: number;
+  client_leads: number;
+  client_closed: number;
   department_distribution: DepartmentDistributionItem[];
 }
 

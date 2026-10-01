@@ -5,6 +5,7 @@ import { createEvent, updateEvent, getDrivers, uploadFile } from "../../api/even
 import { apiFetch } from "../../api/client";
 import type { CalendarEventItem } from "../../types/calendar";
 import { getAvatarProps } from "../../utils/avatar";
+import { useAuth } from "../../auth/AuthContext";
 
 export interface EventFormModalProps {
   isOpen: boolean;
@@ -24,8 +25,10 @@ export function EventFormModal({
   editingEvent = null,
 }: EventFormModalProps) {
   const isEditing = !!editingEvent;
+  const { employee } = useAuth();
   const [tabType, setTabType] = useState<"meeting" | "personal">("meeting");
   const [title, setTitle] = useState("");
+  const [hostId, setHostId] = useState("");
   const [date, setDate] = useState(defaultDate);
   const [startTime, setStartTime] = useState("09:00");
   const [endTime, setEndTime] = useState("10:00");
@@ -62,6 +65,7 @@ export function EventFormModal({
       if (editingEvent) {
         setTabType(editingEvent.type === "personal" ? "personal" : "meeting");
         setTitle(editingEvent.title || "");
+        setHostId(editingEvent.hostId || "");
         setDate(editingEvent.eventDate || defaultDate);
         setStartTime(editingEvent.startTime || "09:00");
         setEndTime(editingEvent.endTime || "10:00");
@@ -79,6 +83,7 @@ export function EventFormModal({
       } else {
         setTabType("meeting");
         setTitle("");
+        setHostId(employee?.id || "");
         setDate(defaultDate);
         setStartTime("09:00");
         setEndTime("10:00");
@@ -118,7 +123,7 @@ export function EventFormModal({
           .catch(() => setEmployees([]));
       }
     }
-  }, [isOpen, defaultDate, selectedCompanyId, editingEvent]);
+  }, [isOpen, defaultDate, selectedCompanyId, editingEvent, employee]);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -186,6 +191,7 @@ export function EventFormModal({
         company_id: companyIdToUse,
         type: tabType,
         title: title.trim(),
+        host_id: tabType === "meeting" ? (hostId || undefined) : undefined,
         content: content.trim(),
         event_date: date,
         start_time: startTime,
@@ -242,25 +248,40 @@ export function EventFormModal({
           </label>
         </div>
 
-        <label>
-          Tiêu đề <span className="text-red-500" title="Bắt buộc">*</span>
-          <input
-            ref={titleInputRef}
-            type="text"
-            disabled={loading}
-            placeholder="Họp giao ban, demo khách hàng…"
-            value={title}
-            onChange={(e) => {
-              setTitle(e.target.value);
-              if (e.target.value.trim() && error === "Vui lòng nhập tiêu đề (bắt buộc).") {
-                setError(null);
-              }
-            }}
-            style={{
-              borderColor: error && !title.trim() ? "var(--red, #ef4444)" : undefined,
-            }}
-          />
-        </label>
+        <div style={{ display: "flex", gap: 8 }}>
+          <label style={{ flex: tabType === "meeting" ? 2 : 1 }}>
+            <span>Tiêu đề <span className="text-red-500" title="Bắt buộc">*</span></span>
+            <input
+              ref={titleInputRef}
+              type="text"
+              disabled={loading}
+              placeholder="Họp giao ban, demo khách hàng…"
+              value={title}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                if (e.target.value.trim() && error === "Vui lòng nhập tiêu đề (bắt buộc).") {
+                  setError(null);
+                }
+              }}
+              style={{
+                borderColor: error && !title.trim() ? "var(--red, #ef4444)" : undefined,
+              }}
+            />
+          </label>
+          {tabType === "meeting" && (
+            <label style={{ flex: 1 }}>
+              <span>Người chủ trì</span>
+              <select value={hostId} onChange={(e) => setHostId(e.target.value)} disabled={loading}>
+                <option value="">— Chọn người chủ trì —</option>
+                {employees.map((emp) => (
+                  <option key={emp.id} value={emp.id}>
+                    {emp.full_name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
 
         <div style={{ display: "flex", gap: 8 }}>
           <label style={{ flex: 1 }}>

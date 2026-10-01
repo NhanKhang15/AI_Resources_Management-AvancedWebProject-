@@ -43,6 +43,43 @@ export interface CandidateItem {
   created_at: string;
 }
 
+export interface RecruitmentRequestItem {
+  id: string;
+  department_id: string;
+  department_name: string | null;
+  position_title: string;
+  headcount: number;
+  reason: string;
+  status: "pending" | "approved" | "rejected";
+  requested_by_name: string | null;
+  decided_by_name: string | null;
+  decided_at: string | null;
+  created_at: string;
+}
+
+export function getRecruitmentRequests(companyId: string): Promise<RecruitmentRequestItem[]> {
+  return apiFetch<RecruitmentRequestItem[]>(`/recruitment/requests/?company_id=${companyId}`);
+}
+
+export function createRecruitmentRequest(data: {
+  department_id: string;
+  position_title: string;
+  headcount?: number;
+  reason?: string;
+}): Promise<RecruitmentRequestItem> {
+  return apiFetch<RecruitmentRequestItem>(`/recruitment/requests/`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export function decideRecruitmentRequest(id: string, decision: "approved" | "rejected"): Promise<RecruitmentRequestItem> {
+  return apiFetch<RecruitmentRequestItem>(`/recruitment/requests/${id}/decide/`, {
+    method: "PATCH",
+    body: JSON.stringify({ status: decision }),
+  });
+}
+
 export function getJobPostings(companyId: string): Promise<JobPostingItem[]> {
   return apiFetch<JobPostingItem[]>(`/recruitment/jobs/?company_id=${companyId}`);
 }

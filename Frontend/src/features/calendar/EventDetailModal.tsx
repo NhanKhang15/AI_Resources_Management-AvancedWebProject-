@@ -52,7 +52,7 @@ export function EventDetailModal({ event, isOpen, onClose, onEdit, onDeleted }: 
           <>
             <div className="ev-detail-row">
               <Icon name="user" size={16} />
-              <span>Chủ trì: {event.creatorName || "—"}</span>
+              <span>Chủ trì: {event.hostName || event.creatorName || "—"}</span>
             </div>
             <div className="ev-detail-row">
               <Icon name="people" size={16} />

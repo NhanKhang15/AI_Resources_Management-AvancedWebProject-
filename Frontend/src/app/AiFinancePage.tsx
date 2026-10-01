@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Panel } from "../components/ui/Panel";
 import { Button } from "../components/ui/Button";
@@ -40,6 +40,16 @@ export function AiFinancePage() {
   }
 
   useEffect(loadSummary, [companyId, period, showToast]);
+
+  function handleCsvFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setPastedData(String(reader.result ?? ""));
+    reader.onerror = () => showToast("Không đọc được file CSV", "danger");
+    reader.readAsText(file, "utf-8");
+    e.target.value = "";
+  }
 
   function handleAiAnalyze(e: FormEvent) {
     e.preventDefault();
@@ -134,7 +144,7 @@ export function AiFinancePage() {
       <Panel>
         <div className="panel-h">📥 Import dữ liệu kế toán → AI tư vấn</div>
         <p className="setting-note" style={{ marginBottom: 12 }}>
-          Dán bảng số liệu (mỗi dòng 1 giao dịch) — hệ thống lưu thật thành khoản thu/chi của kỳ, sau đó AI phân tích <b>dòng tiền, thu–chi</b> và đưa khuyến nghị.
+          Dán bảng số liệu hoặc tải lên file CSV (mỗi dòng 1 giao dịch) — hệ thống lưu thật thành khoản thu/chi của kỳ, sau đó AI phân tích <b>dòng tiền, thu–chi</b> và đưa khuyến nghị.
         </p>
 
         <form onSubmit={handleAiAnalyze} className="settings-form" style={{ maxWidth: 720 }}>
@@ -146,6 +156,11 @@ export function AiFinancePage() {
               value={pastedData}
               onChange={(e) => setPastedData(e.target.value)}
             />
+          </label>
+
+          <label>
+            Hoặc tải lên file CSV — tuỳ chọn
+            <input type="file" accept=".csv,text/csv" onChange={handleCsvFile} />
           </label>
 
           <label>
@@ -170,7 +185,6 @@ export function AiFinancePage() {
             </pre>
           </div>
         )}
-        {/* todo: chưa hỗ trợ tải file CSV thật (chỉ dán số liệu) — cần thêm parser CSV upload nếu cần sau này. */}
       </Panel>
     </AppShellPage>
   );

@@ -15,6 +15,13 @@ export async function createProject(data: {
   });
 }
 
+export async function updateProject(id: string, data: { name?: string; status?: string; order_index?: number }): Promise<TreeNode> {
+  return apiFetch<TreeNode>(`/projects/${id}/`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
 export async function deleteProject(id: string): Promise<void> {
   return apiFetch<void>(`/projects/${id}/`, {
     method: "DELETE",

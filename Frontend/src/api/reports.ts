@@ -1,4 +1,5 @@
-import { apiFetch } from "./client";
+import { apiFetch, BASE_URL } from "./client";
+import { getAccessToken } from "../auth/tokenStorage";
 
 export type ReportPeriod = "today" | "week" | "month";
 
@@ -30,4 +31,25 @@ export function sendWorkReport(companyId: string, period: ReportPeriod): Promise
     method: "POST",
     body: JSON.stringify({ company_id: companyId, period }),
   });
+}
+
+/** Tải báo cáo công việc dạng .docx thật — apiFetch luôn parse JSON nên không
+ * dùng được ở đây, phải fetch thô (kèm Bearer token) rồi lấy blob để tải file. */
+export async function downloadWorkReportDocx(companyId: string, period: ReportPeriod): Promise<void> {
+  const token = getAccessToken();
+  const res = await fetch(`${BASE_URL}/reports/export/?company_id=${companyId}&period=${period}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) {
+    throw new Error("Không tải được file Word");
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `bao-cao-cong-viec-${period}.docx`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }

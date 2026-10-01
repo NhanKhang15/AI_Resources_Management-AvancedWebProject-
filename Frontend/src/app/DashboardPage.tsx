@@ -13,11 +13,11 @@ import { formatVietnameseDate, getGreeting } from "../utils/date";
 import { useAuth } from "../auth/AuthContext";
 import { useToast } from "../components/ui/Toast";
 import { getProjectOptions, type ProjectOptionItem } from "../api/projects";
-import { getMyTasks, getTasksList } from "../api/tasks";
+import { getMyTasks } from "../api/tasks";
 import { getEvents } from "../api/events";
 import { listProposals, formatAmountVi, type Proposal } from "../api/proposals";
 import { getRecentActivity, type ActivityEntry } from "../api/activity";
-import { getClients, type ClientItem } from "../api/clients";
+import { getStatisticsOverview, type StatisticsOverview } from "../api/statistics";
 import { fromFlatTask, type TaskItem } from "../features/tasks/types";
 import { colorFromName } from "../utils/color";
 import type { ApprovalItem, DashboardKpiItem, ProjectProgressItem, ActivityItem } from "../types/dashboard";
@@ -60,34 +60,35 @@ export function DashboardPage() {
 
   const [loading, setLoading] = useState(true);
   const [myTasks, setMyTasks] = useState<TaskItem[]>([]);
-  const [allTasks, setAllTasks] = useState<TaskItem[]>([]);
   const [projects, setProjects] = useState<ProjectOptionItem[]>([]);
   const [meetings, setMeetings] = useState<MeetingEvent[]>([]);
   const [pendingProposals, setPendingProposals] = useState<Proposal[]>([]);
   const [activity, setActivity] = useState<ActivityEntry[]>([]);
-  const [clients, setClients] = useState<ClientItem[]>([]);
+  const [stats, setStats] = useState<StatisticsOverview | null>(null);
 
   useEffect(() => {
     if (!companyId) return;
     let isMounted = true;
+    // Trước đây tải cả 200 task + toàn bộ danh sách khách hàng (kèm PII) chỉ để
+    // đếm vài số liệu tổng hợp ở dưới — rất nặng (audit hiệu năng). Các số đó
+    // giờ tính sẵn ở backend qua statistics/overview (aggregate query, không
+    // trả record thô).
     Promise.all([
       getMyTasks(companyId),
-      getTasksList("all", { company_id: companyId, limit: 200 }),
       getProjectOptions(companyId),
       getEvents(now.getFullYear(), now.getMonth() + 1, companyId),
       listProposals(companyId, "pending"),
       getRecentActivity(companyId, 8),
-      getClients(companyId),
+      getStatisticsOverview(companyId),
     ])
-      .then(([mine, allRes, projList, events, proposals, acts, clientList]) => {
+      .then(([mine, projList, events, proposals, acts, overview]) => {
         if (!isMounted) return;
         setMyTasks(mine.map(fromFlatTask));
-        setAllTasks(allRes.results.map(fromFlatTask));
         setProjects(projList);
         setMeetings(events as MeetingEvent[]);
         setPendingProposals(proposals);
         setActivity(acts);
-        setClients(clientList);
+        setStats(overview);
       })
       .catch(() => showToast("Không tải được dữ liệu bảng điều hành", "danger"))
       .finally(() => {
@@ -118,18 +119,15 @@ export function DashboardPage() {
   ];
 
   const runningProjects = projects.filter((p) => !RUNNING_STATUSES_EXCLUDED.has(p.status ?? "")).length;
-  const doneThisMonth = allTasks.filter(
-    (t) => t.completed && t.completedAtIso && new Date(t.completedAtIso).getFullYear() === now.getFullYear() && new Date(t.completedAtIso).getMonth() === now.getMonth()
-  ).length;
+  const doneThisMonth = stats?.task_completed_this_month ?? 0;
 
-  const newClientsThisMonth = clients.filter(
-    (c) => new Date(c.created_at).getFullYear() === now.getFullYear() && new Date(c.created_at).getMonth() === now.getMonth()
-  ).length;
-  const leadsCount = clients.filter((c) => c.status === "lead").length;
-  const closedContractsCount = clients.filter((c) => c.status === "closed").length;
+  const clientTotal = stats?.client_total ?? 0;
+  const newClientsThisMonth = stats?.client_new_this_month ?? 0;
+  const leadsCount = stats?.client_leads ?? 0;
+  const closedContractsCount = stats?.client_closed ?? 0;
 
   const businessKpis: DashboardKpiItem[] = [
-    { id: "clients", icon: "👥", iconBg: "#0EA5E918", iconColor: "#0EA5E9", value: clients.length, label: "Khách hàng", href: "/clients" },
+    { id: "clients", icon: "👥", iconBg: "#0EA5E918", iconColor: "#0EA5E9", value: clientTotal, label: "Khách hàng", href: "/clients" },
     { id: "new-clients", icon: "🌱", iconBg: "#F59E0B18", iconColor: "#F59E0B", value: newClientsThisMonth, label: "KH mới tháng này", href: "/clients" },
     { id: "leads", icon: "📞", iconBg: "#8B5CF618", iconColor: "#8B5CF6", value: leadsCount, label: "Tiềm năng cần chăm", href: "/clients" },
     { id: "contracts", icon: "🤝", iconBg: "#10B98118", iconColor: "#10B981", value: closedContractsCount, label: "Đã có hợp đồng", href: "/clients" },

@@ -86,6 +86,8 @@ export function CalendarPage() {
         onlineMeetingLink: item.online_meeting_link || undefined,
         content: item.content || undefined,
         creatorName: item.creator_name || undefined,
+        hostId: item.host || undefined,
+        hostName: item.host_name || undefined,
         companyId: item.company,
         needPickupCar: item.need_pickup_car,
         driverId: item.driver || undefined,

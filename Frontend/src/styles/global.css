@@ -4288,3 +4288,81 @@ code {
     -webkit-overflow-scrolling: touch
   }
 }
+
+/* Public event page (/e/:slug) — layout khớp đúng trang mẫu thiết kế gốc
+   (xem raw-html/event/*.html). Mọi class tiền tố pe- và lồng dưới .pub-event
+   để không đụng .chip/.card/.grid dùng chung ở nơi khác trong app. */
+.pub-event {
+  --pe-acc: #5b5bd6;
+  --pe-acc2: #7c3aed;
+  --pe-ink: #1f2430;
+  --pe-mut: #6b7280;
+  --pe-line: #e8eaf1;
+  --pe-bg: #f5f6fb;
+  --pe-card: #fff;
+  background: var(--pe-bg);
+  min-height: 100vh;
+  color: var(--pe-ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+}
+.pub-event a { text-decoration: none; color: inherit }
+.pub-event .pe-topbar { display: flex; align-items: center; gap: 11px; max-width: 1000px; margin: 0 auto; padding: 16px 20px }
+.pub-event .pe-topbar b { font-size: 16px }
+.pub-event .pe-topbar .pe-sp { margin-left: auto; font-size: 13px; color: var(--pe-mut) }
+.pub-event .pe-hero { position: relative; min-height: 380px; display: flex; align-items: flex-end; color: #fff; overflow: hidden }
+.pub-event .pe-hero-bg { position: absolute; inset: 0; background-size: cover; background-position: center; transform: scale(1.03) }
+.pub-event .pe-hero-bg.pe-ph { background: linear-gradient(135deg,#4f46e5,#7c3aed 55%,#db2777) }
+.pub-event .pe-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,18,32,.15) 0%, rgba(15,18,32,.55) 55%, rgba(15,18,32,.88) 100%) }
+.pub-event .pe-hero-in { position: relative; z-index: 2; max-width: 1000px; margin: 0 auto; padding: 34px 20px 30px; width: 100% }
+.pub-event .pe-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px }
+.pub-event .pe-chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.16); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.22); color: #fff; border-radius: 999px; padding: 5px 13px; font-size: 13px; font-weight: 600 }
+.pub-event .pe-chip.pe-live { background: #16a34a; border-color: #16a34a }
+.pub-event h1.pe-title { font-size: 38px; line-height: 1.12; margin: 6px 0 16px; font-weight: 800; letter-spacing: -.5px; max-width: 820px; color: #fff }
+.pub-event .pe-hmeta { display: flex; gap: 22px; flex-wrap: wrap; align-items: center }
+.pub-event .pe-hm { display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: #eef1f8 }
+.pub-event .pe-cal { width: 54px; height: 54px; border-radius: 12px; background: #fff; color: var(--pe-ink); text-align: center; flex: none; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 6px 18px rgba(0,0,0,.25) }
+.pub-event .pe-cal .pe-m { font-size: 10px; font-weight: 700; color: var(--pe-acc); text-transform: uppercase; letter-spacing: .5px }
+.pub-event .pe-cal .pe-d { font-size: 22px; font-weight: 800; line-height: 1 }
+.pub-event .pe-cal .pe-w { font-size: 9.5px; color: var(--pe-mut) }
+.pub-event .pe-container { max-width: 1000px; margin: 0 auto; padding: 0 20px }
+.pub-event .pe-strip { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; background: var(--pe-card); border: 1px solid var(--pe-line); border-radius: 18px; padding: 16px 20px; box-shadow: 0 8px 26px rgba(30,34,60,.08); margin: -30px auto 22px; position: relative; z-index: 3 }
+.pub-event .pe-strip .pe-who { flex: 1; min-width: 200px }
+.pub-event .pe-stack { display: flex; align-items: center }
+.pub-event .pe-ava { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; margin-left: -9px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 700; flex: none }
+.pub-event .pe-ava:first-child { margin-left: 0 }
+.pub-event .pe-cta { background: linear-gradient(120deg, var(--pe-acc), var(--pe-acc2)); color: #fff; border: 0; border-radius: 12px; padding: 13px 26px; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; text-align: center; white-space: nowrap; box-shadow: 0 6px 16px rgba(91,91,214,.35); display: inline-block }
+.pub-event .pe-grid { display: grid; grid-template-columns: 1fr; gap: 20px; padding-bottom: 60px }
+.pub-event .pe-card { background: var(--pe-card); border: 1px solid var(--pe-line); border-radius: 18px; padding: 22px 24px; box-shadow: 0 4px 16px rgba(30,34,60,.05) }
+.pub-event .pe-sec-h { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--pe-mut); margin: 0 0 12px }
+.pub-event .pe-sec-h .pe-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pe-acc) }
+.pub-event .pe-info2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
+.pub-event .pe-ibox { display: flex; gap: 12px; align-items: flex-start; background: #fafbff; border: 1px solid var(--pe-line); border-radius: 14px; padding: 14px 16px }
+.pub-event .pe-ibox .pe-ic { width: 40px; height: 40px; border-radius: 11px; background: #eef0fb; color: var(--pe-acc); display: flex; align-items: center; justify-content: center; font-size: 19px; flex: none }
+.pub-event .pe-ibox .pe-t { font-size: 12px; color: var(--pe-mut); font-weight: 600 }
+.pub-event .pe-ibox .pe-v { font-size: 15px; font-weight: 700; margin-top: 2px }
+.pub-event .pe-mapwrap { border-radius: 14px; overflow: hidden; border: 1px solid var(--pe-line); margin-top: 14px; height: 280px }
+.pub-event .pe-mapwrap iframe { width: 100%; height: 100%; border: 0; display: block }
+.pub-event .pe-host { display: flex; align-items: center; gap: 14px }
+.pub-event .pe-host .pe-hava { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, var(--pe-acc), var(--pe-acc2)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; flex: none }
+.pub-event .pe-attn { display: flex; align-items: center; gap: 14px; flex-wrap: wrap }
+.pub-event .pe-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px }
+.pub-event .pe-btn2 { display: inline-flex; align-items: center; gap: 7px; background: #f1f2f8; color: var(--pe-ink); border: 1px solid var(--pe-line); border-radius: 11px; padding: 9px 15px; font-size: 14px; font-weight: 600; cursor: pointer }
+.pub-event label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 5px; color: var(--pe-ink) }
+.pub-event input, .pub-event textarea, .pub-event select { width: 100%; font: inherit; padding: 11px 13px; border: 1px solid #d6dae6; border-radius: 11px; background: #fff; box-sizing: border-box }
+.pub-event textarea { min-height: 74px }
+.pub-event .pe-submit { margin-top: 16px; width: 100%; background: linear-gradient(120deg, var(--pe-acc), var(--pe-acc2)); color: #fff; border: 0; border-radius: 12px; padding: 14px; font: inherit; font-weight: 700; font-size: 16px; cursor: pointer }
+.pub-event .pe-submit:disabled { opacity: .6; cursor: default }
+.pub-event .pe-note { color: var(--pe-mut); font-size: 13px; margin-top: 9px }
+.pub-event .pe-foot { text-align: center; color: #9aa1b2; font-size: 12px; padding: 24px 20px 40px }
+
+@media (min-width:860px) {
+  .pub-event .pe-grid { grid-template-columns: 1.7fr 1fr; align-items: start }
+  .pub-event .pe-grid .pe-col-main { display: grid; gap: 20px }
+  .pub-event .pe-grid .pe-col-side { display: grid; gap: 20px; position: sticky; top: 20px }
+}
+@media (max-width:560px) {
+  .pub-event h1.pe-title { font-size: 28px }
+  .pub-event .pe-info2 { grid-template-columns: 1fr }
+  .pub-event .pe-hero { min-height: 320px }
+}

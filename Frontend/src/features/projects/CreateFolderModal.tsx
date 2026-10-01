@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, type FormEvent } from "react";
-import { createProject } from "../../api/projects";
+import { createProject, updateProject } from "../../api/projects";
 import type { TreeNode } from "../../api/companies";
 import { Button } from "../../components/ui/Button";
 
@@ -19,6 +19,7 @@ export interface CreateFolderModalProps {
   parentType?: "company" | "department" | "project";
   availableCompanies?: { id: string; name: string }[];
   availableDepartments?: { id: string; name: string; company_id?: string }[];
+  editing?: { id: string; name: string; status?: string; order_index?: number } | null;
 }
 
 export function CreateFolderModal({
@@ -32,6 +33,7 @@ export function CreateFolderModal({
   parentType = "company",
   availableCompanies = EMPTY_COMPANIES,
   availableDepartments = EMPTY_DEPARTMENTS,
+  editing = null,
 }: CreateFolderModalProps) {
   const [name, setName] = useState("");
   const [status, setStatus] = useState("Triển khai");
@@ -46,16 +48,16 @@ export function CreateFolderModal({
 
   useEffect(() => {
     if (isOpen) {
-      setName("");
-      setStatus("Triển khai");
-      setOrderIndex(0);
+      setName(editing?.name ?? "");
+      setStatus(editing?.status ?? "Triển khai");
+      setOrderIndex(editing?.order_index ?? 0);
       setSelectedCompanyId(companyId || (availableCompanies[0]?.id ?? ""));
       setSelectedDeptId(departmentId);
       setError(null);
       setLoading(false);
       setTimeout(() => inputRef.current?.focus(), 60);
     }
-  }, [isOpen, companyId, departmentId, parentId, availableCompanies]);
+  }, [isOpen, companyId, departmentId, parentId, availableCompanies, editing]);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -83,6 +85,17 @@ export function CreateFolderModal({
     setError(null);
 
     try {
+      if (editing) {
+        const updated = await updateProject(editing.id, {
+          name: trimmedName,
+          status,
+          order_index: Number(orderIndex) || 0,
+        });
+        onSuccess(updated);
+        onClose();
+        return;
+      }
+
       let payload: {
         name: string;
         status?: string;
@@ -111,7 +124,7 @@ export function CreateFolderModal({
       onSuccess(newProject);
       onClose();
     } catch (err: any) {
-      setError(err.message || "Không thể tạo folder. Vui lòng kiểm tra lại thông tin.");
+      setError(err.message || (editing ? "Không thể lưu folder. Vui lòng thử lại." : "Không thể tạo folder. Vui lòng kiểm tra lại thông tin."));
     } finally {
       setLoading(false);
     }
@@ -192,7 +205,7 @@ export function CreateFolderModal({
                   letterSpacing: "-0.01em",
                 }}
               >
-                {isSubfolder ? "Tạo folder con mới" : "Tạo folder / dự án mới"}
+                {editing ? "Sửa folder / dự án" : isSubfolder ? "Tạo folder con mới" : "Tạo folder / dự án mới"}
               </h2>
               <p
                 style={{
@@ -202,7 +215,9 @@ export function CreateFolderModal({
                   lineHeight: "1.4",
                 }}
               >
-                {isSubfolder
+                {editing
+                  ? "Đổi tên, trạng thái hoặc thứ tự hiển thị"
+                  : isSubfolder
                   ? `Thư mục con bên trong "${parentName || 'Thư mục cha'}"`
                   : "Khởi tạo không gian dự án / thư mục để tổ chức công việc"}
               </p>
@@ -237,7 +252,7 @@ export function CreateFolderModal({
         {/* Form Body */}
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           {/* Parent Context Badge */}
-          {parentName ? (
+          {editing ? null : parentName ? (
             <div
               style={{
                 display: "flex",
@@ -419,6 +434,7 @@ export function CreateFolderModal({
           </div>
 
           {/* Google Drive Integration Note */}
+          {!editing && (
           <div
             style={{
               display: "flex",
@@ -438,6 +454,7 @@ export function CreateFolderModal({
               <b>Đồng bộ Google Drive:</b> Thư mục Drive tương ứng sẽ được tự động tạo bên trong thư mục cha và liên kết vào hệ thống.
             </div>
           </div>
+          )}
 
           {/* Error Message */}
           {error && (
@@ -460,7 +477,7 @@ export function CreateFolderModal({
           )}
 
           {/* Department selector if departments are available and not pre-bound */}
-          {!parentName && availableDepartments.length > 0 && (
+          {!editing && !parentName && availableDepartments.length > 0 && (
             <div>
               <label
                 style={{
@@ -523,7 +540,7 @@ export function CreateFolderModal({
                 minWidth: "120px",
               }}
             >
-              {loading ? "Đang tạo..." : isSubfolder ? "Tạo folder con" : "Tạo folder / dự án"}
+              {loading ? (editing ? "Đang lưu..." : "Đang tạo...") : editing ? "Lưu thay đổi" : isSubfolder ? "Tạo folder con" : "Tạo folder / dự án"}
             </Button>
           </div>
         </form>

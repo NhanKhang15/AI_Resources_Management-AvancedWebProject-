@@ -19,6 +19,8 @@ export interface CalendarEventItem {
   onlineMeetingLink?: string;
   content?: string;
   creatorName?: string;
+  hostId?: string;
+  hostName?: string;
   companyId?: string;
   needPickupCar?: boolean;
   driverId?: string;

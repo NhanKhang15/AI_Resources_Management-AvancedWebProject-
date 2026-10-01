@@ -1,7 +1,23 @@
 import { useState, useEffect, useRef, type FormEvent } from "react";
-import { createTask } from "../../api/tasks";
+import { createTask, updateTask } from "../../api/tasks";
 import { getEmployees, type EmployeeListItem } from "../../api/employees";
 import { Button } from "../../components/ui/Button";
+
+export interface EditingTaskData {
+  id: string;
+  name: string;
+  status?: string;
+  due_date?: string | null;
+  pic_id?: string | null;
+  assignee_ids?: string[];
+  department_id?: string | null;
+  is_milestone?: boolean;
+  is_flagged?: boolean;
+  is_problem?: boolean;
+  can_automate?: boolean;
+  effort_points?: number | null;
+  notes?: string;
+}
 
 // Tham chiếu ổn định cho giá trị mặc định — `= []` trực tiếp trong tham số sẽ
 // tạo mảng MỚI mỗi lần component render khi prop không được truyền, khiến
@@ -21,6 +37,7 @@ export interface CreateTaskModalProps {
   availableProjects?: { id: string; name: string }[];
   availableDepartments?: { id: string; name: string }[];
   availableEmployees?: EmployeeListItem[];
+  editing?: EditingTaskData | null;
 }
 
 export function CreateTaskModal({
@@ -33,6 +50,7 @@ export function CreateTaskModal({
   availableProjects = EMPTY_PROJECTS,
   availableDepartments = EMPTY_DEPARTMENTS,
   availableEmployees = EMPTY_EMPLOYEES,
+  editing = null,
 }: CreateTaskModalProps) {
   const [name, setName] = useState("");
   const [projectId, setProjectId] = useState(defaultProjectId);
@@ -55,19 +73,19 @@ export function CreateTaskModal({
 
   useEffect(() => {
     if (isOpen) {
-      setName("");
+      setName(editing?.name ?? "");
       setProjectId(defaultProjectId || (availableProjects[0]?.id ?? ""));
-      setDepartmentId(defaultDepartmentId || (availableDepartments[0]?.id ?? ""));
-      setPicId("");
-      setAssigneeIds([]);
-      setDueDate("");
-      setStatus("Cần làm");
-      setEffortPoints(null);
-      setIsMilestone(false);
-      setIsFlagged(false);
-      setIsProblem(false);
-      setCanAutomate(false);
-      setNotes("");
+      setDepartmentId(editing?.department_id ?? defaultDepartmentId ?? (availableDepartments[0]?.id ?? ""));
+      setPicId(editing?.pic_id ?? "");
+      setAssigneeIds(editing?.assignee_ids ?? []);
+      setDueDate(editing?.due_date ?? "");
+      setStatus(editing?.status ?? "Cần làm");
+      setEffortPoints(editing?.effort_points ?? null);
+      setIsMilestone(editing?.is_milestone ?? false);
+      setIsFlagged(editing?.is_flagged ?? false);
+      setIsProblem(editing?.is_problem ?? false);
+      setCanAutomate(editing?.can_automate ?? false);
+      setNotes(editing?.notes ?? "");
       setError(null);
       setLoading(false);
 
@@ -81,7 +99,7 @@ export function CreateTaskModal({
 
       setTimeout(() => nameInputRef.current?.focus(), 60);
     }
-  }, [isOpen, defaultProjectId, defaultDepartmentId, companyId, availableProjects, availableDepartments, availableEmployees]);
+  }, [isOpen, defaultProjectId, defaultDepartmentId, companyId, availableProjects, availableDepartments, availableEmployees, editing]);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -111,7 +129,7 @@ export function CreateTaskModal({
       return;
     }
 
-    if (!projectId && !departmentId) {
+    if (!editing && !projectId && !departmentId) {
       setError("Vui lòng chọn Dự án hoặc Phòng ban cho công việc.");
       return;
     }
@@ -120,6 +138,26 @@ export function CreateTaskModal({
     setError(null);
 
     try {
+      if (editing) {
+        const updated = await updateTask(editing.id, {
+          name: trimmedName,
+          pic_id: picId || null,
+          assignee_ids: assigneeIds,
+          department_id: departmentId || null,
+          due_date: dueDate || null,
+          status,
+          effort_points: effortPoints,
+          is_milestone: isMilestone,
+          is_flagged: isFlagged,
+          is_problem: isProblem,
+          can_automate: canAutomate,
+          notes: notes.trim(),
+        });
+        onSuccess(updated);
+        onClose();
+        return;
+      }
+
       const newTask = await createTask({
         name: trimmedName,
         project_id: projectId || undefined,
@@ -138,7 +176,7 @@ export function CreateTaskModal({
       onSuccess(newTask);
       onClose();
     } catch (err: any) {
-      setError(err.message || "Không thể tạo công việc. Vui lòng kiểm tra lại thông tin.");
+      setError(err.message || (editing ? "Không thể lưu công việc. Vui lòng thử lại." : "Không thể tạo công việc. Vui lòng kiểm tra lại thông tin."));
     } finally {
       setLoading(false);
     }
@@ -214,7 +252,7 @@ export function CreateTaskModal({
                   letterSpacing: "-0.01em",
                 }}
               >
-                Tạo công việc mới
+                {editing ? "Sửa công việc" : "Tạo công việc mới"}
               </h2>
               <p
                 style={{
@@ -224,7 +262,7 @@ export function CreateTaskModal({
                   lineHeight: "1.4",
                 }}
               >
-                Giao việc, chỉ định người phụ trách và theo dõi tiến độ
+                {editing ? "Cập nhật thông tin công việc" : "Giao việc, chỉ định người phụ trách và theo dõi tiến độ"}
               </p>
             </div>
           </div>
@@ -303,7 +341,8 @@ export function CreateTaskModal({
           </div>
 
           {/* Project & Department Row */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: editing ? "1fr" : "1fr 1fr", gap: "12px" }}>
+            {!editing && (
             <div>
               <label
                 style={{
@@ -340,6 +379,7 @@ export function CreateTaskModal({
                 ))}
               </select>
             </div>
+            )}
 
             <div>
               <label
@@ -641,7 +681,7 @@ export function CreateTaskModal({
             </div>
           </div>
 
-          {/* Assignees (Người phối hợp) */}
+          {/* Assignees (Người phối hợp) — sửa được cả lúc tạo mới lẫn edit, PATCH /tasks/<id>/ đã hỗ trợ assignee_ids */}
           {employees.length > 0 && (
             <div>
               <label
@@ -734,6 +774,7 @@ export function CreateTaskModal({
           </div>
 
           {/* Google Docs Note */}
+          {!editing && (
           <div
             style={{
               display: "flex",
@@ -753,6 +794,7 @@ export function CreateTaskModal({
               <b>Tự động tạo Google Doc:</b> Một tài liệu Google Doc theo chuẩn công việc sẽ được tự động khởi tạo trên Google Drive và đính kèm vào thẻ việc này.
             </div>
           </div>
+          )}
 
           {/* Error Message */}
           {error && (
@@ -800,7 +842,7 @@ export function CreateTaskModal({
                 minWidth: "120px",
               }}
             >
-              {loading ? "Đang tạo..." : "Tạo công việc"}
+              {loading ? (editing ? "Đang lưu..." : "Đang tạo...") : editing ? "Lưu thay đổi" : "Tạo công việc"}
             </Button>
           </div>
         </form>

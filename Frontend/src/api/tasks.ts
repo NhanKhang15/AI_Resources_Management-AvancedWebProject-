@@ -48,6 +48,7 @@ export interface UpdateTaskData {
   status?: string;
   is_completed?: boolean;
   pic_id?: string | null;
+  assignee_ids?: string[];
   department_id?: string | null;
   is_milestone?: boolean;
   is_flagged?: boolean;

@@ -14,7 +14,7 @@ import { getEmployees, type EmployeeListItem } from "../../api/employees";
 import { CreateCompanyModal } from "./CreateCompanyModal";
 import { CreateDepartmentModal } from "./CreateDepartmentModal";
 import { CreateFolderModal } from "./CreateFolderModal";
-import { CreateTaskModal } from "../tasks/CreateTaskModal";
+import { CreateTaskModal, type EditingTaskData } from "../tasks/CreateTaskModal";
 import { CreateSubtaskModal } from "../tasks/CreateSubtaskModal";
 
 export type { NodeType, TreeNode };
@@ -331,6 +331,7 @@ export function AssignmentTree() {
     departmentId?: string;
     parentId?: string;
   } | null>(null);
+  const [editingFolder, setEditingFolder] = useState<{ id: string; name: string; status?: string; order_index?: number } | null>(null);
 
   // 4. Task Modal
   const [taskModalOpen, setTaskModalOpen] = useState<boolean>(false);
@@ -340,6 +341,7 @@ export function AssignmentTree() {
     defaultDepartmentId?: string;
     companyId?: string;
   } | null>(null);
+  const [editingTask, setEditingTask] = useState<EditingTaskData | null>(null);
 
   // 5. Subtask Modal
   const [subtaskModalOpen, setSubtaskModalOpen] = useState<boolean>(false);
@@ -488,6 +490,7 @@ export function AssignmentTree() {
   }
 
   function handleOpenAddFolder(parent: TreeNode) {
+    setEditingFolder(null);
     if (parent.type === "department") {
       setFolderModalContext({
         id: parent.id,
@@ -513,23 +516,36 @@ export function AssignmentTree() {
     setFolderModalOpen(true);
   }
 
-  function handleCreateFolderSuccess(newProject: any) {
-    const targetParentId = folderModalContext?.id || newProject.department_id || newProject.company_id;
+  function handleOpenEditFolder(project: TreeNode) {
+    setFolderModalContext(null);
+    setEditingFolder({ id: project.id, name: project.name, status: project.status, order_index: (project as any).order_index });
+    setFolderModalOpen(true);
+  }
+
+  function handleCreateFolderSuccess(project: any) {
+    if (editingFolder) {
+      setData((prev) => recomputeCounts(updateNodeFields(prev, project.id, { name: project.name, status: project.status })));
+      setHighlightId(project.id);
+      setTimeout(() => setHighlightId(null), 2500);
+      return;
+    }
+    const targetParentId = folderModalContext?.id || project.department_id || project.company_id;
     const newNode: TreeNode = {
-      ...newProject,
+      ...project,
       type: "project",
-      children: newProject.children || [],
+      children: project.children || [],
     };
     if (targetParentId) {
       setData((prev) => recomputeCounts(addChildTo(prev, targetParentId, newNode)));
     } else {
       setData((prev) => recomputeCounts([...prev, newNode]));
     }
-    setHighlightId(newProject.id);
+    setHighlightId(project.id);
     setTimeout(() => setHighlightId(null), 2500);
   }
 
   function handleOpenAddTask(parent: TreeNode) {
+    setEditingTask(null);
     if (parent.type === "department") {
       setTaskModalContext({
         parentId: parent.id,
@@ -548,24 +564,63 @@ export function AssignmentTree() {
     setTaskModalOpen(true);
   }
 
-  function handleCreateTaskSuccess(newTask: any) {
+  function handleOpenEditTask(task: TreeNode) {
+    setTaskModalContext(null);
+    setEditingTask({
+      id: task.id,
+      name: task.name,
+      status: task.status,
+      due_date: task.due_date,
+      pic_id: task.pic?.id ?? null,
+      assignee_ids: (task.assignees ?? []).map((a) => a.id),
+      department_id: task.department_id,
+      is_milestone: task.is_milestone,
+      is_flagged: task.is_flagged,
+      is_problem: task.is_problem,
+      can_automate: task.can_automate,
+      effort_points: task.effort_points,
+      notes: task.notes,
+    });
+    setTaskModalOpen(true);
+  }
+
+  function handleCreateTaskSuccess(task: any) {
+    if (editingTask) {
+      setData((prev) => recomputeCounts(updateNodeFields(prev, task.id, {
+        name: task.name,
+        status: task.status,
+        due_date: task.due_date,
+        pic: task.pic,
+        department: task.department,
+        department_id: task.department_id,
+        is_milestone: task.is_milestone,
+        is_flagged: task.is_flagged,
+        is_problem: task.is_problem,
+        can_automate: task.can_automate,
+        effort_points: task.effort_points,
+        notes: task.notes,
+      })));
+      setHighlightId(task.id);
+      setTimeout(() => setHighlightId(null), 2500);
+      return;
+    }
     const targetParentId =
       taskModalContext?.parentId ||
       taskModalContext?.defaultProjectId ||
       taskModalContext?.defaultDepartmentId ||
-      newTask.project?.id ||
-      newTask.department_id;
+      task.project?.id ||
+      task.department_id;
     const newNode: TreeNode = {
-      ...newTask,
+      ...task,
       type: "task",
-      children: newTask.children || [],
+      children: task.children || [],
     };
     if (targetParentId) {
       setData((prev) => recomputeCounts(addChildTo(prev, targetParentId, newNode)));
     } else {
       setData((prev) => recomputeCounts([...prev, newNode]));
     }
-    setHighlightId(newTask.id);
+    setHighlightId(task.id);
     setTimeout(() => setHighlightId(null), 2500);
   }
 
@@ -779,17 +834,6 @@ export function AssignmentTree() {
           <>
             <button
               type="button"
-              style={iconBtnStyle}
-              onClick={(e) => {
-                e.stopPropagation();
-                handleOpenEditCompany(item);
-              }}
-              title="Sửa tên công ty"
-            >
-              ✏️
-            </button>
-            <button
-              type="button"
               style={linkBtnStyle}
               onClick={(e) => {
                 e.stopPropagation();
@@ -816,17 +860,6 @@ export function AssignmentTree() {
         {/* Level 2: Phòng ban (chứa Folders & Công việc trực tiếp) */}
         {item.type === "department" && (
           <>
-            <button
-              type="button"
-              style={iconBtnStyle}
-              onClick={(e) => {
-                e.stopPropagation();
-                handleOpenEditDepartment(item);
-              }}
-              title="Sửa phòng ban"
-            >
-              ✏️
-            </button>
             <button
               type="button"
               style={linkBtnStyle}
@@ -908,6 +941,20 @@ export function AssignmentTree() {
           </>
         )}
 
+        <button
+          type="button"
+          title="Sửa"
+          style={iconBtnStyle}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (item.type === "company") handleOpenEditCompany(item);
+            else if (item.type === "department") handleOpenEditDepartment(item);
+            else if (item.type === "project") handleOpenEditFolder(item);
+            else if (item.type === "task") handleOpenEditTask(item);
+          }}
+        >
+          ✏️
+        </button>
         <button
           type="button"
           title="Xoá"
@@ -1106,12 +1153,13 @@ export function AssignmentTree() {
         editing={editingDepartment}
       />
 
-      {/* Create Folder / Subfolder Modal */}
+      {/* Create/Edit Folder / Subfolder Modal */}
       <CreateFolderModal
         isOpen={folderModalOpen}
         onClose={() => {
           setFolderModalOpen(false);
           setFolderModalContext(null);
+          setEditingFolder(null);
         }}
         onSuccess={handleCreateFolderSuccess}
         parentId={folderModalContext?.parentId}
@@ -1121,14 +1169,16 @@ export function AssignmentTree() {
         parentType={folderModalContext?.type}
         availableCompanies={availableCompanies}
         availableDepartments={availableDepartments}
+        editing={editingFolder}
       />
 
-      {/* Create Task Modal */}
+      {/* Create/Edit Task Modal */}
       <CreateTaskModal
         isOpen={taskModalOpen}
         onClose={() => {
           setTaskModalOpen(false);
           setTaskModalContext(null);
+          setEditingTask(null);
         }}
         onSuccess={handleCreateTaskSuccess}
         defaultProjectId={taskModalContext?.defaultProjectId}
@@ -1136,6 +1186,7 @@ export function AssignmentTree() {
         availableProjects={availableProjects}
         availableDepartments={availableDepartments}
         availableEmployees={employees}
+        editing={editingTask}
       />
 
       {/* Create Subtask Modal */}

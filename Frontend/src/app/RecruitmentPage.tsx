@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Panel } from "../components/ui/Panel";
 import { Button } from "../components/ui/Button";
+import { Chip } from "../components/ui/Chip";
 import { useToast } from "../components/ui/Toast";
 import { useAuth } from "../auth/AuthContext";
 import { getDepartments, type DepartmentOption } from "../api/companies";
@@ -12,10 +13,20 @@ import {
   getCandidates,
   updateCandidate,
   generateJd,
+  getRecruitmentRequests,
+  createRecruitmentRequest,
+  decideRecruitmentRequest,
   type JobPostingItem,
   type CandidateItem,
   type CandidateStage,
+  type RecruitmentRequestItem,
 } from "../api/recruitment";
+
+const REQUEST_STATUS_LABELS: Record<RecruitmentRequestItem["status"], string> = {
+  pending: "Chờ duyệt",
+  approved: "Đã duyệt",
+  rejected: "Từ chối",
+};
 
 const STAGE_LABELS: Record<CandidateStage, string> = {
   applied: "Mới nộp",
@@ -31,6 +42,7 @@ const LEVELS = ["Lv 1 · Thử việc", "Lv 2 · Chính thức", "Lv 3 · Vững
 export function RecruitmentPage() {
   const { employee } = useAuth();
   const companyId = employee?.companies?.[0]?.id ?? null;
+  const canApproveRequests = employee?.companies?.[0]?.can_approve_proposals ?? false;
   const { showToast } = useToast();
 
   const [loading, setLoading] = useState(true);
@@ -38,6 +50,15 @@ export function RecruitmentPage() {
   const [departments, setDepartments] = useState<DepartmentOption[]>([]);
   const [candidatesByJob, setCandidatesByJob] = useState<Record<string, CandidateItem[]>>({});
   const [expandedJobId, setExpandedJobId] = useState<string | null>(null);
+  const [requests, setRequests] = useState<RecruitmentRequestItem[]>([]);
+
+  // Form state — Yêu cầu tuyển dụng từ phòng ban
+  const [reqDeptId, setReqDeptId] = useState("");
+  const [reqPositionTitle, setReqPositionTitle] = useState("");
+  const [reqHeadcount, setReqHeadcount] = useState(1);
+  const [reqReason, setReqReason] = useState("");
+  const [reqSubmitting, setReqSubmitting] = useState(false);
+  const [decidingRequestId, setDecidingRequestId] = useState<string | null>(null);
 
   // Form state
   const [title, setTitle] = useState("");
@@ -53,12 +74,14 @@ export function RecruitmentPage() {
     if (!companyId) return;
     let isMounted = true;
     setLoading(true);
-    Promise.all([getJobPostings(companyId), getDepartments(companyId)])
-      .then(([jobs, depts]) => {
+    Promise.all([getJobPostings(companyId), getDepartments(companyId), getRecruitmentRequests(companyId)])
+      .then(([jobs, depts, reqs]) => {
         if (!isMounted) return;
         setPosts(jobs);
         setDepartments(depts);
+        setRequests(reqs);
         if (depts.length && !deptId) setDeptId(depts[0].id);
+        if (depts.length && !reqDeptId) setReqDeptId(depts[0].id);
       })
       .catch(() => showToast("Không tải được danh sách tuyển dụng", "danger"))
       .finally(() => {
@@ -104,6 +127,45 @@ export function RecruitmentPage() {
       })
       .catch((err) => showToast(err instanceof Error ? err.message : "Tạo tin tuyển dụng thất bại", "danger"))
       .finally(() => setIsSubmitting(false));
+  }
+
+  function handleSubmitRequest(e: FormEvent) {
+    e.preventDefault();
+    if (!reqDeptId) {
+      showToast("Vui lòng chọn phòng ban.", "danger");
+      return;
+    }
+    if (!reqPositionTitle.trim()) {
+      showToast("Vui lòng nhập vị trí cần tuyển.", "danger");
+      return;
+    }
+    setReqSubmitting(true);
+    createRecruitmentRequest({
+      department_id: reqDeptId,
+      position_title: reqPositionTitle.trim(),
+      headcount: reqHeadcount,
+      reason: reqReason.trim(),
+    })
+      .then((req) => {
+        setRequests((prev) => [req, ...prev]);
+        setReqPositionTitle("");
+        setReqHeadcount(1);
+        setReqReason("");
+        showToast("Đã gửi yêu cầu tuyển dụng", "success");
+      })
+      .catch((err) => showToast(err instanceof Error ? err.message : "Gửi yêu cầu thất bại", "danger"))
+      .finally(() => setReqSubmitting(false));
+  }
+
+  function handleDecideRequest(id: string, decision: "approved" | "rejected") {
+    setDecidingRequestId(id);
+    decideRecruitmentRequest(id, decision)
+      .then((updated) => {
+        setRequests((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
+        showToast(decision === "approved" ? "Đã duyệt yêu cầu tuyển dụng" : "Đã từ chối yêu cầu", "success");
+      })
+      .catch((err) => showToast(err instanceof Error ? err.message : "Cập nhật thất bại", "danger"))
+      .finally(() => setDecidingRequestId(null));
   }
 
   function handleToggleStatus(post: JobPostingItem) {
@@ -157,12 +219,78 @@ export function RecruitmentPage() {
         </p>
       </div>
 
-      {/* TODO: yêu cầu tuyển dụng gửi từ các phòng ban — chưa có model/luồng riêng, chưa làm */}
       <Panel>
         <div className="panel-h">📥 Yêu cầu tuyển dụng từ các phòng ban</div>
-        <p className="muted" style={{ fontSize: 13, padding: "4px 0" }}>
-          Chưa có yêu cầu nào. Các phòng ban gửi qua mục "Yêu cầu tuyển dụng".
-        </p>
+
+        {requests.length === 0 ? (
+          <p className="muted" style={{ fontSize: 13, padding: "4px 0" }}>Chưa có yêu cầu nào.</p>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 14 }}>
+            {requests.map((r) => (
+              <div
+                key={r.id}
+                style={{
+                  display: "flex", justifyContent: "space-between", alignItems: "center",
+                  fontSize: 13, padding: "8px 10px", borderRadius: 8, background: "var(--bg, #F8FAFC)",
+                  border: "1px solid var(--line, #E2E8F0)", gap: 10, flexWrap: "wrap",
+                }}
+              >
+                <div>
+                  <b>{r.position_title}</b> × {r.headcount} — <span className="muted">{r.department_name}</span>
+                  {r.reason && <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>{r.reason}</div>}
+                  <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>
+                    Gửi bởi {r.requested_by_name || "—"}
+                    {r.status !== "pending" && r.decided_by_name && ` · ${r.status === "approved" ? "Duyệt" : "Từ chối"} bởi ${r.decided_by_name}`}
+                  </div>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <Chip
+                    label={REQUEST_STATUS_LABELS[r.status]}
+                    variant={r.status === "approved" ? "done" : r.status === "rejected" ? "late" : "in_progress"}
+                  />
+                  {r.status === "pending" && canApproveRequests && (
+                    <>
+                      <Button size="sm" variant="primary" disabled={decidingRequestId === r.id} onClick={() => handleDecideRequest(r.id, "approved")}>
+                        Duyệt
+                      </Button>
+                      <Button size="sm" variant="ghost" disabled={decidingRequestId === r.id} onClick={() => handleDecideRequest(r.id, "rejected")}>
+                        Từ chối
+                      </Button>
+                    </>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmitRequest} className="settings-form" style={{ maxWidth: 760 }}>
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+            <label style={{ flex: 2, minWidth: 200 }}>
+              Phòng ban
+              <select value={reqDeptId} onChange={(e) => setReqDeptId(e.target.value)}>
+                {departments.map((d) => (
+                  <option key={d.id} value={d.id}>{d.name}</option>
+                ))}
+              </select>
+            </label>
+            <label style={{ flex: 3, minWidth: 220 }}>
+              Vị trí cần tuyển
+              <input type="text" value={reqPositionTitle} onChange={(e) => setReqPositionTitle(e.target.value)} placeholder="VD: Nhân viên kinh doanh" />
+            </label>
+            <label style={{ flex: 1, minWidth: 100 }}>
+              Số lượng
+              <input type="number" min={1} value={reqHeadcount} onChange={(e) => setReqHeadcount(Math.max(1, Number(e.target.value) || 1))} />
+            </label>
+          </div>
+          <label>
+            Lý do / ghi chú — tuỳ chọn
+            <input type="text" value={reqReason} onChange={(e) => setReqReason(e.target.value)} placeholder="VD: Mở rộng thị trường miền Nam" />
+          </label>
+          <Button variant="primary" type="submit" disabled={reqSubmitting} style={{ alignSelf: "flex-start" }}>
+            {reqSubmitting ? "Đang gửi..." : "📨 Gửi yêu cầu tuyển dụng"}
+          </Button>
+        </form>
       </Panel>
 
       <Panel>

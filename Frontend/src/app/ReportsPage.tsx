@@ -4,7 +4,7 @@ import { Panel } from "../components/ui/Panel";
 import { Button } from "../components/ui/Button";
 import { useToast } from "../components/ui/Toast";
 import { useAuth } from "../auth/AuthContext";
-import { getWorkReport, sendWorkReport, type ReportPeriod, type WorkReport } from "../api/reports";
+import { getWorkReport, sendWorkReport, downloadWorkReportDocx, type ReportPeriod, type WorkReport } from "../api/reports";
 
 const PERIOD_LABEL: Record<ReportPeriod, string> = { today: "Hôm nay", week: "Tuần này", month: "Tháng này" };
 
@@ -21,6 +21,7 @@ export function ReportsPage() {
   const [report, setReport] = useState<WorkReport | null>(null);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     if (!companyId) return;
@@ -44,6 +45,18 @@ export function ReportsPage() {
     }
   }
 
+  async function handleExportDocx() {
+    if (!companyId) return;
+    setExporting(true);
+    try {
+      await downloadWorkReportDocx(companyId, period);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Tải file Word thất bại", "danger");
+    } finally {
+      setExporting(false);
+    }
+  }
+
   const today = new Date();
 
   return (
@@ -56,8 +69,8 @@ export function ReportsPage() {
           </p>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
-          <Button size="sm" variant="ghost" onClick={() => showToast("Tải file Word (.docx) — đang phát triển", "default")}>
-            📘 Tải file Word
+          <Button size="sm" variant="ghost" onClick={handleExportDocx} disabled={exporting}>
+            {exporting ? "⏳ Đang tải..." : "📘 Tải file Word"}
           </Button>
           <Button size="sm" variant="ghost" onClick={() => window.print()}>
             🖨️ In / PDF

@@ -11,6 +11,7 @@ export interface EventCreateData {
   end_time?: string;
   location?: string;
   online_meeting_link?: string;
+  host_id?: string | null;
   need_pickup_car?: boolean;
   driver_id?: string;
   has_gift?: boolean;
