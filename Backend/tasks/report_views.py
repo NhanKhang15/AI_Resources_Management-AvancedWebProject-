@@ -78,6 +78,71 @@ def work_report_view(request):
 PERIOD_LABEL = {'today': 'hôm nay', 'week': 'tuần này', 'month': 'tháng này'}
 
 
+@api_view(['GET'])
+def work_report_export_view(request):
+    """Xuất báo cáo công việc ra file .docx thật — cùng 1 nguồn dữ liệu với
+    work_report_view (trang Báo cáo), dùng python-docx (đã có sẵn trong
+    requirements.txt, dùng để đọc file đính kèm cho AI Trợ lý)."""
+    employee = get_employee_from_request(request)
+    if employee is None:
+        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+
+    company_id = request.query_params.get('company_id')
+    if not company_id:
+        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+    period = request.query_params.get('period', 'week')
+    s = _compute_work_report(employee, company_id, period)
+
+    import io
+    from django.http import HttpResponse
+    from docx import Document
+
+    doc = Document()
+    doc.add_heading('Báo cáo công việc', level=1)
+    doc.add_paragraph(f"Người lập: {employee.full_name}")
+    doc.add_paragraph(f"Kỳ: {PERIOD_LABEL.get(period, period)} ({s['start_date']} → {s['end_date']})")
+
+    doc.add_heading('Tổng quan', level=2)
+    table = doc.add_table(rows=1, cols=2)
+    table.style = 'Light Grid Accent 1'
+    table.rows[0].cells[0].text = 'Chỉ số'
+    table.rows[0].cells[1].text = 'Giá trị'
+    for label, value in [
+        ('Hoàn thành / Tổng trong kỳ', f"{s['completed_in_period']}/{s['total_in_period']}"),
+        ('Đang làm', str(s['in_progress'])),
+        ('Trễ hạn', str(s['overdue_count'])),
+        ('Dự án đang theo dõi', str(s['project_count'])),
+    ]:
+        cells = table.add_row().cells
+        cells[0].text = label
+        cells[1].text = value
+
+    doc.add_heading(f"Công việc trễ hạn ({s['overdue_count']})", level=2)
+    if not s['overdue_tasks']:
+        doc.add_paragraph('Không có việc nào trễ hạn.')
+    else:
+        t2 = doc.add_table(rows=1, cols=3)
+        t2.style = 'Light Grid Accent 1'
+        t2.rows[0].cells[0].text = 'Công việc'
+        t2.rows[0].cells[1].text = 'Dự án'
+        t2.rows[0].cells[2].text = 'Hạn'
+        for task in s['overdue_tasks']:
+            cells = t2.add_row().cells
+            cells[0].text = task['name']
+            cells[1].text = task['project_name'] or '-'
+            cells[2].text = task['due_date'] or '-'
+
+    buf = io.BytesIO()
+    doc.save(buf)
+    buf.seek(0)
+    response = HttpResponse(
+        buf.read(),
+        content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    )
+    response['Content-Disposition'] = f'attachment; filename="bao-cao-cong-viec-{period}.docx"'
+    return response
+
+
 @api_view(['POST'])
 def send_work_report_view(request):
     """Gửi báo cáo công việc cho cấp trên (Employee.manager) qua thông báo trong hệ

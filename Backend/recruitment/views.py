@@ -3,9 +3,12 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
-from .models import JobPosting, Candidate
+from django.utils import timezone
+
+from .models import JobPosting, Candidate, RecruitmentRequest
 from companies.models import Department
-from employees.services import get_employee_from_request
+from employees.models import EmployeeCompany
+from employees.services import get_employee_from_request, employee_has_company_access
 from integrations.ai_client import call_llm, AIConfigError
 from integrations.minio_storage import upload_file_to_minio
 
@@ -49,6 +52,97 @@ def _serialize_candidate(c):
         'rating': c.rating,
         'created_at': c.created_at,
     }
+
+
+def _can_approve(employee, company_id):
+    return EmployeeCompany.objects.filter(
+        employee=employee, company_id=company_id, can_approve_proposals=True
+    ).exists()
+
+
+def _serialize_request(r):
+    return {
+        'id': r.id,
+        'department_id': r.department_id,
+        'department_name': r.department.name if r.department_id else None,
+        'position_title': r.position_title,
+        'headcount': r.headcount,
+        'reason': r.reason,
+        'status': r.status,
+        'requested_by_name': r.requested_by.full_name if r.requested_by_id else None,
+        'decided_by_name': r.decided_by.full_name if r.decided_by_id else None,
+        'decided_at': r.decided_at,
+        'created_at': r.created_at,
+    }
+
+
+@api_view(['GET', 'POST'])
+def recruitment_requests_view(request):
+    employee = get_employee_from_request(request)
+    if employee is None:
+        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+
+    if request.method == 'GET':
+        company_id = request.query_params.get('company_id')
+        if not employee_has_company_access(request, company_id):
+            return Response({'detail': 'Thiếu hoặc không có quyền truy cập company_id'}, status=status.HTTP_403_FORBIDDEN)
+        qs = RecruitmentRequest.objects.filter(company_id=company_id).select_related('department', 'requested_by', 'decided_by')
+        return Response([_serialize_request(r) for r in qs])
+
+    department_id = request.data.get('department_id')
+    position_title = (request.data.get('position_title') or '').strip()
+    if not department_id:
+        return Response({'detail': 'Thiếu phòng ban'}, status=status.HTTP_400_BAD_REQUEST)
+    if not position_title:
+        return Response({'detail': 'Vị trí cần tuyển không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+    department = Department.objects.filter(id=department_id).first()
+    if not department:
+        return Response({'detail': 'Phòng ban không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+    if not employee_has_company_access(request, department.company_id):
+        return Response({'detail': 'Bạn không có quyền gửi yêu cầu cho công ty này'}, status=status.HTTP_403_FORBIDDEN)
+
+    headcount = request.data.get('headcount') or 1
+    try:
+        headcount = max(1, int(headcount))
+    except (TypeError, ValueError):
+        headcount = 1
+
+    req = RecruitmentRequest.objects.create(
+        company_id=department.company_id,
+        department=department,
+        position_title=position_title,
+        headcount=headcount,
+        reason=(request.data.get('reason') or '').strip(),
+        requested_by=employee,
+    )
+    return Response(_serialize_request(req), status=status.HTTP_201_CREATED)
+
+
+@api_view(['PATCH'])
+def recruitment_request_decide_view(request, pk):
+    employee = get_employee_from_request(request)
+    if employee is None:
+        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+
+    try:
+        req = RecruitmentRequest.objects.get(id=pk)
+    except RecruitmentRequest.DoesNotExist:
+        return Response({'detail': 'Không tìm thấy yêu cầu'}, status=status.HTTP_404_NOT_FOUND)
+
+    if not _can_approve(employee, req.company_id):
+        return Response({'detail': 'Bạn không có quyền duyệt yêu cầu tuyển dụng trong công ty này'}, status=status.HTTP_403_FORBIDDEN)
+
+    decision = request.data.get('status')
+    if decision not in ('approved', 'rejected'):
+        return Response({'detail': 'status phải là approved hoặc rejected'}, status=status.HTTP_400_BAD_REQUEST)
+    if req.status != 'pending':
+        return Response({'detail': 'Yêu cầu này đã được xử lý'}, status=status.HTTP_400_BAD_REQUEST)
+
+    req.status = decision
+    req.decided_by = employee
+    req.decided_at = timezone.now()
+    req.save(update_fields=['status', 'decided_by', 'decided_at'])
+    return Response(_serialize_request(req))
 
 
 @api_view(['GET', 'POST'])

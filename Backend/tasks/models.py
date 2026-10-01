@@ -74,6 +74,15 @@ class Task(models.Model):
 
     class Meta:
         db_table = 'tasks'
+        indexes = [
+            # Lọc theo trạng thái (tasks/views.py: ?status=) và sắp xếp mặc định theo due_date.
+            models.Index(fields=['status']),
+            models.Index(fields=['due_date']),
+            # Truy vấn "quá hạn" (is_completed=False, due_date < today) lặp lại ở nhiều
+            # nơi: tasks/views.py, companies statistics_overview, assistant/tools.py,
+            # tasks/report_views.py — composite index khớp đúng thứ tự lọc đó.
+            models.Index(fields=['is_completed', 'due_date']),
+        ]
 
     def __str__(self):
         return self.name

@@ -34,6 +34,39 @@ class JobPosting(models.Model):
         return self.title
 
 
+class RecruitmentRequest(models.Model):
+    """1 yêu cầu tuyển dụng do 1 phòng ban gửi lên HR (trang Tuyển dụng, panel
+    "Yêu cầu tuyển dụng từ các phòng ban") — khác JobPosting (tin đăng tuyển
+    công khai): đây chỉ là đề xuất nội bộ, HR duyệt xong có thể tạo JobPosting
+    thật từ đó. Cùng mẫu duyệt/từ chối với proposals.Proposal."""
+    STATUS_CHOICES = (
+        ('pending', 'Chờ duyệt'),
+        ('approved', 'Đã duyệt'),
+        ('rejected', 'Từ chối'),
+    )
+
+    id = models.CharField(max_length=36, primary_key=True, default=uuid.uuid4, editable=False)
+    company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name='recruitment_requests')
+    department = models.ForeignKey(Department, on_delete=models.CASCADE, related_name='recruitment_requests')
+    position_title = models.CharField(max_length=255)
+    headcount = models.PositiveIntegerField(default=1)
+    reason = models.TextField(blank=True, default='')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
+    requested_by = models.ForeignKey(
+        Employee, on_delete=models.SET_NULL, null=True, blank=True, related_name='recruitment_requests'
+    )
+    decided_by = models.ForeignKey(Employee, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    decided_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'recruitment_requests'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.position_title} ({self.department.name})"
+
+
 class Candidate(models.Model):
     """1 ứng viên nộp CV cho 1 tin tuyển dụng — tạo qua recruitment.views.public_apply_view
     (không đăng nhập) hoặc thêm tay bởi HR."""

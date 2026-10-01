@@ -11,7 +11,7 @@ from rest_framework.response import Response
 
 from companies.models import Company
 from employees.models import EmployeeCompany
-from employees.services import get_employee_from_request
+from employees.services import get_employee_from_request, employee_has_company_access
 from integrations.crypto import encrypt_api_key
 from integrations.models import AuditLog, CompanyAISetting, CompanyIntegrationSettings, GoogleDriveConfig
 from integrations.google_drive import sync_entire_tree_to_drive, verify_write_access
@@ -67,14 +67,17 @@ def recent_activity_view(request):
         return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
 
     company_id = request.query_params.get('company_id')
+    # company_id trước đây là filter tuỳ chọn, bỏ trống trả về log của MỌI công
+    # ty; kể cả truyền vào cũng không xác minh nhân viên có thuộc công ty đó
+    # không (audit bảo mật) — bắt buộc + kiểm tra quyền.
+    if not employee_has_company_access(request, company_id):
+        return Response({'detail': 'Thiếu hoặc không có quyền truy cập company_id'}, status=status.HTTP_403_FORBIDDEN)
     try:
         limit = min(int(request.query_params.get('limit', 20)), 100)
     except ValueError:
         limit = 20
 
-    qs = AuditLog.objects.select_related('changed_by').order_by('-created_at')
-    if company_id:
-        qs = qs.filter(company_id=company_id)
+    qs = AuditLog.objects.select_related('changed_by').filter(company_id=company_id).order_by('-created_at')
 
     data = [
         {

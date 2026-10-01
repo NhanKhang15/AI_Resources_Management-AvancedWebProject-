@@ -38,6 +38,11 @@ class Event(models.Model):
     location = models.CharField(max_length=255, null=True, blank=True)
     online_meeting_link = models.CharField(max_length=500, null=True, blank=True)
     created_by = models.ForeignKey(Employee, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_events', db_column='created_by')
+    host = models.ForeignKey(
+        Employee, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='hosted_events', db_column='host_id',
+        help_text='Người chủ trì cuộc họp — mặc định là người tạo nếu không chọn khác.',
+    )
 
     need_pickup_car = models.BooleanField(default=False)
     driver = models.ForeignKey(Driver, on_delete=models.SET_NULL, null=True, blank=True, related_name='events', db_column='driver_id')
@@ -73,10 +78,16 @@ class CommunityEvent(models.Model):
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True, default='')
     location = models.CharField(max_length=255, blank=True, default='')
+    map_url = models.CharField(max_length=500, blank=True, default='', help_text='Link Google Maps/Zoom hiện trên trang công khai')
+    cover_image_url = models.CharField(max_length=500, null=True, blank=True)
     start_at = models.DateTimeField()
     end_at = models.DateTimeField(null=True, blank=True)
     visibility = models.CharField(max_length=10, choices=VISIBILITY_CHOICES, default='public')
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='active')
+    requires_approval = models.BooleanField(default=False, help_text='Duyệt đăng ký thủ công — đăng ký mới sẽ ở trạng thái "pending" chờ host duyệt')
+    capacity = models.PositiveIntegerField(default=0, help_text='Giới hạn số lượng (registered+pending); 0 = không giới hạn')
+    is_paid = models.BooleanField(default=False, help_text='Sự kiện có thu phí (bán vé) — xem EventTicketType')
+    bank_transfer_info = models.TextField(blank=True, default='', help_text='Thông tin chuyển khoản hiện cho khách khi is_paid=True')
     public_slug = models.CharField(max_length=16, unique=True, default=_short_code, editable=False)
     host = models.ForeignKey(Employee, on_delete=models.SET_NULL, null=True, blank=True, related_name='hosted_community_events', db_column='host_id')
     created_at = models.DateTimeField(auto_now_add=True)
@@ -90,14 +101,38 @@ class CommunityEvent(models.Model):
         return self.title
 
 
+class EventTicketType(models.Model):
+    """1 loại vé của 1 CommunityEvent có is_paid=True — giá 0 nghĩa là miễn phí
+    (RSVP), chỉ hiển thị/thu thập thông tin, không có cổng thanh toán thật
+    (khớp mockup: chỉ hiện "Thông tin chuyển khoản" để khách tự chuyển)."""
+    id = models.CharField(max_length=36, primary_key=True, default=uuid.uuid4, editable=False)
+    event = models.ForeignKey(CommunityEvent, on_delete=models.CASCADE, related_name='ticket_types', db_column='event_id')
+    name = models.CharField(max_length=255)
+    price = models.BigIntegerField(default=0, help_text='Giá vé (VNĐ); 0 = miễn phí')
+    quantity = models.PositiveIntegerField(default=0, help_text='Số lượng vé loại này; 0 = không giới hạn')
+    order_index = models.IntegerField(default=0)
+
+    class Meta:
+        db_table = 'event_ticket_types'
+        ordering = ['order_index', 'id']
+
+    def __str__(self):
+        return f"{self.name} ({self.event.title})"
+
+
 class EventRegistration(models.Model):
     """1 lượt đăng ký tham gia CommunityEvent — tạo qua trang công khai (ẩn danh,
     employee=None) hoặc tự đăng ký khi đã đăng nhập (employee được gán sẵn)."""
-    STATUS_CHOICES = (('registered', 'Sẽ tham gia'), ('cancelled', 'Đã huỷ'))
+    STATUS_CHOICES = (
+        ('pending', 'Chờ duyệt'), ('registered', 'Sẽ tham gia'), ('cancelled', 'Đã huỷ'),
+    )
 
     id = models.CharField(max_length=36, primary_key=True, default=uuid.uuid4, editable=False)
     event = models.ForeignKey(CommunityEvent, on_delete=models.CASCADE, related_name='registrations', db_column='event_id')
     employee = models.ForeignKey(Employee, on_delete=models.SET_NULL, null=True, blank=True, related_name='event_registrations', db_column='employee_id')
+    ticket_type = models.ForeignKey(
+        EventTicketType, on_delete=models.SET_NULL, null=True, blank=True, related_name='registrations', db_column='ticket_type_id'
+    )
     full_name = models.CharField(max_length=255)
     email = models.EmailField(max_length=255, null=True, blank=True)
     phone = models.CharField(max_length=50, blank=True, default='')

@@ -47,6 +47,7 @@ def create_event(data, creator, invited_department_ids=None, invited_employee_id
             location=data.get('location'),
             online_meeting_link=data.get('online_meeting_link'),
             created_by=creator,
+            host_id=data.get('host_id') or (creator.id if creator else None),
             need_pickup_car=need_pickup_car,
             driver=driver,
             has_gift=has_gift,
@@ -103,6 +104,8 @@ def update_event(event, data):
         event.end_time = data.get('end_time', event.end_time)
         event.location = data.get('location', event.location)
         event.online_meeting_link = data.get('online_meeting_link', event.online_meeting_link)
+        if 'host_id' in data:
+            event.host_id = data.get('host_id') or None
         event.need_pickup_car = need_pickup_car
         event.driver = driver
         event.has_gift = has_gift

@@ -18,6 +18,7 @@ class EventSerializer(serializers.ModelSerializer):
     attachments = EventAttachmentSerializer(many=True, read_only=True)
     driver_name = serializers.CharField(source='driver.full_name', read_only=True)
     creator_name = serializers.CharField(source='created_by.full_name', read_only=True)
+    host_name = serializers.CharField(source='host.full_name', read_only=True)
     invited_department_ids = serializers.SerializerMethodField()
     invited_employee_ids = serializers.SerializerMethodField()
     invited_department_names = serializers.SerializerMethodField()
@@ -28,7 +29,7 @@ class EventSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'company', 'type', 'title', 'content', 'event_date',
             'start_time', 'end_time', 'location', 'online_meeting_link',
-            'created_by', 'creator_name', 'need_pickup_car', 'driver',
+            'created_by', 'creator_name', 'host', 'host_name', 'need_pickup_car', 'driver',
             'driver_name', 'has_gift', 'gift_note', 'invite_all_company',
             'invited_department_ids', 'invited_employee_ids',
             'invited_department_names', 'invited_employee_names',

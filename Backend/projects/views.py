@@ -7,7 +7,8 @@ from companies.models import Company, Department
 from integrations.google_drive import create_drive_folder, get_root_folder_id, trash_drive_item, run_async_drive_op
 from tasks.models import Task
 from tasks.serializers import progress_percent_of_tasks
-from employees.services import get_employee_from_request
+from tasks.notifications import _task_company_id
+from employees.services import get_employee_from_request, employee_has_company_access
 
 
 @api_view(['POST'])
@@ -100,16 +101,42 @@ def create_project(request):
     return Response(res_data, status=status.HTTP_201_CREATED)
 
 
-@api_view(['DELETE'])
-def delete_project(request, pk):
+@api_view(['PATCH', 'DELETE'])
+def project_detail(request, pk):
     try:
         project = Project.objects.get(id=pk)
-        if project.drive_folder_id:
-            run_async_drive_op(trash_drive_item, project.company.drive_account_company_id, project.drive_folder_id)
-        project.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
     except Project.DoesNotExist:
         return Response({'detail': 'Dự án không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'PATCH':
+        name = request.data.get('name')
+        if name is not None:
+            if not name.strip():
+                return Response({'detail': 'Tên folder / dự án không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+            new_name = name.strip()
+            if new_name != project.name and project.drive_folder_id:
+                from integrations.google_drive import rename_drive_item
+                run_async_drive_op(rename_drive_item, project.company.drive_account_company_id, project.drive_folder_id, new_name)
+            project.name = new_name
+        if 'status' in request.data:
+            project.status = request.data.get('status')
+        if 'order_index' in request.data:
+            project.order_index = request.data.get('order_index') or 0
+        project.save()
+        return Response({
+            'id': str(project.id),
+            'type': 'project',
+            'name': project.name,
+            'status': project.status,
+            'order_index': project.order_index,
+            'drive_folder_id': project.drive_folder_id,
+            'drive_folder_url': project.drive_folder_url,
+        })
+
+    if project.drive_folder_id:
+        run_async_drive_op(trash_drive_item, project.company.drive_account_company_id, project.drive_folder_id)
+    project.delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 @api_view(['GET'])
@@ -120,17 +147,25 @@ def project_options(request):
     company_id = request.query_params.get('company_id')
     department_id = request.query_params.get('department_id')
 
-    qs = Project.objects.all()
-    if company_id:
-        # Gộp cả công ty con (đệ quy) — khớp đúng số folder hiển thị bên trang
-        # Dự án → Thư mục (company_tree cũng duyệt sub-companies đệ quy).
-        company_ids = [company_id]
-        frontier = [company_id]
-        while frontier:
-            child_ids = list(Company.objects.filter(parent_id__in=frontier).values_list('id', flat=True))
-            company_ids.extend(child_ids)
-            frontier = child_ids
-        qs = qs.filter(company_id__in=company_ids)
+    # company_id trước đây là filter tuỳ chọn — bỏ trống (hoặc chỉ truyền
+    # department_id) thì trả về TOÀN BỘ dự án của mọi công ty (audit bảo
+    # mật). Suy company_id từ department_id nếu cần, rồi bắt buộc xác minh
+    # nhân viên thuộc đúng công ty đó.
+    if not company_id and department_id:
+        dept = Department.objects.filter(id=department_id).first()
+        company_id = str(dept.company_id) if dept else None
+    if not employee_has_company_access(request, company_id):
+        return Response({'detail': 'Thiếu hoặc không có quyền truy cập company_id'}, status=status.HTTP_403_FORBIDDEN)
+
+    # Gộp cả công ty con (đệ quy) — khớp đúng số folder hiển thị bên trang
+    # Dự án → Thư mục (company_tree cũng duyệt sub-companies đệ quy).
+    company_ids = [company_id]
+    frontier = [company_id]
+    while frontier:
+        child_ids = list(Company.objects.filter(parent_id__in=frontier).values_list('id', flat=True))
+        company_ids.extend(child_ids)
+        frontier = child_ids
+    qs = Project.objects.filter(company_id__in=company_ids)
     if department_id:
         qs = qs.filter(department_id=department_id)
 
@@ -177,6 +212,22 @@ def workspace_comments_view(request):
     task_id = request.query_params.get('task_id') or request.data.get('task_id')
     if not project_id and not task_id:
         return Response({'detail': 'Thiếu project_id hoặc task_id'}, status=status.HTTP_400_BAD_REQUEST)
+
+    # Trước đây không xác minh người gọi có quyền trên project_id/task_id được
+    # truyền lên hay không (audit bảo mật) — suy company từ đúng đối tượng rồi
+    # kiểm tra nhân viên thuộc công ty đó.
+    if project_id:
+        project = Project.objects.filter(id=project_id).only('id', 'company_id').first()
+        if not project:
+            return Response({'detail': 'Dự án không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        target_company_id = project.company_id
+    else:
+        task = Task.objects.filter(id=task_id).first()
+        if not task:
+            return Response({'detail': 'Công việc không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        target_company_id = _task_company_id(task)
+    if not employee_has_company_access(request, target_company_id):
+        return Response({'detail': 'Bạn không có quyền truy cập'}, status=status.HTTP_403_FORBIDDEN)
 
     if request.method == 'POST':
         content = (request.data.get('content') or '').strip()

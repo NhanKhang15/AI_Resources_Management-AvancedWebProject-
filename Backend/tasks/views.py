@@ -10,7 +10,7 @@ from .recurrence import spawn_next_occurrence
 from projects.models import Project
 from employees.models import Employee
 from companies.models import Department
-from employees.services import get_employee_from_request
+from employees.services import get_employee_from_request, employee_has_company_access
 
 VALID_STATUSES = {choice[0] for choice in Task.STATUS_CHOICES}
 
@@ -282,6 +282,12 @@ def task_detail(request, pk):
     except Task.DoesNotExist:
         return Response({'detail': 'Công việc không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
 
+    # Trước đây bất kỳ user đã đăng nhập nào biết UUID task là xem/sửa/xoá được,
+    # kể cả task của công ty khác (audit bảo mật) — chặn ở đây, trước mọi nhánh.
+    task_company_id = _task_company_id(task)
+    if task_company_id and not employee_has_company_access(request, task_company_id):
+        return Response({'detail': 'Bạn không có quyền truy cập công việc này'}, status=status.HTTP_403_FORBIDDEN)
+
     if request.method == 'GET':
         return Response(TaskTreeSerializer(task).data)
 
@@ -377,6 +383,25 @@ def task_detail(request, pk):
                 changed_labels.append(f"giao cho {task.pic.full_name}")
             except Employee.DoesNotExist:
                 return Response({'detail': 'Người phụ trách không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+
+    if 'assignee_ids' in data:
+        assignee_ids = data['assignee_ids'] or []
+        if not isinstance(assignee_ids, list):
+            return Response({'detail': 'assignee_ids phải là danh sách'}, status=status.HTTP_400_BAD_REQUEST)
+        existing_ids = set(task.assignments.values_list('employee_id', flat=True))
+        new_ids = set(assignee_ids)
+        to_remove = existing_ids - new_ids
+        to_add = new_ids - existing_ids
+        if to_remove:
+            task.assignments.filter(employee_id__in=to_remove).delete()
+        for emp_id in to_add:
+            try:
+                emp = Employee.objects.get(id=emp_id)
+                TaskAssignment.objects.get_or_create(task=task, employee=emp, defaults={'role': 'assignee'})
+            except Employee.DoesNotExist:
+                pass
+        if to_remove or to_add:
+            changed_labels.append("đổi người phối hợp")
 
     if 'department_id' in data:
         department_id = data['department_id']
@@ -565,9 +590,12 @@ def department_tasks_view(request):
 @api_view(['GET'])
 def all_tasks_view(request):
     company_id = request.query_params.get('company_id')
-    qs = Task.objects.all()
-    if company_id:
-        qs = qs.filter(project__company_id=company_id)
+    # company_id trước đây là filter tuỳ chọn — bỏ trống thì trả về TOÀN BỘ
+    # task của mọi công ty trong hệ thống (audit bảo mật). Bắt buộc + xác minh
+    # nhân viên thuộc đúng công ty đó.
+    if not employee_has_company_access(request, company_id):
+        return Response({'detail': 'Thiếu hoặc không có quyền truy cập company_id'}, status=status.HTTP_403_FORBIDDEN)
+    qs = Task.objects.filter(project__company_id=company_id)
 
     return _build_paginated_task_response(qs, request)
 

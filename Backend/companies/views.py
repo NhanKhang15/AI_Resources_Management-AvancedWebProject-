@@ -329,24 +329,46 @@ def statistics_overview(request):
     from projects.models import Project
     from tasks.models import Task
     from proposals.models import Proposal
+    from clients.models import Client
     from employees.models import Employee, EmployeeDepartment
+    from employees.services import employee_has_company_access
 
     company_id = request.query_params.get('company_id')
     if not company_id:
         return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+    if not employee_has_company_access(request, company_id):
+        return Response({'detail': 'Bạn không có quyền truy cập công ty này'}, status=status.HTTP_403_FORBIDDEN)
 
     emp_ids = list(EmployeeCompany.objects.filter(company_id=company_id).values_list('employee_id', flat=True))
     employee_count = Employee.objects.filter(id__in=emp_ids, is_active=True, is_approved=True).count()
     department_count = Department.objects.filter(company_id=company_id).count()
     project_count = Project.objects.filter(company_id=company_id).count()
 
+    today = timezone.localdate()
+    month_start = today.replace(day=1)
+    next_month_start = (month_start + timezone.timedelta(days=32)).replace(day=1)
+
     task_stats = Task.objects.filter(project__company_id=company_id).aggregate(
         total=Count('id'), completed=Count('id', filter=Q(is_completed=True)),
+        # Dùng chung 1 query aggregate để lấy luôn "Việc xong tháng này" thay vì
+        # frontend phải tải cả list task rồi filter tay (audit hiệu năng — Dashboard).
+        completed_this_month=Count('id', filter=Q(
+            is_completed=True, completed_at__gte=month_start, completed_at__lt=next_month_start,
+        )),
     )
     task_overdue = Task.objects.filter(
-        project__company_id=company_id, is_completed=False, due_date__lt=timezone.localdate(),
+        project__company_id=company_id, is_completed=False, due_date__lt=today,
     ).count()
     proposals_pending = Proposal.objects.filter(company_id=company_id, status='pending').count()
+
+    # Cùng lý do: gộp các đếm khách hàng (Dashboard) vào 1 aggregate query thay vì
+    # tải toàn bộ danh sách khách hàng (kèm PII) chỉ để đếm ở frontend.
+    client_stats = Client.objects.filter(company_id=company_id).aggregate(
+        total=Count('id'),
+        new_this_month=Count('id', filter=Q(created_at__gte=month_start, created_at__lt=next_month_start)),
+        leads=Count('id', filter=Q(status='lead')),
+        closed=Count('id', filter=Q(status='closed')),
+    )
 
     dept_rows = (
         EmployeeDepartment.objects.filter(department__company_id=company_id, employee_id__in=emp_ids)
@@ -359,7 +381,12 @@ def statistics_overview(request):
         'project_count': project_count,
         'task_total': task_stats['total'] or 0,
         'task_completed': task_stats['completed'] or 0,
+        'task_completed_this_month': task_stats['completed_this_month'] or 0,
         'task_overdue': task_overdue,
         'proposals_pending': proposals_pending,
+        'client_total': client_stats['total'] or 0,
+        'client_new_this_month': client_stats['new_this_month'] or 0,
+        'client_leads': client_stats['leads'] or 0,
+        'client_closed': client_stats['closed'] or 0,
         'department_distribution': [{'name': r['department__name'], 'count': r['count']} for r in dept_rows],
     })

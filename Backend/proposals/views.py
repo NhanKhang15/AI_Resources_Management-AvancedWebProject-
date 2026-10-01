@@ -4,7 +4,7 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
 from employees.models import EmployeeCompany
-from employees.services import get_employee_from_request
+from employees.services import get_employee_from_request, employee_has_company_access
 from .models import Proposal
 from .serializers import ProposalSerializer
 
@@ -23,10 +23,12 @@ def proposals_view(request):
 
     if request.method == 'GET':
         company_id = request.query_params.get('company_id')
+        # Trước đây company_id là filter tuỳ chọn, không xác minh nhân viên
+        # thuộc công ty đó (audit bảo mật) — bắt buộc + kiểm tra quyền.
+        if not employee_has_company_access(request, company_id):
+            return Response({'detail': 'Thiếu hoặc không có quyền truy cập company_id'}, status=status.HTTP_403_FORBIDDEN)
         scope = request.query_params.get('scope', 'pending')  # pending | mine | all
-        qs = Proposal.objects.select_related('requester', 'decided_by')
-        if company_id:
-            qs = qs.filter(company_id=company_id)
+        qs = Proposal.objects.select_related('requester', 'decided_by').filter(company_id=company_id)
         if scope == 'pending':
             qs = qs.filter(status='pending')
         elif scope == 'mine':
@@ -37,6 +39,8 @@ def proposals_view(request):
     title = (request.data.get('title') or '').strip()
     if not company_id:
         return Response({'detail': 'Thiếu công ty'}, status=status.HTTP_400_BAD_REQUEST)
+    if not employee_has_company_access(request, company_id):
+        return Response({'detail': 'Bạn không có quyền tạo đề xuất cho công ty này'}, status=status.HTTP_403_FORBIDDEN)
     if not title:
         return Response({'detail': 'Tiêu đề không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
 

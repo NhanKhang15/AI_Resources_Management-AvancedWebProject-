@@ -1,5 +1,12 @@
 from django.contrib import admin
-from .models import JobPosting, Candidate
+from .models import JobPosting, Candidate, RecruitmentRequest
+
+
+@admin.register(RecruitmentRequest)
+class RecruitmentRequestAdmin(admin.ModelAdmin):
+    list_display = ('position_title', 'department', 'headcount', 'status', 'requested_by', 'created_at')
+    list_filter = ('status',)
+    search_fields = ('position_title',)
 
 
 @admin.register(JobPosting)

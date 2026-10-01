@@ -48,7 +48,7 @@ urlpatterns = [
     path('api/projects/', project_views.create_project, name='create_project'),
     path('api/projects/options/', project_views.project_options, name='project_options'),
     path('api/workspace-comments/', project_views.workspace_comments_view, name='workspace_comments'),
-    path('api/projects/<str:pk>/', project_views.delete_project, name='delete_project'),
+    path('api/projects/<str:pk>/', project_views.project_detail, name='project_detail'),
     path('api/tasks/', task_views.create_task, name='create_task'),
     path('api/tasks/all/', task_views.all_tasks_view, name='all_tasks'),
     path('api/tasks/mine/', task_views.my_tasks_view, name='my_tasks'),
@@ -59,6 +59,7 @@ urlpatterns = [
     path('api/time-logs/', task_time_views.time_logs_view, name='time_logs'),
     path('api/time-logs/<str:pk>/', task_time_views.time_log_detail_view, name='time_log_detail'),
     path('api/reports/work-summary/', task_report_views.work_report_view, name='work_report'),
+    path('api/reports/export/', task_report_views.work_report_export_view, name='work_report_export'),
     path('api/reports/send/', task_report_views.send_work_report_view, name='send_work_report'),
     path('api/tasks/<str:pk>/', task_views.task_detail, name='task_detail'),
     path('api/task-assignments/', task_views.create_task_assignment, name='create_task_assignment'),
@@ -94,6 +95,8 @@ urlpatterns = [
     path('api/clients/<str:pk>/comments/', client_views.client_comments_view, name='client_comments'),
 
     # Tuyển dụng (ATS)
+    path('api/recruitment/requests/', recruitment_views.recruitment_requests_view, name='recruitment_requests'),
+    path('api/recruitment/requests/<str:pk>/decide/', recruitment_views.recruitment_request_decide_view, name='recruitment_request_decide'),
     path('api/recruitment/jobs/', recruitment_views.job_postings_view, name='job_postings'),
     path('api/recruitment/jobs/<str:pk>/', recruitment_views.job_posting_detail_view, name='job_posting_detail'),
     path('api/recruitment/jobs/<str:pk>/candidates/', recruitment_views.job_candidates_view, name='job_candidates'),
@@ -143,6 +146,7 @@ urlpatterns = [
     path('api/community-events/<str:pk>/register/', community_event_views.community_event_register_view, name='community_event_register'),
     path('api/community-events/<str:pk>/registrations/', community_event_views.community_event_registrations_view, name='community_event_registrations'),
     path('api/community-events/registrations/<str:pk>/checkin/', community_event_views.registration_checkin_view, name='community_event_checkin'),
+    path('api/community-events/registrations/<str:pk>/decide/', community_event_views.registration_decide_view, name='community_event_registration_decide'),
     path('api/drivers/', event_views.get_drivers, name='get_drivers'),
 
     # Notifications
