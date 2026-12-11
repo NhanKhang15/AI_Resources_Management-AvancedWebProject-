@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Panel } from "../../components/ui/Panel";
 import { Button } from "../../components/ui/Button";
 import type { TimeLogItem } from "../../api/timeTracking";
@@ -26,15 +27,15 @@ export function WeekSummaryPanel({ weekLabel, logs, onPrevWeek, onThisWeek, onNe
         <span style={{ fontWeight: 700 }}>📅 {weekLabel}</span>
         <span style={{ display: "flex", gap: 6 }}>
           <Button variant="ghost" size="sm" onClick={onPrevWeek}>←</Button>
-          <Button variant="ghost" size="sm" onClick={onThisWeek}>Tuần này</Button>
+          <Button variant="ghost" size="sm" onClick={onThisWeek}>{tr("This week")}</Button>
           <Button variant="ghost" size="sm" onClick={onNextWeek}>→</Button>
         </span>
       </div>
-      <div style={{ fontSize: 22, fontWeight: 800, color: "#3b82f6", margin: "2px 0 8px" }}>
-        {h}h{m > 0 ? ` ${m}m` : ""} <span className="muted" style={{ fontSize: 13, fontWeight: 400 }}>tổng tuần</span>
+      <div style={{ fontSize: 22, fontWeight: 800, color: "var(--green-700)", margin: "2px 0 8px" }}>
+        {h}h{m > 0 ? ` ${m}m` : ""} <span className="muted" style={{ fontSize: 13, fontWeight: 400 }}>{tr("this week")}</span>
       </div>
       {logs.length === 0 ? (
-        <p className="muted" style={{ fontSize: 13 }}>Chưa có công nào trong tuần này.</p>
+        <p className="muted" style={{ fontSize: 13 }}>{tr("No time logged this week.")}</p>
       ) : (
         logs.map((l) => (
           <div key={l.id} className="dash-row">

@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import { getThemePref, setThemePref, type ThemePref } from "../utils/theme";
 import { useEffect, useState, type FormEvent } from "react";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Panel } from "../components/ui/Panel";
@@ -9,10 +11,17 @@ import { getCompanyAlertSettings, updateCompanyAlertSettings } from "../api/comp
 import { getGoogleDriveConfig, type GoogleDriveConfigStatus } from "../api/integrations";
 import { GoogleDriveSetupModal } from "../features/settings/GoogleDriveSetupModal";
 
+const THEME_OPTIONS: { value: ThemePref; label: string; swatch: string }[] = [
+  { value: "light", label: tr("Light"), swatch: "#F1F1EC" },
+  { value: "dark", label: tr("Dark"), swatch: "#181916" },
+  { value: "system", label: tr("System"), swatch: "linear-gradient(135deg, #F1F1EC 50%, #181916 50%)" },
+];
+
 export function SettingsPage() {
   const { employee } = useAuth();
   const companyId = employee?.companies?.[0]?.id ?? null;
   const { showToast } = useToast();
+  const [themePref, setThemePrefState] = useState<ThemePref>(() => getThemePref());
 
   const [dueSoonDays, setDueSoonDays] = useState(employee?.companies?.[0]?.due_soon_days ?? 2);
   const [savingAlert, setSavingAlert] = useState(false);
@@ -37,8 +46,8 @@ export function SettingsPage() {
     if (!companyId) return;
     setSavingAlert(true);
     updateCompanyAlertSettings(companyId, dueSoonDays)
-      .then(() => showToast("Đã lưu ngưỡng cảnh báo sắp đến hạn", "success"))
-      .catch(() => showToast("Lưu ngưỡng cảnh báo thất bại", "danger"))
+      .then(() => showToast(tr("Due-soon threshold saved"), "success"))
+      .catch(() => showToast(tr("Couldn't save the threshold"), "danger"))
       .finally(() => setSavingAlert(false));
   }
 
@@ -48,7 +57,7 @@ export function SettingsPage() {
   }
 
   const [birthday, setBirthday] = useState("1993-05-30");
-  const [companyName, setCompanyName] = useState("CÔNG TY CỔ PHẦN TECH");
+  const [companyName, setCompanyName] = useState(tr("Tech JSC"));
   const [companyDomain, setCompanyDomain] = useState("tng.vn");
   const [standardDays, setStandardDays] = useState(26);
   const [insuranceRate, setInsuranceRate] = useState(10.5);
@@ -57,103 +66,117 @@ export function SettingsPage() {
 
   function handleSaveBirthday(e: FormEvent) {
     e.preventDefault();
-    showToast("Đã cập nhật ngày sinh", "success");
+    showToast(tr("Date of birth updated"), "success");
   }
 
   function handleSaveOrg(e: FormEvent) {
     e.preventDefault();
-    showToast("Đã lưu cấu hình tổ chức", "success");
+    showToast(tr("Organisation settings saved"), "success");
   }
 
   function handleResetData() {
-    if (deleteConfirmText.trim() !== "XÓA") {
-      showToast("Vui lòng gõ chữ XÓA chính xác để xác nhận", "default");
+    if (deleteConfirmText.trim() !== tr("DELETE")) {
+      showToast(tr("Type DELETE exactly to confirm"), "default");
       return;
     }
-    showToast("Đã xóa dữ liệu mẫu và làm sạch hệ thống", "success");
+    showToast(tr("Sample data deleted"), "success");
     setDeleteConfirmText("");
   }
 
   return (
     <AppShellPage initialNavId="settings">
       <div className="page-head">
-        <h1>Thiết lập</h1>
-        <p className="page-sub">Tài khoản và cấu hình hệ thống.</p>
+        <h1>{tr("Settings")}</h1>
+        <p className="page-sub">{tr("Your account and workspace settings.")}</p>
       </div>
 
-      {/* Panel 1: Tài khoản của tôi */}
+      {/* Panel 1: Appearance */}
       <Panel>
-        <div className="panel-h">Tài khoản của tôi</div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 14 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14 }}>
-            <span className="muted">Họ tên</span>
-            <b>{employee?.full_name || "Lê Xuân Huy"}</b>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14 }}>
-            <span className="muted">Email</span>
-            <b>{employee?.email || "huy@tng.vn"}</b>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14 }}>
-            <span className="muted">Vai trò</span>
-            <b>{employee?.position_title || "Ban lãnh đạo · Giám đốc"}</b>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14 }}>
-            <span className="muted">Phòng ban</span>
-            <b>Ban Giám đốc</b>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14 }}>
-            <span className="muted">Điểm thưởng</span>
-            <b>336 điểm · Level 8 · ★ 4.6</b>
-          </div>
+        <div className="panel-h">{tr("Appearance")}</div>
+        <p className="panel-sub">{tr("Choose how Ledgerly looks on this device. Public pages always stay light.")}</p>
+        <div className="seg" role="radiogroup" aria-label={tr("Theme")}>
+          {THEME_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              role="radio"
+              aria-checked={themePref === opt.value}
+              className="seg-opt"
+              onClick={() => {
+                setThemePrefState(opt.value);
+                setThemePref(opt.value);
+              }}
+            >
+              <span className="seg-swatch" style={{ background: opt.swatch }} aria-hidden="true" />
+              {opt.label}
+            </button>
+          ))}
         </div>
+      </Panel>
 
-        <form onSubmit={handleSaveBirthday} className="settings-form" style={{ maxWidth: 360, marginTop: 10 }}>
+      {/* Panel 2: My account */}
+      <Panel>
+        <div className="panel-h">{tr("My account")}</div>
+        <dl className="kv">
+          <dt>{tr("Name")}</dt>
+          <dd>{employee?.full_name || "—"}</dd>
+          <dt>Email</dt>
+          <dd>{employee?.email || "—"}</dd>
+          <dt>{tr("Title")}</dt>
+          <dd>{employee?.position_title || "—"}</dd>
+          <dt>{tr("Department")}</dt>
+          <dd>{employee?.department || "—"}</dd>
+          <dt>{tr("Points")}</dt>
+          <dd>
+            {employee ? tr("{{p0}} points · Level {{p1}} · {{p2}}/5 rating", { p0: employee.points, p1: employee.level, p2: employee.rating.toFixed(1) }) : "—"}
+          </dd>
+        </dl>
+
+        <form onSubmit={handleSaveBirthday} className="field-row">
           <label>
-            Ngày sinh <small className="muted">Để hệ thống gửi lời chúc mừng sinh nhật 🎂</small>
-            <input type="date" value={birthday} onChange={(e) => setBirthday(e.target.value)} />
+            <span>
+              {tr("Date of birth")}{" "}<span className="field-hint">{tr("for the team's birthday reminder")}</span>
+            </span>
+            <input type="date" value={birthday} onChange={(e) => setBirthday(e.target.value)} style={{ width: 220 }} />
           </label>
-          <Button variant="primary" size="sm" type="submit">
-            Lưu ngày sinh
+          <Button type="submit">{tr("Save")}</Button>
+          <span style={{ flex: 1 }} />
+          <Button variant="ghost" onClick={handleLogout}>
+            {tr("Sign out")}
           </Button>
         </form>
-
-        <div style={{ marginTop: 16 }}>
-          <Button variant="ghost" size="sm" onClick={handleLogout}>
-            Đăng xuất
-          </Button>
-        </div>
       </Panel>
 
       {/* Panel 2: Trợ lý AI */}
       <Panel>
-        <div className="panel-h">🤖 Trợ lý AI (Claude · GPT · Gemini)</div>
+        <div className="panel-h">{tr("AI assistant (Claude · GPT · Gemini)")}</div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 14 }}>
-          <span>Trạng thái</span>
-          <b className="muted">○ Đang tắt — trả lời theo luật (đọc dữ liệu thật)</b>
+          <span>{tr("Status")}</span>
+          <b className="muted">{tr("○ Off: rule-based answers (still reads real data)")}</b>
         </div>
         <p className="setting-note" style={{ marginTop: 8 }}>
-          Trợ lý luôn trả lời được theo dữ liệu thật. Việc gắn khoá Claude do cấp quản lý (BOD) cấu hình.
+          {tr("The assistant always answers from your real data. Management configures the AI provider key.")}
         </p>
       </Panel>
 
       {/* Panel 3: Lượng dùng AI */}
       <Panel>
-        <div className="panel-h">📊 Lượng dùng AI hôm nay <small className="muted">(credit = tổng token in/out gửi tới Claude)</small></div>
+        <div className="panel-h">{tr("AI usage today")}{" "}<small className="muted">{tr("(credits = total input and output tokens)")}</small></div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 14 }}>
-          <span>Của tôi hôm nay</span>
-          <b>0 credit · 0 lượt hỏi AI</b>
+          <span>{tr("Mine today")}</span>
+          <b>{tr("0 credits · 0 AI questions")}</b>
         </div>
       </Panel>
 
       {/* Panel: Cảnh báo sắp đến hạn (áp dụng cho tab Công việc) */}
       <Panel>
-        <div className="panel-h">🟡 Cảnh báo sắp đến hạn</div>
+        <div className="panel-h">{tr("Due-soon warning")}</div>
         <p className="muted" style={{ fontSize: 13, marginBottom: 10 }}>
-          Việc chưa xong, còn ít hơn hoặc bằng số ngày này tới hạn, sẽ hiện cảnh báo màu vàng "Sắp đến hạn" trong bảng Công việc.
+          {tr("Unfinished tasks due within this many days show an amber \"Due soon\" warning on the Tasks page.")}
         </p>
         <form onSubmit={handleSaveAlertSettings} style={{ display: "flex", gap: 10, alignItems: "flex-end" }}>
           <label style={{ fontSize: 13 }}>
-            Số ngày trước hạn
+            {tr("Days before due date")}
             <input
               type="number"
               min={0}
@@ -163,7 +186,7 @@ export function SettingsPage() {
             />
           </label>
           <Button variant="primary" size="sm" type="submit" disabled={savingAlert || !companyId}>
-            {savingAlert ? "Đang lưu..." : "Lưu ngưỡng"}
+            {savingAlert ? tr("Saving…") : tr("Save threshold")}
           </Button>
         </form>
       </Panel>
@@ -174,13 +197,13 @@ export function SettingsPage() {
         {driveStatus?.is_connected ? (
           <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, marginBottom: 12 }}>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span className="muted">Tài khoản</span>
+              <span className="muted">{tr("Account")}</span>
               <b>{driveStatus.connected_email}</b>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span className="muted">Thư mục gốc</span>
+              <span className="muted">{tr("Root folder")}</span>
               {driveStatus.root_folder_url ? (
-                <a href={driveStatus.root_folder_url} target="_blank" rel="noreferrer">Mở trên Drive</a>
+                <a href={driveStatus.root_folder_url} target="_blank" rel="noreferrer">{tr("Open in Drive")}</a>
               ) : (
                 <b>{driveStatus.root_folder_id || "—"}</b>
               )}
@@ -188,11 +211,11 @@ export function SettingsPage() {
           </div>
         ) : (
           <p className="muted" style={{ fontSize: 13, marginBottom: 12 }}>
-            Chưa kết nối Google Drive — công việc/dự án sẽ không được tạo folder/tài liệu tự động.
+            {tr("Google Drive isn't connected, so tasks and projects won't get folders and documents automatically.")}
           </p>
         )}
         <Button variant="primary" size="sm" onClick={() => setDriveModalOpen(true)}>
-          {driveStatus?.is_connected ? "Đổi tài khoản / thư mục" : "Kết nối Google Drive"}
+          {driveStatus?.is_connected ? tr("Change account or folder") : tr("Connect Google Drive")}
         </Button>
       </Panel>
 
@@ -204,62 +227,62 @@ export function SettingsPage() {
           onClose={() => setDriveModalOpen(false)}
           onSaved={(res) => {
             setDriveStatus(res);
-            if (!res.verify_error) showToast("Đã lưu cấu hình Google Drive và đồng bộ lại", "success");
+            if (!res.verify_error) showToast(tr("Google Drive settings saved and synced"), "success");
           }}
         />
       )}
 
       {/* Panel 4: Cấu hình tổ chức */}
       <Panel>
-        <div className="panel-h">🏢 Cấu hình tổ chức</div>
+        <div className="panel-h">{tr("Organisation")}</div>
         <form onSubmit={handleSaveOrg} className="settings-form" style={{ maxWidth: 640 }}>
           <label>
-            Tên công ty
-            <input type="text" value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="CÔNG TY CỔ PHẦN..." />
+            {tr("Company name")}
+            <input type="text" value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder={tr("Company name")} />
           </label>
           <label>
-            Tên miền email công ty
+            {tr("Company email domain")}
             <input type="text" value={companyDomain} onChange={(e) => setCompanyDomain(e.target.value)} placeholder="tng.vn" />
           </label>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <label style={{ flex: 1, minWidth: 160 }}>
-              Ngày công chuẩn / tháng
+              {tr("Standard working days per month")}
               <input type="number" value={standardDays} onChange={(e) => setStandardDays(Number(e.target.value))} />
             </label>
             <label style={{ flex: 1, minWidth: 160 }}>
-              Tỉ lệ bảo hiểm (%)
+              {tr("Insurance rate (%)")}
               <input type="number" step={0.1} value={insuranceRate} onChange={(e) => setInsuranceRate(Number(e.target.value))} />
             </label>
             <label style={{ flex: 1, minWidth: 160 }}>
-              Tỉ lệ thuế TNCN (%)
+              {tr("Personal income tax rate (%)")}
               <input type="number" step={0.1} value={taxRate} onChange={(e) => setTaxRate(Number(e.target.value))} />
             </label>
           </div>
           <Button variant="primary" type="submit" style={{ alignSelf: "flex-start", marginTop: 8 }}>
-            Lưu cấu hình
+            {tr("Save settings")}
           </Button>
         </form>
       </Panel>
 
       {/* Panel 5: Dữ liệu mẫu */}
       <Panel style={{ border: "1px solid var(--danger)" }}>
-        <div className="panel-h" style={{ color: "var(--danger)" }}>⚡ Dữ liệu mẫu</div>
+        <div className="panel-h" style={{ color: "var(--danger)" }}>{tr("Sample data")}</div>
         <p className="muted" style={{ fontSize: 13, marginBottom: 12 }}>
-          Khi bắt đầu dùng thật, hãy <b>xóa dữ liệu mẫu</b> để xóa toàn bộ nhân viên ảo, dự án, công việc minh họa.
+          {tr("When you start using Ledgerly for real,")}{" "}<b>{tr("delete the sample data")}</b> {tr("to remove the demo employees, projects and tasks.")}
         </p>
         <div style={{ maxWidth: 360, display: "flex", flexDirection: "column", gap: 8 }}>
           <label style={{ fontSize: 13 }}>
-            Gõ <b>XÓA</b> để xác nhận:
+            {tr("Type")}{" "}<b>{tr("DELETE")}</b> {tr("to confirm:")}
             <input
               type="text"
-              placeholder="XÓA"
+              placeholder={tr("DELETE")}
               value={deleteConfirmText}
               onChange={(e) => setDeleteConfirmText(e.target.value)}
               style={{ marginTop: 4 }}
             />
           </label>
           <Button variant="reject" size="sm" onClick={handleResetData} style={{ alignSelf: "flex-start" }}>
-            🧹 Xóa dữ liệu mẫu, bắt đầu sạch
+            {tr("Delete sample data and start fresh")}
           </Button>
         </div>
       </Panel>

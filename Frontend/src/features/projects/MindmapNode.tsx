@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 
 export interface MindmapNodeData {
@@ -24,7 +25,7 @@ export function MindmapNode({ data }: NodeProps) {
     <div className={`mm-pill${isRoot ? " root" : ""}`} style={{ ["--mm-c" as string]: color }}>
       <Handle type="target" position={Position.Left} style={{ visibility: "hidden" }} />
       {hasChildren && (
-        <button type="button" className="mm-toggle" onClick={onToggle} title={collapsed ? "Mở nhánh" : "Thu nhánh"}>
+        <button type="button" className="mm-toggle" onClick={onToggle} title={collapsed ? tr("Expand branch") : tr("Collapse branch")}>
           {collapsed ? "+" : "–"}
         </button>
       )}
@@ -33,7 +34,7 @@ export function MindmapNode({ data }: NodeProps) {
         {label}
       </button>
       {childCount > 0 && <span className="mm-count">{childCount}</span>}
-      <button type="button" className="mm-more" title="Thao tác" onClick={onSelect}>
+      <button type="button" className="mm-more" title={tr("Actions")} onClick={onSelect}>
         ⋯
       </button>
       <Handle type="source" position={Position.Right} style={{ visibility: "hidden" }} />

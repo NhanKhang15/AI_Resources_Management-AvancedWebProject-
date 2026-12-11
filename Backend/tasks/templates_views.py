@@ -26,13 +26,13 @@ def _serialize_template(t):
 def task_templates_view(request):
     company_id = request.query_params.get('company_id') or request.data.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     if request.method == 'POST':
         data = request.data
         name = (data.get('name') or '').strip()
         if not name:
-            return Response({'detail': 'Tên mẫu không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'The template name can\'t be empty'}, status=status.HTTP_400_BAD_REQUEST)
         subtasks = data.get('subtasks') or []
         if not isinstance(subtasks, list):
             subtasks = [s.strip() for s in str(subtasks).split('\n') if s.strip()]
@@ -57,7 +57,7 @@ def task_template_detail_view(request, pk):
     try:
         tpl = TaskTemplate.objects.get(id=pk)
     except TaskTemplate.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy mẫu'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Template not found'}, status=status.HTTP_404_NOT_FOUND)
     tpl.delete()
     return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -75,20 +75,20 @@ def _serialize_recurring(r):
 def recurring_tasks_view(request):
     company_id = request.query_params.get('company_id') or request.data.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     if request.method == 'POST':
         data = request.data
         task_id = data.get('task_id')
         recurrence = data.get('recurrence')
         if recurrence not in dict(RecurringTaskRule.RECURRENCE_CHOICES):
-            return Response({'detail': 'Chu kỳ không hợp lệ'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'Invalid recurrence'}, status=status.HTTP_400_BAD_REQUEST)
         try:
             task = Task.objects.get(id=task_id)
         except Task.DoesNotExist:
-            return Response({'detail': 'Không tìm thấy việc'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({'detail': 'Task not found'}, status=status.HTTP_404_NOT_FOUND)
         if hasattr(task, 'recurring_rule'):
-            return Response({'detail': 'Việc này đã được đặt lặp định kỳ'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'This task already recurs'}, status=status.HTTP_400_BAD_REQUEST)
         rule = RecurringTaskRule.objects.create(
             task=task, recurrence=recurrence, recur_until=data.get('recur_until') or None,
         )
@@ -103,7 +103,7 @@ def recurring_task_detail_view(request, pk):
     try:
         rule = RecurringTaskRule.objects.get(id=pk)
     except RecurringTaskRule.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Not found'}, status=status.HTTP_404_NOT_FOUND)
     rule.delete()
     return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -121,21 +121,21 @@ def _serialize_dependency(d):
 def task_dependencies_view(request):
     company_id = request.query_params.get('company_id') or request.data.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     if request.method == 'POST':
         data = request.data
         task_id = data.get('task_id')
         depends_on_id = data.get('depends_on_id')
         if not task_id or not depends_on_id:
-            return Response({'detail': 'Cần chọn đủ 2 việc'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'Choose both tasks'}, status=status.HTTP_400_BAD_REQUEST)
         if task_id == depends_on_id:
-            return Response({'detail': 'Một việc không thể tự phụ thuộc vào chính nó'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'A task can\'t depend on itself'}, status=status.HTTP_400_BAD_REQUEST)
         try:
             task = Task.objects.get(id=task_id)
             depends_on = Task.objects.get(id=depends_on_id)
         except Task.DoesNotExist:
-            return Response({'detail': 'Không tìm thấy việc'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({'detail': 'Task not found'}, status=status.HTTP_404_NOT_FOUND)
         dep, created = TaskDependency.objects.get_or_create(task=task, depends_on=depends_on)
         return Response(_serialize_dependency(dep), status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
 
@@ -148,6 +148,6 @@ def task_dependency_detail_view(request, pk):
     try:
         dep = TaskDependency.objects.get(id=pk)
     except TaskDependency.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Not found'}, status=status.HTTP_404_NOT_FOUND)
     dep.delete()
     return Response(status=status.HTTP_204_NO_CONTENT)

@@ -1,9 +1,10 @@
+import { tr } from "@/i18n";
 import { useRef } from "react";
 
 /**
  * ComposerAttachButton
  * Đính kèm file, liên kết input file ẩn #chatFile.
- * Thẻ HTML gốc: <button class=composer-attach title="Đính kèm file (hỏi trợ lý/cố vấn)">📎</button>
+ * Thẻ HTML gốc: <button class=composer-attach title="Attach a file">📎</button>
  * CSS gốc tham chiếu: .composer-attach
  */
 export interface ComposerAttachButtonProps {
@@ -30,7 +31,7 @@ export function ComposerAttachButton({ onFileSelected }: ComposerAttachButtonPro
       <button
         type="button"
         className="composer-attach"
-        title="Đính kèm file (hỏi trợ lý/cố vấn)"
+        title={tr("Attach a file")}
         onClick={() => inputRef.current?.click()}
       >
         📎

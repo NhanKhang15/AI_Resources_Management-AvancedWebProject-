@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import { Icon } from "../../components/ui/Icon";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { createDepartment, updateDepartment, type TreeNode } from "../../api/companies";
 import { Button } from "../../components/ui/Button";
@@ -56,21 +58,21 @@ export function CreateDepartmentModal({
   if (!isOpen) return null;
 
   const currentCompanyName =
-    companyName || availableCompanies.find((c) => c.id === selectedCompanyId)?.name || "Công ty";
+    companyName || availableCompanies.find((c) => c.id === selectedCompanyId)?.name || tr("Company");
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (loading) return;
     const trimmedName = name.trim();
     if (!trimmedName) {
-      setError("Vui lòng nhập tên phòng ban trước khi lưu.");
+      setError(tr("Enter a department name before saving."));
       inputRef.current?.focus();
       return;
     }
 
     const targetCompanyId = selectedCompanyId || companyId;
     if (!targetCompanyId) {
-      setError("Vui lòng chọn công ty trực thuộc.");
+      setError(tr("Choose the company."));
       return;
     }
 
@@ -94,7 +96,7 @@ export function CreateDepartmentModal({
       }
       onClose();
     } catch (err: any) {
-      setError(err.message || (editing ? "Không thể lưu phòng ban. Vui lòng thử lại." : "Không thể tạo phòng ban. Vui lòng kiểm tra lại kết nối hoặc thử lại."));
+      setError(err.message || (editing ? tr("Couldn't save the department. Please try again.") : tr("Couldn't create the department. Check your connection and try again.")));
     } finally {
       setLoading(false);
     }
@@ -107,7 +109,7 @@ export function CreateDepartmentModal({
         display: "grid",
         position: "fixed",
         inset: 0,
-        backgroundColor: "rgba(15, 23, 42, 0.5)",
+        backgroundColor: "rgba(20, 21, 19, 0.5)",
         backdropFilter: "blur(6px)",
         WebkitBackdropFilter: "blur(6px)",
         placeItems: "center",
@@ -126,8 +128,8 @@ export function CreateDepartmentModal({
           maxWidth: "480px",
           background: "var(--panel, #FFFFFF)",
           borderRadius: "18px",
-          border: "1px solid var(--line, #ECEEF3)",
-          boxShadow: "0 20px 45px -10px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.04)",
+          border: "1px solid var(--line, #E1E1D9)",
+          boxShadow: "0 20px 45px -10px rgba(20, 21, 19, 0.18), 0 0 0 1px rgba(20, 21, 19, 0.04)",
           padding: "26px",
           overflow: "hidden",
           position: "relative",
@@ -143,18 +145,18 @@ export function CreateDepartmentModal({
                 width: "44px",
                 height: "44px",
                 borderRadius: "12px",
-                background: "linear-gradient(135deg, #EDE9FE 0%, #DDD6FE 100%)",
-                color: "#7C3AED",
+                background: "var(--brand-soft)",
+                color: "var(--text)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 flexShrink: 0,
                 fontSize: "22px",
-                border: "1px solid rgba(124, 58, 237, 0.15)",
-                boxShadow: "0 2px 6px rgba(124, 58, 237, 0.12)",
+                border: "1px solid rgba(94, 140, 14, 0.15)",
+                boxShadow: "0 2px 6px rgba(94, 140, 14, 0.12)",
               }}
             >
-              🏛️
+              <Icon name="people" size={20} />
             </div>
             <div>
               <h2
@@ -162,21 +164,21 @@ export function CreateDepartmentModal({
                   margin: 0,
                   fontSize: "17px",
                   fontWeight: "700",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   letterSpacing: "-0.01em",
                 }}
               >
-                {editing ? "Sửa phòng ban" : "Tạo phòng ban mới"}
+                {editing ? tr("Edit department") : tr("New department")}
               </h2>
               <p
                 style={{
                   margin: "3px 0 0 0",
                   fontSize: "12.5px",
-                  color: "var(--muted, #8A93A6)",
+                  color: "var(--muted, #676A62)",
                   lineHeight: "1.4",
                 }}
               >
-                {editing ? "Đổi tên hoặc thứ tự hiển thị phòng ban" : "Thêm đơn vị phòng ban chức năng trong doanh nghiệp"}
+                {editing ? tr("Change the department's name or display order") : tr("Add a department to the company")}
               </p>
             </div>
           </div>
@@ -186,7 +188,7 @@ export function CreateDepartmentModal({
             className="modal-close"
             disabled={loading}
             onClick={onClose}
-            aria-label="Đóng"
+            aria-label={tr("Close")}
             style={{
               width: "32px",
               height: "32px",
@@ -196,13 +198,13 @@ export function CreateDepartmentModal({
               borderRadius: "8px",
               border: "none",
               background: "transparent",
-              color: "var(--muted, #8A93A6)",
+              color: "var(--muted, #676A62)",
               cursor: loading ? "not-allowed" : "pointer",
               fontSize: "16px",
               transition: "all 0.15s ease",
             }}
           >
-            ✕
+            <Icon name="x" size={18} />
           </button>
         </div>
 
@@ -216,18 +218,18 @@ export function CreateDepartmentModal({
                 alignItems: "center",
                 gap: "10px",
                 padding: "10px 14px",
-                background: "var(--bg, #F8FAFC)",
-                border: "1px solid var(--line, #E2E8F0)",
+                background: "var(--bg, #F7F7F3)",
+                border: "1px solid var(--line, #E1E1D9)",
                 borderRadius: "12px",
                 fontSize: "13px",
               }}
             >
-              <span style={{ fontSize: "16px" }}>🏢</span>
+              <span style={{ fontSize: "16px" }}><Icon name="dashboard" size={16} /></span>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ color: "var(--muted, #8A93A6)", fontSize: "11px", fontWeight: "600", display: "block", textTransform: "uppercase", letterSpacing: "0.03em" }}>
-                  Trực thuộc công ty
+                <span style={{ color: "var(--muted, #676A62)", fontSize: "11px", fontWeight: "600", display: "block", textTransform: "uppercase", letterSpacing: "0.03em" }}>
+                  {tr("Company")}
                 </span>
-                <span style={{ fontWeight: "600", color: "var(--text, #1E2632)" }}>
+                <span style={{ fontWeight: "600", color: "var(--text, #141513)" }}>
                   {currentCompanyName}
                 </span>
               </div>
@@ -239,11 +241,11 @@ export function CreateDepartmentModal({
                   display: "block",
                   fontSize: "13px",
                   fontWeight: "600",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   marginBottom: "6px",
                 }}
               >
-                Công ty trực thuộc <span style={{ color: "var(--danger, #EF4444)" }}>*</span>
+                {tr("Company")}{" "}<span style={{ color: "var(--danger, #EF4444)" }}>*</span>
               </label>
               <select
                 value={selectedCompanyId}
@@ -253,16 +255,16 @@ export function CreateDepartmentModal({
                   width: "100%",
                   padding: "10px 12px",
                   borderRadius: "10px",
-                  border: "1px solid var(--line, #CBD5E1)",
+                  border: "1px solid var(--line, #D3D3CA)",
                   background: "var(--panel, #FFFFFF)",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   fontSize: "13.5px",
                   outline: "none",
                 }}
               >
                 {availableCompanies.map((c) => (
                   <option key={c.id} value={c.id}>
-                    🏢 {c.name}
+                    {c.name}
                   </option>
                 ))}
               </select>
@@ -276,11 +278,11 @@ export function CreateDepartmentModal({
                 display: "block",
                 fontSize: "13px",
                 fontWeight: "600",
-                color: "var(--text, #1E2632)",
+                color: "var(--text, #141513)",
                 marginBottom: "6px",
               }}
             >
-              Tên phòng ban <span style={{ color: "var(--danger, #EF4444)" }}>*</span>
+              {tr("Department name")}{" "}<span style={{ color: "var(--danger, #EF4444)" }}>*</span>
             </label>
             <input
               ref={inputRef}
@@ -291,14 +293,14 @@ export function CreateDepartmentModal({
                 setName(e.target.value);
                 if (error) setError(null);
               }}
-              placeholder="VD: Phòng Kỹ thuật, Ban Marketing, Phòng Nhân sự..."
+              placeholder={tr("e.g. Engineering, Marketing, HR…")}
               style={{
                 width: "100%",
                 padding: "10px 12px",
                 borderRadius: "10px",
-                border: `1px solid ${error ? "var(--danger, #EF4444)" : "var(--line, #CBD5E1)"}`,
+                border: `1px solid ${error ? "var(--danger, #EF4444)" : "var(--line, #D3D3CA)"}`,
                 background: "var(--panel, #FFFFFF)",
-                color: "var(--text, #1E2632)",
+                color: "var(--text, #141513)",
                 fontSize: "13.5px",
                 outline: "none",
                 transition: "border-color 0.15s ease",
@@ -314,11 +316,11 @@ export function CreateDepartmentModal({
                 display: "block",
                 fontSize: "12.5px",
                 fontWeight: "600",
-                color: "var(--text, #1E2632)",
+                color: "var(--text, #141513)",
                 marginBottom: "6px",
               }}
             >
-              Thứ tự hiển thị (Order Index)
+              {tr("Display order")}
             </label>
             <input
               type="number"
@@ -330,9 +332,9 @@ export function CreateDepartmentModal({
                 width: "100%",
                 padding: "8px 12px",
                 borderRadius: "10px",
-                border: "1px solid var(--line, #CBD5E1)",
+                border: "1px solid var(--line, #D3D3CA)",
                 background: "var(--panel, #FFFFFF)",
-                color: "var(--text, #1E2632)",
+                color: "var(--text, #141513)",
                 fontSize: "13.5px",
                 outline: "none",
                 boxSizing: "border-box",
@@ -349,16 +351,16 @@ export function CreateDepartmentModal({
               gap: "10px",
               padding: "10px 12px",
               borderRadius: "10px",
-              background: "rgba(124, 58, 237, 0.06)",
-              border: "1px solid rgba(124, 58, 237, 0.15)",
+              background: "rgba(94, 140, 14, 0.06)",
+              border: "1px solid rgba(94, 140, 14, 0.15)",
               fontSize: "12.5px",
-              color: "#5B21B6",
+              color: "var(--green-800)",
               lineHeight: "1.4",
             }}
           >
-            <span style={{ fontSize: "16px", marginTop: "1px" }}>☁️</span>
+            <span style={{ fontSize: "16px", marginTop: "1px" }}><Icon name="cloud" size={16} /></span>
             <div>
-              <b>Đồng bộ Google Drive tự động:</b> Hệ thống sẽ tự động tạo thư mục đám mây <b>"Phòng {name.trim() || '...'}"</b> trong Google Drive của công ty để lưu trữ hồ sơ tài liệu.
+              <b>{tr("Google Drive sync:")}</b> a <b>"{name.trim() || '...'}"</b> {tr("folder is created in the company's Google Drive for its documents.")}
             </div>
           </div>
           )}
@@ -369,16 +371,16 @@ export function CreateDepartmentModal({
               style={{
                 padding: "10px 12px",
                 borderRadius: "10px",
-                background: "#FEF2F2",
+                background: "var(--tint-red)",
                 border: "1px solid #FCA5A5",
-                color: "#B91C1C",
+                color: "var(--on-tint-red)",
                 fontSize: "13px",
                 display: "flex",
                 alignItems: "center",
                 gap: "8px",
               }}
             >
-              <span>⚠️</span>
+              <span><Icon name="alert" size={16} /></span>
               <span style={{ flex: 1 }}>{error}</span>
             </div>
           )}
@@ -392,23 +394,23 @@ export function CreateDepartmentModal({
               gap: "10px",
               marginTop: "8px",
               paddingTop: "14px",
-              borderTop: "1px solid var(--line, #ECEEF3)",
+              borderTop: "1px solid var(--line, #E1E1D9)",
             }}
           >
             <Button type="button" variant="default" onClick={onClose} disabled={loading}>
-              Huỷ
+              {tr("Cancel")}
             </Button>
             <Button
               type="submit"
               variant="primary"
               disabled={loading}
               style={{
-                background: "linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)",
-                borderColor: "#6D28D9",
+                background: "var(--brand)",
+                borderColor: "var(--green-800)",
                 minWidth: "120px",
               }}
             >
-              {loading ? (editing ? "Đang lưu..." : "Đang tạo...") : editing ? "Lưu thay đổi" : "Tạo phòng ban"}
+              {loading ? (editing ? tr("Saving…") : tr("Creating…")) : editing ? tr("Save changes") : tr("Create department")}
             </Button>
           </div>
         </form>

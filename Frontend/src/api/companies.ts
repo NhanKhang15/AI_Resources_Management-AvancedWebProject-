@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { apiFetch } from "./client";
 
 export type NodeType = "company" | "department" | "project" | "task";
@@ -94,7 +95,7 @@ export async function updateCompany(id: string, data: { name?: string; order_ind
 
 export async function deleteCompany(id: string): Promise<void> {
   return apiFetch<void>(`/companies/${id}/`, {
-    method: "DELETE",
+    method: tr("DELETE"),
   });
 }
 
@@ -118,7 +119,7 @@ export async function updateDepartment(id: string, data: { name?: string; order_
 
 export async function deleteDepartment(id: string): Promise<void> {
   return apiFetch<void>(`/departments/${id}/`, {
-    method: "DELETE",
+    method: tr("DELETE"),
   });
 }
 

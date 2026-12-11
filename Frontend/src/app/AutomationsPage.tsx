@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState, type FormEvent } from "react";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Panel } from "../components/ui/Panel";
@@ -21,14 +22,14 @@ export function AutomationsPage() {
     if (!companyId) return;
     getWorkflows(companyId)
       .then(setWorkflows)
-      .catch(() => showToast("Không tải được danh sách luồng", "danger"))
+      .catch(() => showToast(tr("Couldn't load automations"), "danger"))
       .finally(() => setLoading(false));
   }, [companyId, showToast]);
 
   async function handleAiBuildWorkflow(e: FormEvent) {
     e.preventDefault();
     if (!companyId || !aiPrompt.trim()) {
-      showToast("Vui lòng nhập mô tả bằng lời để AI đặt tên cho luồng", "default");
+      showToast(tr("Describe the automation in words so the AI can name it"), "default");
       return;
     }
     setIsAiBuilding(true);
@@ -37,9 +38,9 @@ export function AutomationsPage() {
       const workflow = await createWorkflow(companyId, name);
       setWorkflows((prev) => [workflow, ...prev]);
       setAiPrompt("");
-      showToast("AI đã đặt tên và tạo luồng: khi có việc quá hạn → nhắc người phụ trách", "success");
+      showToast(tr("The AI named and created the automation: when a task is overdue, remind its owner"), "success");
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Tạo luồng thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't create the automation"), "danger");
     } finally {
       setIsAiBuilding(false);
     }
@@ -48,11 +49,11 @@ export function AutomationsPage() {
   async function handleQuickCreate() {
     if (!companyId) return;
     try {
-      const workflow = await createWorkflow(companyId, "Nhắc việc quá hạn");
+      const workflow = await createWorkflow(companyId, tr("Overdue task reminder"));
       setWorkflows((prev) => [workflow, ...prev]);
-      showToast("Đã tạo luồng mới", "success");
+      showToast(tr("Automation created"), "success");
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Tạo luồng thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't create the automation"), "danger");
     }
   }
 
@@ -63,7 +64,7 @@ export function AutomationsPage() {
       setWorkflows((prev) => prev.map((w) => (w.id === updated.id ? updated : w)));
       showToast(updated.last_run_result, "success");
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Chạy luồng thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't run the automation"), "danger");
     } finally {
       setRunningId(null);
     }
@@ -74,7 +75,7 @@ export function AutomationsPage() {
       await deleteWorkflow(id);
       setWorkflows((prev) => prev.filter((w) => w.id !== id));
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Xoá luồng thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't delete the automation"), "danger");
     }
   }
 
@@ -82,61 +83,61 @@ export function AutomationsPage() {
     <AppShellPage initialNavId="automations">
       <div className="page-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div>
-          <h1>Luồng tự động</h1>
+          <h1>{tr("Automations")}</h1>
           <p className="page-sub">
-            Phiên bản rút gọn: 1 luồng thật — <b>khi có việc quá hạn → tự động nhắc người phụ trách</b> qua thông báo. Bấm "Chạy tay" để thực thi ngay.
+            {tr("One working automation for now:")}{" "}<b>{tr("when a task is overdue, remind its owner")}</b> {tr("with a notification. Click \"Run now\" to run it immediately.")}
           </p>
         </div>
         <Button variant="primary" size="sm" onClick={handleQuickCreate}>
-          + Tạo luồng
+          {tr("+ New automation")}
         </Button>
       </div>
 
       <Panel>
-        <div className="panel-h">✨ Không rảnh? Mô tả bằng lời — AI đặt tên luồng cho bạn</div>
+        <div className="panel-h">{tr("Describe it in words and the AI names it for you")}</div>
         <form onSubmit={handleAiBuildWorkflow} className="settings-form" style={{ maxWidth: 720 }}>
           <label>
             <textarea
               rows={3}
-              placeholder="VD: Nhắc mọi người khi việc bị trễ hạn để không bỏ sót."
+              placeholder={tr("e.g. Remind people when their tasks are late so nothing slips.")}
               value={aiPrompt}
               onChange={(e) => setAiPrompt(e.target.value)}
             />
           </label>
           <p className="muted" style={{ fontSize: 12, margin: "-4px 0 4px" }}>
-            AI chỉ đặt tên phù hợp — luồng tạo ra luôn là cặp trigger/action thật ở trên (chưa hỗ trợ luồng tuỳ ý nhiều bước).
+            {tr("The AI only names it; the automation is always the trigger and action above (multi-step automations aren't supported yet).")}
           </p>
           <Button variant="primary" type="submit" disabled={isAiBuilding} style={{ alignSelf: "flex-start", marginTop: 4 }}>
-            {isAiBuilding ? "⏳ AI đang đặt tên..." : "✨ Tạo luồng bằng AI"}
+            {isAiBuilding ? tr("Naming…") : tr("Create with AI")}
           </Button>
         </form>
       </Panel>
 
       <Panel>
-        <div className="panel-h">Luồng tự động hiện có ({workflows.length})</div>
+        <div className="panel-h">{tr("Automations (")}{workflows.length})</div>
         {loading ? (
-          <p className="muted">Đang tải...</p>
+          <p className="muted">{tr("Loading…")}</p>
         ) : workflows.length === 0 ? (
-          <p className="muted" style={{ fontSize: 13 }}>Chưa có luồng nào.</p>
+          <p className="muted" style={{ fontSize: 13 }}>{tr("No automations yet.")}</p>
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
             {workflows.map((wf) => (
               <div key={wf.id} style={{ padding: "14px 16px", borderRadius: 12, border: "1px solid var(--line)", background: "var(--bg)", display: "flex", flexDirection: "column", gap: 8 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <b>{wf.name}</b>
-                  <span className="alert-tag alert-soft" style={{ fontSize: 11 }}>• Đang bật</span>
+                  <span className="alert-tag alert-soft" style={{ fontSize: 11 }}>{tr("• On")}</span>
                 </div>
                 <div className="muted" style={{ fontSize: 12 }}>
                   🎯 {wf.trigger_label} → ⚡ {wf.action_label}
                 </div>
                 <div className="muted" style={{ fontSize: 12 }}>
-                  ▶ Đã chạy {wf.run_count} lần{wf.last_run_result ? ` · ${wf.last_run_result}` : ""}
+                  {tr("Ran")}{" "}{wf.run_count} times{wf.last_run_result ? ` · ${wf.last_run_result}` : ""}
                 </div>
                 <div style={{ display: "flex", gap: 8 }}>
                   <Button size="sm" variant="primary" onClick={() => handleRun(wf)} disabled={runningId === wf.id}>
-                    {runningId === wf.id ? "Đang chạy..." : "▶ Chạy tay"}
+                    {runningId === wf.id ? tr("Running…") : tr("Run now")}
                   </Button>
-                  <Button size="sm" variant="reject" onClick={() => handleDelete(wf.id)}>Xoá</Button>
+                  <Button size="sm" variant="reject" onClick={() => handleDelete(wf.id)}>{tr("Delete")}</Button>
                 </div>
               </div>
             ))}

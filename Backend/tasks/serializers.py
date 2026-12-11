@@ -125,7 +125,7 @@ class TaskTreeSerializer(serializers.ModelSerializer):
 
     def get_childCount(self, obj):
         n = len(_children(obj))
-        return f"{n} việc con" if n > 0 else None
+        return f"{n} subtasks" if n > 0 else None
 
     def get_progress_percent(self, obj):
         return progress_percent_of(obj)

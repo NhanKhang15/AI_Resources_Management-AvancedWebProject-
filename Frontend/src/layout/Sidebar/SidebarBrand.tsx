@@ -1,4 +1,4 @@
-import { VelaLogo } from "./VelaLogo";
+import { LedgerlyLogo } from "./LedgerlyLogo";
 import { SidebarCollapseButton } from "./SidebarCollapseButton";
 
 /**
@@ -15,7 +15,7 @@ export interface SidebarBrandProps {
 export function SidebarBrand({ collapsed, onToggleCollapse }: SidebarBrandProps) {
   return (
     <div className="brand">
-      <VelaLogo iconOnly={collapsed} />
+      <LedgerlyLogo iconOnly={collapsed} />
       <SidebarCollapseButton collapsed={collapsed} onClick={onToggleCollapse} />
     </div>
   );

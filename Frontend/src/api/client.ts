@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { getAccessToken, getRefreshToken, setAccessToken, clearTokens } from "../auth/tokenStorage";
 
 export const BASE_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api";
@@ -81,7 +82,7 @@ export async function apiFetch<T = any>(path: string, options: RequestInit = {},
       return apiFetch<T>(path, options, true);
     }
     redirectToLogin();
-    throw new Error("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại");
+    throw new Error(tr("Your session has expired. Please sign in again."));
   }
 
   if (!response.ok) {

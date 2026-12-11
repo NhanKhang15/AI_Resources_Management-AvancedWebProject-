@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 export interface CompanyOption {
   id: string;
   name: string;
@@ -17,15 +18,14 @@ export function CompanySelector({ companies, selectedId, onChange }: CompanySele
       <span
         style={{
           fontSize: 13,
-          color: "var(--muted, #8A93A6)",
+          color: "var(--muted, #676A62)",
           fontWeight: 600,
           display: "flex",
           alignItems: "center",
           gap: 6,
         }}
       >
-        <span>🏢</span>
-        <span>Công ty:</span>
+        <span>{tr("Company:")}</span>
       </span>
       <select
         className="ai-model-sel"
@@ -34,9 +34,9 @@ export function CompanySelector({ companies, selectedId, onChange }: CompanySele
           minWidth: 220,
           padding: "7px 12px",
           borderRadius: 10,
-          border: "1px solid var(--line, #ECEEF3)",
+          border: "1px solid var(--line, #E1E1D9)",
           background: "var(--panel, #FFFFFF)",
-          color: "var(--text, #1E2632)",
+          color: "var(--text, #141513)",
           fontSize: 13.5,
           fontWeight: 600,
           cursor: "pointer",

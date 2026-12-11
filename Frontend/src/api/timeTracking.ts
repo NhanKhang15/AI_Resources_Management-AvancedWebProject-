@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { apiFetch } from "./client";
 
 export interface TimeLogItem {
@@ -26,5 +27,5 @@ export function createTimeLog(data: { task_id: string; minutes: number; log_date
 }
 
 export function deleteTimeLog(id: string): Promise<null> {
-  return apiFetch<null>(`/time-logs/${id}/`, { method: "DELETE" });
+  return apiFetch<null>(`/time-logs/${id}/`, { method: tr("DELETE") });
 }

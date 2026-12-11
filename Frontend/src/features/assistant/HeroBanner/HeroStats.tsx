@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 /**
  * HeroStats
  * Các chỉ số nhanh: ⭐ rating/Level, 👥 số nhân viên quản lý, 🏆 điểm thành tích.
@@ -15,13 +16,13 @@ export function HeroStats({ rating, level, managedStaff, achievementPoints }: He
   return (
     <div className="hero-stats">
       <span className="hs-item">
-        ⭐ <b>{rating.toFixed(1)}</b>/5 · Level {level}
+        <b>{rating.toFixed(1)}</b>{tr("/5 · Level")}{" "}{level}
       </span>
       <span className="hs-item">
-        👥 Quản lý <b>{managedStaff}</b> nhân viên
+        {tr("Manages")}{" "}<b>{managedStaff}</b> {tr("people")}
       </span>
       <span className="hs-item">
-        🏆 <b>{achievementPoints}</b> điểm thành tích
+        <b>{achievementPoints}</b> {tr("achievement points")}
       </span>
     </div>
   );

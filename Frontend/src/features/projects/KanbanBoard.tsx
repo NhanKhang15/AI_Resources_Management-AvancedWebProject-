@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import { label as statusLabel } from "../../utils/labels";
 import { useState } from "react";
 import { Avatar } from "../../components/ui/Avatar";
 import { TASK_STATUSES, type ProjectTaskNode, type TaskStatus } from "./types";
@@ -39,7 +41,7 @@ export function KanbanBoard({ tasks, onSelectTask, onChangeStatus }: KanbanBoard
             }}
           >
             <div className="kanban-col-head">
-              {col} <span className="kanban-col-count">{colTasks.length}</span>
+              {statusLabel(col)} <span className="kanban-col-count">{colTasks.length}</span>
             </div>
             {colTasks.map((task) => (
               <div
@@ -55,7 +57,7 @@ export function KanbanBoard({ tasks, onSelectTask, onChangeStatus }: KanbanBoard
                 </div>
                 {task.progressPercent !== null && (
                   <div className="a-progress" style={{ width: "100%", marginTop: 8 }}>
-                    <span style={{ width: `${task.progressPercent}%`, background: "var(--brand)" }} />
+                    <span style={{ width: `${task.progressPercent}%`, background: "var(--progress)" }} />
                   </div>
                 )}
                 <div className="kanban-card-foot">
@@ -66,7 +68,7 @@ export function KanbanBoard({ tasks, onSelectTask, onChangeStatus }: KanbanBoard
                 </div>
               </div>
             ))}
-            {colTasks.length === 0 && <div className="mini-empty">Không có việc</div>}
+            {colTasks.length === 0 && <div className="mini-empty">{tr("No tasks")}</div>}
           </div>
         );
       })}

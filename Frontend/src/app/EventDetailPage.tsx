@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { AppShellPage } from "../layout/AppShellPage";
@@ -24,7 +25,7 @@ export function EventDetailPage() {
     if (!id) return;
     getCommunityEvent(id)
       .then(setEvent)
-      .catch(() => showToast("Không tải được sự kiện", "danger"))
+      .catch(() => showToast(tr("Couldn't load the event"), "danger"))
       .finally(() => setLoading(false));
   }, [id, showToast]);
 
@@ -35,9 +36,9 @@ export function EventDetailPage() {
       await registerForEvent(id);
       const fresh = await getCommunityEvent(id);
       setEvent(fresh);
-      showToast("Đã đăng ký tham gia sự kiện", "success");
+      showToast(tr("You're registered"), "success");
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Đăng ký thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Registration failed"), "danger");
     } finally {
       setRegistering(false);
     }
@@ -50,15 +51,15 @@ export function EventDetailPage() {
     <AppShellPage initialNavId="events">
       <div className="page-head">
         <div>
-          <Button variant="ghost" onClick={() => navigate("/events")} style={{ marginBottom: 8 }}>← Quay lại danh sách sự kiện</Button>
-          <h1>{event ? event.title : "Sự kiện"}</h1>
+          <Button variant="ghost" onClick={() => navigate("/events")} style={{ marginBottom: 8 }}>{tr("← Back to events")}</Button>
+          <h1>{event ? event.title : tr("Event")}</h1>
         </div>
       </div>
 
       {loading ? (
-        <p className="muted">Đang tải...</p>
+        <p className="muted">{tr("Loading…")}</p>
       ) : !event ? (
-        <Panel>Không tìm thấy sự kiện.</Panel>
+        <Panel>{tr("Event not found.")}</Panel>
       ) : (
         <Panel>
           <p style={{ margin: "0 0 6px" }}>
@@ -68,26 +69,26 @@ export function EventDetailPage() {
           {event.location && <p style={{ margin: "0 0 6px" }}>📍 {event.location}</p>}
           {event.description && <p style={{ margin: "0 0 12px", whiteSpace: "pre-wrap" }}>{event.description}</p>}
           <p className="muted" style={{ margin: "0 0 12px" }}>
-            {event.registration_count} người đã đăng ký{event.host_name ? ` · Host: ${event.host_name}` : ""}
+            {event.registration_count} registered{event.host_name ? tr(" · Host: {{p0}}", { p0: event.host_name }) : ""}
           </p>
 
           {event.status === "cancelled" ? (
-            <div style={{ background: "#FEE2E2", color: "#B91C1C", padding: "10px 14px", borderRadius: 8, marginBottom: 12 }}>
-              🚫 Sự kiện này đã bị huỷ.
+            <div style={{ background: "var(--tint-red)", color: "var(--on-tint-red)", padding: "10px 14px", borderRadius: 8, marginBottom: 12 }}>
+              {tr("This event has been cancelled.")}
             </div>
           ) : event.my_registration ? (
-            <div style={{ background: "#DCFCE7", color: "#166534", padding: "10px 14px", borderRadius: 8, marginBottom: 12 }}>
-              ✅ Bạn đã đăng ký — mã vé <b>{event.my_registration.ticket_code}</b> (đã xác nhận).
+            <div style={{ background: "var(--tint-green)", color: "var(--on-tint-green)", padding: "10px 14px", borderRadius: 8, marginBottom: 12 }}>
+              {tr("You're registered. Ticket code")}{" "}<b>{event.my_registration.ticket_code}</b> {tr("(confirmed).")}
             </div>
           ) : (
             <Button variant="primary" onClick={handleRegister} disabled={registering} style={{ marginBottom: 12 }}>
-              {registering ? "Đang đăng ký..." : "🎫 Đăng ký tham gia"}
+              {registering ? tr("Registering…") : tr("Register")}
             </Button>
           )}
 
           {canManage && (
             <div>
-              <Button onClick={() => navigate(`/events/${event.id}/manage`)}>🎫 Quản lý sự kiện</Button>
+              <Button onClick={() => navigate(`/events/${event.id}/manage`)}>{tr("Manage event")}</Button>
             </div>
           )}
         </Panel>

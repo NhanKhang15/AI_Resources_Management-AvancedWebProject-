@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import { label as statusLabel } from "../../utils/labels";
 import { useEffect, useState, useMemo, type CSSProperties } from "react";
 import { Tree, getTreeLinePrefix, type NodeRendererProps } from "react-arborist";
 import {
@@ -29,19 +31,19 @@ const TYPE_ICON: Record<NodeType, string> = {
 const STATUS_COLOR: Record<string, string> = {
   "Hoàn thành": "#10B981",
   "Đang làm": "#10B981",
-  "Cần làm": "#8A93A6",
-  "Ý tưởng": "#8B5CF6",
-  "Triển khai": "#0D9488",
-  "Đề xuất & Chọn": "#8B5CF6",
+  "Cần làm": "#676A62",
+  "Ý tưởng": "var(--green-700)",
+  "Triển khai": "var(--green-900)",
+  "Đề xuất & Chọn": "var(--green-700)",
   "Định nghĩa": "#F59E0B",
   "R&D": "#F59E0B",
 };
 
 function suffixFor(childType: NodeType): string {
-  if (childType === "company") return "công ty con";
-  if (childType === "department") return "phòng ban";
+  if (childType === "company") return tr("sub-company");
+  if (childType === "department") return "department";
   if (childType === "project") return "folder";
-  return "công việc";
+  return "task";
 }
 
 /** 1 node có thể chứa nhiều loại con cùng lúc, nên đếm theo từng loại rồi nối lại */
@@ -137,16 +139,16 @@ function LevelBadge({ type }: { type: NodeType }) {
           fontSize: 10.5,
           fontWeight: 700,
           letterSpacing: "0.04em",
-          color: "#1E40AF",
-          background: "#EFF6FF",
-          border: "1px solid #BFDBFE",
+          color: "var(--green-800)",
+          background: "var(--green-50)",
+          border: "1px solid #D9EC9A",
           borderRadius: 6,
           padding: "1.5px 7px",
           textTransform: "uppercase",
           flex: "none",
         }}
       >
-        Công ty
+        {tr("Company")}
       </span>
     );
   }
@@ -159,16 +161,16 @@ function LevelBadge({ type }: { type: NodeType }) {
           fontSize: 10.5,
           fontWeight: 700,
           letterSpacing: "0.04em",
-          color: "#6D28D9",
-          background: "#F5F3FF",
-          border: "1px solid #DDD6FE",
+          color: "var(--green-800)",
+          background: "var(--green-50)",
+          border: "1px solid #D9EC9A",
           borderRadius: 6,
           padding: "1.5px 7px",
           textTransform: "uppercase",
           flex: "none",
         }}
       >
-        Phòng ban
+        {tr("Department")}
       </span>
     );
   }
@@ -181,8 +183,8 @@ function LevelBadge({ type }: { type: NodeType }) {
           fontSize: 10.5,
           fontWeight: 700,
           letterSpacing: "0.04em",
-          color: "#047857",
-          background: "#ECFDF5",
+          color: "var(--on-tint-green)",
+          background: "var(--tint-green)",
           border: "1px solid #A7F3D0",
           borderRadius: 6,
           padding: "1.5px 7px",
@@ -190,7 +192,7 @@ function LevelBadge({ type }: { type: NodeType }) {
           flex: "none",
         }}
       >
-        Folder
+        {tr("Folder")}
       </span>
     );
   }
@@ -198,7 +200,7 @@ function LevelBadge({ type }: { type: NodeType }) {
 }
 
 function StatusTag({ status }: { status: string }) {
-  const color = STATUS_COLOR[status] ?? "#8A93A6";
+  const color = STATUS_COLOR[status] ?? "#676A62";
   return (
     <span
       style={{
@@ -216,7 +218,7 @@ function StatusTag({ status }: { status: string }) {
       }}
     >
       <span style={{ width: 5.5, height: 5.5, borderRadius: "50%", background: color, flex: "none" }} />
-      {status}
+      {statusLabel(status)}
     </span>
   );
 }
@@ -227,8 +229,8 @@ function CountTag({ label }: { label: string }) {
       style={{
         fontSize: 11.5,
         fontWeight: 500,
-        color: "var(--muted, #8A93A6)",
-        background: "var(--line-2, #F1F3F7)",
+        color: "var(--muted, #676A62)",
+        background: "var(--line-2, #EDEDE6)",
         borderRadius: 99,
         padding: "1.5px 8px",
         whiteSpace: "nowrap",
@@ -255,9 +257,9 @@ function DriveLinkBtn({ url, title }: { url?: string | null; title: string }) {
         width: 24,
         height: 24,
         borderRadius: 6,
-        color: "#2563EB",
-        background: "#EFF6FF",
-        border: "1px solid #BFDBFE",
+        color: "var(--text)",
+        background: "var(--green-50)",
+        border: "1px solid #D9EC9A",
         textDecoration: "none",
         fontSize: 12,
         marginLeft: 4,
@@ -277,7 +279,7 @@ const linkBtnStyle: CSSProperties = {
   background: "none",
   border: "none",
   cursor: "pointer",
-  color: "var(--brand, #4F6EF7)",
+  color: "var(--brand, var(--brand))",
   fontSize: 12.5,
   fontWeight: 600,
   whiteSpace: "nowrap",
@@ -375,7 +377,7 @@ export function AssignmentTree() {
           messages.push(res.message);
           if (res.errors?.length) errors.push(...res.errors);
         } catch (err: any) {
-          errors.push(err.message || "Đồng bộ thất bại");
+          errors.push(err.message || tr("Sync failed"));
         }
       }
       setSyncMessage(messages.join(" · "));
@@ -409,7 +411,7 @@ export function AssignmentTree() {
       })
       .catch((err: any) => {
         if (isMounted) {
-          setError(err.message || "Không thể tải danh sách cây phân cấp");
+          setError(err.message || tr("Couldn't load the hierarchy"));
           setLoading(false);
         }
       });
@@ -651,13 +653,13 @@ export function AssignmentTree() {
   async function handleDelete(node: TreeNode) {
     const label =
       node.type === "company"
-        ? "công ty"
+        ? "company"
         : node.type === "department"
-        ? "phòng ban"
+        ? "department"
         : node.type === "project"
         ? "folder"
-        : "công việc";
-    if (!window.confirm(`Xoá ${label} "${node.name}"? Tất cả các mục con bên trong cũng sẽ bị xoá.`)) return;
+        : "task";
+    if (!window.confirm(tr("Delete {{p0}} \"{{p1}}\"? Everything inside it will be deleted too.", { p0: label, p1: node.name }))) return;
     setError(null);
     try {
       if (node.type === "company") {
@@ -671,7 +673,7 @@ export function AssignmentTree() {
       }
       setData((prev) => recomputeCounts(deleteNode(prev, node.id)));
     } catch (err: any) {
-      setError(err.message || "Xoá không thành công");
+      setError(err.message || tr("Couldn't delete"));
     }
   }
 
@@ -686,7 +688,7 @@ export function AssignmentTree() {
       status: nextCompleted ? "Hoàn thành" : "Cần làm",
     }).catch((err: any) => {
       setData(snapshot);
-      setError(err.message || "Cập nhật công việc thất bại");
+      setError(err.message || tr("Couldn't update the task"));
     });
   }
 
@@ -711,7 +713,7 @@ export function AssignmentTree() {
       newIndex: index,
     }).catch((err: any) => {
       setData(snapshot);
-      setError(err.message || "Kéo-thả sắp xếp thất bại");
+      setError(err.message || tr("Couldn't move the item"));
     });
   }
 
@@ -727,27 +729,27 @@ export function AssignmentTree() {
     // Distinct styling per level
     const levelNameColor =
       item.type === "company"
-        ? "var(--text, #0F172A)"
+        ? "var(--text, #141513)"
         : item.type === "department"
-        ? "#3730A3"
+        ? "var(--green-800)"
         : item.type === "project"
-        ? "#065F46"
+        ? "var(--on-tint-green)"
         : item.completed
-        ? "var(--muted, #8A93A6)"
-        : "var(--text, #1E293B)";
+        ? "var(--muted, #676A62)"
+        : "var(--text, #141513)";
 
     const levelFontWeight =
       item.type === "company" ? 750 : item.type === "department" || item.type === "project" ? 650 : 500;
 
     const levelBg =
       isHighlighted
-        ? "#FEF9C3"
+        ? "var(--tint-amber)"
         : node.willReceiveDrop
-        ? "var(--brand-soft, #EEF1FE)"
+        ? "var(--brand-soft, var(--brand-soft))"
         : item.type === "department"
-        ? "rgba(245, 243, 255, 0.4)"
+        ? "var(--green-50)"
         : item.type === "project"
-        ? "rgba(236, 253, 245, 0.35)"
+        ? "var(--surface-2)"
         : "transparent";
 
     return (
@@ -761,23 +763,23 @@ export function AssignmentTree() {
           backgroundColor: levelBg,
           borderLeft:
             item.type === "department"
-              ? "3px solid #8B5CF6"
+              ? "3px solid #4F6A08"
               : item.type === "project"
               ? "3px solid #10B981"
               : item.type === "company"
-              ? "3px solid #3B82F6"
+              ? "3px solid #4F6A08"
               : "3px solid transparent",
           paddingLeft: "6px",
         }}
       >
         {linePrefix && (
-          <span style={{ fontFamily: "monospace", fontSize: 13, color: "var(--line, #CBD5E1)", whiteSpace: "pre", flex: "none" }}>
+          <span style={{ fontFamily: "monospace", fontSize: 13, color: "var(--line, #D3D3CA)", whiteSpace: "pre", flex: "none" }}>
             {linePrefix}
           </span>
         )}
 
         {isDraggable ? (
-          <span style={{ color: "var(--muted-2)", cursor: "grab", fontSize: 13, marginRight: 2 }} title="Kéo để di chuyển">
+          <span style={{ color: "var(--muted-2)", cursor: "grab", fontSize: 13, marginRight: 2 }} title={tr("Drag to move")}>
             ⠿
           </span>
         ) : (
@@ -792,7 +794,7 @@ export function AssignmentTree() {
               node.toggle();
             }}
             style={{ ...iconBtnStyle, width: 16, padding: 0, fontSize: 13 }}
-            title={node.isOpen ? "Thu gọn" : "Mở rộng"}
+            title={node.isOpen ? tr("Collapse") : tr("Expand")}
           >
             {node.isOpen ? "⌄" : "›"}
           </button>
@@ -824,7 +826,7 @@ export function AssignmentTree() {
 
         <DriveLinkBtn
           url={item.drive_file_url || item.drive_folder_url}
-          title={item.type === "task" ? "Mở Google Doc của công việc này" : "Mở thư mục trên Google Drive"}
+          title={item.type === "task" ? tr("Open this task's Google Doc") : tr("Open the folder in Google Drive")}
         />
 
         <span style={{ flex: 1 }} />
@@ -839,9 +841,9 @@ export function AssignmentTree() {
                 e.stopPropagation();
                 handleOpenCreateCompany(item);
               }}
-              title="Tạo công ty con trực thuộc"
+              title={tr("Create a sub-company")}
             >
-              + Công ty con
+              {tr("+ Sub-company")}
             </button>
             <button
               type="button"
@@ -850,9 +852,9 @@ export function AssignmentTree() {
                 e.stopPropagation();
                 handleOpenAddDepartment(item);
               }}
-              title="Tạo phòng ban mới trong công ty này"
+              title={tr("Create a department in this company")}
             >
-              + Phòng ban
+              {tr("+ Department")}
             </button>
           </>
         )}
@@ -867,9 +869,9 @@ export function AssignmentTree() {
                 e.stopPropagation();
                 handleOpenAddFolder(item);
               }}
-              title="Tạo folder trong phòng ban này"
+              title={tr("Create a folder in this department")}
             >
-              + Folder
+              {tr("+ Folder")}
             </button>
             <button
               type="button"
@@ -878,9 +880,9 @@ export function AssignmentTree() {
                 e.stopPropagation();
                 handleOpenAddTask(item);
               }}
-              title="Thêm công việc trực tiếp vào phòng ban này"
+              title={tr("Add a task directly to this department")}
             >
-              + Công việc
+              {tr("+ Task")}
             </button>
           </>
         )}
@@ -895,9 +897,9 @@ export function AssignmentTree() {
                 e.stopPropagation();
                 handleOpenAddFolder(item);
               }}
-              title="Tạo folder con trong folder này"
+              title={tr("Create a subfolder")}
             >
-              + Folder con
+              {tr("+ Folder con")}
             </button>
             <button
               type="button"
@@ -906,9 +908,9 @@ export function AssignmentTree() {
                 e.stopPropagation();
                 handleOpenAddTask(item);
               }}
-              title="Thêm công việc vào folder này"
+              title={tr("Add a task to this folder")}
             >
-              + Công việc
+              {tr("+ Task")}
             </button>
           </>
         )}
@@ -923,9 +925,9 @@ export function AssignmentTree() {
                 e.stopPropagation();
                 handleOpenAddSubtask(item);
               }}
-              title="Thêm công việc con"
+              title={tr("Add a subtask")}
             >
-              + Việc con
+              {tr("+ Subtask")}
             </button>
             <input
               type="checkbox"
@@ -936,14 +938,14 @@ export function AssignmentTree() {
                 handleToggleTask(item);
               }}
               style={{ width: 16, height: 16, cursor: "pointer", marginLeft: 4 }}
-              title={item.completed ? "Đánh dấu chưa hoàn thành" : "Đánh dấu hoàn thành"}
+              title={item.completed ? tr("Mark as not done") : tr("Mark as done")}
             />
           </>
         )}
 
         <button
           type="button"
-          title="Sửa"
+          title={tr("Edit")}
           style={iconBtnStyle}
           onClick={(e) => {
             e.stopPropagation();
@@ -957,7 +959,7 @@ export function AssignmentTree() {
         </button>
         <button
           type="button"
-          title="Xoá"
+          title={tr("Delete")}
           style={iconBtnStyle}
           onClick={(e) => {
             e.stopPropagation();
@@ -980,10 +982,10 @@ export function AssignmentTree() {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
         <div>
           <h1 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "var(--text)" }}>
-            Quản lý Công ty & Dự án
+            {tr("Companies & projects")}
           </h1>
           <p style={{ fontSize: 13, color: "var(--muted)", margin: "3px 0 0 0" }}>
-            Cấu trúc phân cấp: Công ty → Phòng ban → Folder & Công việc
+            {tr("Hierarchy: Company → Department → Folder & Task")}
           </p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -999,14 +1001,14 @@ export function AssignmentTree() {
               borderRadius: 12,
               fontSize: 13.5,
               fontWeight: 600,
-              color: "#1D4ED8",
-              background: "#EFF6FF",
-              border: "1px solid #BFDBFE",
+              color: "var(--green-800)",
+              background: "var(--green-50)",
+              border: "1px solid #D9EC9A",
               cursor: syncing ? "not-allowed" : "pointer",
               opacity: syncing ? 0.7 : 1,
               transition: "all 0.2s ease",
             }}
-            title="Đồng bộ toàn diện cấu trúc cây và file Google Doc lên Google Drive"
+            title={tr("Sync the whole tree and its Google Docs to Google Drive")}
           >
             <svg
               width={16}
@@ -1021,7 +1023,7 @@ export function AssignmentTree() {
             >
               <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
             </svg>
-            <span>{syncing ? "Đang đồng bộ Drive..." : "Đồng bộ Google Drive"}</span>
+            <span>{syncing ? tr("Syncing Drive…") : tr("Sync Google Drive")}</span>
           </button>
           <button
             type="button"
@@ -1035,7 +1037,7 @@ export function AssignmentTree() {
               borderRadius: 12,
               fontSize: 13.5,
               fontWeight: 600,
-              boxShadow: "0 2px 8px rgba(79, 110, 247, 0.25)",
+              boxShadow: "0 2px 8px rgba(20, 21, 19, .08)",
               cursor: "pointer",
               transition: "all 0.2s ease",
             }}
@@ -1044,7 +1046,7 @@ export function AssignmentTree() {
               <line x1="12" y1="5" x2="12" y2="19" />
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
-            <span>Tạo công ty</span>
+            <span>{tr("New company")}</span>
           </button>
         </div>
       </div>
@@ -1054,11 +1056,11 @@ export function AssignmentTree() {
         {syncMessage && (
           <div
             style={{
-              color: "#047857",
+              color: "var(--on-tint-green)",
               fontSize: 13,
               padding: "8px 14px",
               marginBottom: 8,
-              background: "#ECFDF5",
+              background: "var(--tint-green)",
               borderRadius: 8,
               border: "1px solid #A7F3D0",
               display: "flex",
@@ -1078,7 +1080,7 @@ export function AssignmentTree() {
               fontSize: 13,
               padding: "6px 12px",
               marginBottom: 8,
-              background: "#FEF2F2",
+              background: "var(--tint-red)",
               borderRadius: 6,
               border: "1px solid #FCA5A5",
             }}
@@ -1089,7 +1091,7 @@ export function AssignmentTree() {
 
         {loading ? (
           <div style={{ padding: 24, textAlign: "center", color: "var(--muted)", fontSize: 14 }}>
-            Đang tải dữ liệu từ máy chủ...
+            {tr("Loading…")}
           </div>
         ) : (
           <Tree<TreeNode>

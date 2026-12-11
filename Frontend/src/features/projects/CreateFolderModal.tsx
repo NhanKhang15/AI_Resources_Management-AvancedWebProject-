@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import { Icon } from "../../components/ui/Icon";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { createProject, updateProject } from "../../api/projects";
 import type { TreeNode } from "../../api/companies";
@@ -76,7 +78,7 @@ export function CreateFolderModal({
     if (loading) return;
     const trimmedName = name.trim();
     if (!trimmedName) {
-      setError(isSubfolder ? "Vui lòng nhập tên folder con trước khi lưu." : "Vui lòng nhập tên folder trước khi lưu.");
+      setError(isSubfolder ? tr("Enter a subfolder name before saving.") : tr("Enter a folder name before saving."));
       inputRef.current?.focus();
       return;
     }
@@ -124,7 +126,7 @@ export function CreateFolderModal({
       onSuccess(newProject);
       onClose();
     } catch (err: any) {
-      setError(err.message || (editing ? "Không thể lưu folder. Vui lòng thử lại." : "Không thể tạo folder. Vui lòng kiểm tra lại thông tin."));
+      setError(err.message || (editing ? tr("Couldn't save the folder. Please try again.") : tr("Couldn't create the folder. Check the details and try again.")));
     } finally {
       setLoading(false);
     }
@@ -132,12 +134,12 @@ export function CreateFolderModal({
 
   const parentLabel =
     parentType === "project"
-      ? "Thư mục cha"
+      ? tr("Parent folder")
       : parentType === "department"
-      ? "Phòng ban quản lý"
-      : "Công ty trực thuộc";
+      ? tr("Department")
+      : tr("Company");
 
-  const parentIcon = parentType === "project" ? "📁" : parentType === "department" ? "🏛️" : "🏢";
+  const parentIcon = parentType === "project" ? "projects" : parentType === "department" ? "people" : "dashboard";
 
   return (
     <div
@@ -146,7 +148,7 @@ export function CreateFolderModal({
         display: "grid",
         position: "fixed",
         inset: 0,
-        backgroundColor: "rgba(15, 23, 42, 0.5)",
+        backgroundColor: "rgba(20, 21, 19, 0.5)",
         backdropFilter: "blur(6px)",
         WebkitBackdropFilter: "blur(6px)",
         placeItems: "center",
@@ -165,8 +167,8 @@ export function CreateFolderModal({
           maxWidth: "490px",
           background: "var(--panel, #FFFFFF)",
           borderRadius: "18px",
-          border: "1px solid var(--line, #ECEEF3)",
-          boxShadow: "0 20px 45px -10px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.04)",
+          border: "1px solid var(--line, #E1E1D9)",
+          boxShadow: "0 20px 45px -10px rgba(20, 21, 19, 0.18), 0 0 0 1px rgba(20, 21, 19, 0.04)",
           padding: "26px",
           overflow: "hidden",
           position: "relative",
@@ -182,7 +184,7 @@ export function CreateFolderModal({
                 width: "44px",
                 height: "44px",
                 borderRadius: "12px",
-                background: "linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)",
+                background: "var(--brand-soft)",
                 color: "#059669",
                 display: "flex",
                 alignItems: "center",
@@ -193,7 +195,7 @@ export function CreateFolderModal({
                 boxShadow: "0 2px 6px rgba(5, 150, 105, 0.12)",
               }}
             >
-              📁
+              <Icon name="projects" size={20} />
             </div>
             <div>
               <h2
@@ -201,25 +203,25 @@ export function CreateFolderModal({
                   margin: 0,
                   fontSize: "17px",
                   fontWeight: "700",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   letterSpacing: "-0.01em",
                 }}
               >
-                {editing ? "Sửa folder / dự án" : isSubfolder ? "Tạo folder con mới" : "Tạo folder / dự án mới"}
+                {editing ? tr("Edit folder / project") : isSubfolder ? tr("New subfolder") : tr("New folder / project")}
               </h2>
               <p
                 style={{
                   margin: "3px 0 0 0",
                   fontSize: "12.5px",
-                  color: "var(--muted, #8A93A6)",
+                  color: "var(--muted, #676A62)",
                   lineHeight: "1.4",
                 }}
               >
                 {editing
-                  ? "Đổi tên, trạng thái hoặc thứ tự hiển thị"
+                  ? tr("Change the name, status or display order")
                   : isSubfolder
-                  ? `Thư mục con bên trong "${parentName || 'Thư mục cha'}"`
-                  : "Khởi tạo không gian dự án / thư mục để tổ chức công việc"}
+                  ? tr("Subfolder inside \"{{p0}}\"", { p0: parentName || 'parent folder' })
+                  : tr("Create a project or folder to organise work")}
               </p>
             </div>
           </div>
@@ -229,7 +231,7 @@ export function CreateFolderModal({
             className="modal-close"
             disabled={loading}
             onClick={onClose}
-            aria-label="Đóng"
+            aria-label={tr("Close")}
             style={{
               width: "32px",
               height: "32px",
@@ -239,13 +241,13 @@ export function CreateFolderModal({
               borderRadius: "8px",
               border: "none",
               background: "transparent",
-              color: "var(--muted, #8A93A6)",
+              color: "var(--muted, #676A62)",
               cursor: loading ? "not-allowed" : "pointer",
               fontSize: "16px",
               transition: "all 0.15s ease",
             }}
           >
-            ✕
+            <Icon name="x" size={18} />
           </button>
         </div>
 
@@ -259,18 +261,18 @@ export function CreateFolderModal({
                 alignItems: "center",
                 gap: "10px",
                 padding: "10px 14px",
-                background: "var(--bg, #F8FAFC)",
-                border: "1px solid var(--line, #E2E8F0)",
+                background: "var(--bg, #F7F7F3)",
+                border: "1px solid var(--line, #E1E1D9)",
                 borderRadius: "12px",
                 fontSize: "13px",
               }}
             >
-              <span style={{ fontSize: "16px" }}>{parentIcon}</span>
+              <span style={{ display: "inline-flex" }}><Icon name={parentIcon} size={16} /></span>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ color: "var(--muted, #8A93A6)", fontSize: "11px", fontWeight: "600", display: "block", textTransform: "uppercase", letterSpacing: "0.03em" }}>
+                <span style={{ color: "var(--muted, #676A62)", fontSize: "11px", fontWeight: "600", display: "block", textTransform: "uppercase", letterSpacing: "0.03em" }}>
                   {parentLabel}
                 </span>
-                <span style={{ fontWeight: "600", color: "var(--text, #1E2632)" }}>
+                <span style={{ fontWeight: "600", color: "var(--text, #141513)" }}>
                   {parentName}
                 </span>
               </div>
@@ -280,11 +282,11 @@ export function CreateFolderModal({
                   fontWeight: "600",
                   padding: "3px 8px",
                   borderRadius: "99px",
-                  background: "#ECFDF5",
+                  background: "var(--tint-green)",
                   color: "#059669",
                 }}
               >
-                {isSubfolder ? "Thư mục con" : "Dự án"}
+                {isSubfolder ? tr("Subfolder") : tr("Project")}
               </span>
             </div>
           ) : availableCompanies.length > 0 ? (
@@ -294,11 +296,11 @@ export function CreateFolderModal({
                   display: "block",
                   fontSize: "13px",
                   fontWeight: "600",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   marginBottom: "6px",
                 }}
               >
-                Công ty quản lý <span style={{ color: "var(--danger, #EF4444)" }}>*</span>
+                {tr("Company")}{" "}<span style={{ color: "var(--danger, #EF4444)" }}>*</span>
               </label>
               <select
                 value={selectedCompanyId}
@@ -308,16 +310,16 @@ export function CreateFolderModal({
                   width: "100%",
                   padding: "10px 12px",
                   borderRadius: "10px",
-                  border: "1px solid var(--line, #CBD5E1)",
+                  border: "1px solid var(--line, #D3D3CA)",
                   background: "var(--panel, #FFFFFF)",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   fontSize: "13.5px",
                   outline: "none",
                 }}
               >
                 {availableCompanies.map((c) => (
                   <option key={c.id} value={c.id}>
-                    🏢 {c.name}
+                    {c.name}
                   </option>
                 ))}
               </select>
@@ -331,11 +333,11 @@ export function CreateFolderModal({
                 display: "block",
                 fontSize: "13px",
                 fontWeight: "600",
-                color: "var(--text, #1E2632)",
+                color: "var(--text, #141513)",
                 marginBottom: "6px",
               }}
             >
-              {isSubfolder ? "Tên thư mục con" : "Tên folder / dự án"}{" "}
+              {isSubfolder ? tr("Subfolder name") : tr("Folder / project name")}{" "}
               <span style={{ color: "var(--danger, #EF4444)" }}>*</span>
             </label>
             <input
@@ -347,14 +349,14 @@ export function CreateFolderModal({
                 setName(e.target.value);
                 if (error) setError(null);
               }}
-              placeholder={isSubfolder ? "VD: Thiết kế UI, Tài liệu giai đoạn 1..." : "VD: Dự án Website E-commerce, Quản lý Vận hành..."}
+              placeholder={isSubfolder ? tr("e.g. UI design, Phase 1 documents…") : tr("e.g. E-commerce website, Operations…")}
               style={{
                 width: "100%",
                 padding: "10px 12px",
                 borderRadius: "10px",
-                border: `1px solid ${error ? "var(--danger, #EF4444)" : "var(--line, #CBD5E1)"}`,
+                border: `1px solid ${error ? "var(--danger, #EF4444)" : "var(--line, #D3D3CA)"}`,
                 background: "var(--panel, #FFFFFF)",
-                color: "var(--text, #1E2632)",
+                color: "var(--text, #141513)",
                 fontSize: "13.5px",
                 outline: "none",
                 boxSizing: "border-box",
@@ -370,11 +372,11 @@ export function CreateFolderModal({
                   display: "block",
                   fontSize: "12.5px",
                   fontWeight: "600",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   marginBottom: "6px",
                 }}
               >
-                Trạng thái folder / dự án
+                {tr("Status")}
               </label>
               <select
                 value={status}
@@ -384,19 +386,19 @@ export function CreateFolderModal({
                   width: "100%",
                   padding: "9px 12px",
                   borderRadius: "10px",
-                  border: "1px solid var(--line, #CBD5E1)",
+                  border: "1px solid var(--line, #D3D3CA)",
                   background: "var(--panel, #FFFFFF)",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   fontSize: "13.5px",
                   outline: "none",
                   boxSizing: "border-box",
                 }}
               >
-                <option value="Triển khai">🚀 Triển khai</option>
-                <option value="Đang thực hiện">⚡ Đang thực hiện</option>
-                <option value="Lên kế hoạch">📝 Lên kế hoạch</option>
-                <option value="Tạm dừng">⏸️ Tạm dừng</option>
-                <option value="Hoàn thành">✅ Hoàn thành</option>
+                <option value="Triển khai">{tr("Delivery")}</option>
+                <option value="Đang thực hiện">{tr("In progress")}</option>
+                <option value="Lên kế hoạch">{tr("Planning")}</option>
+                <option value="Tạm dừng">{tr("On hold")}</option>
+                <option value="Hoàn thành">{tr("Done")}</option>
               </select>
             </div>
 
@@ -406,11 +408,11 @@ export function CreateFolderModal({
                   display: "block",
                   fontSize: "12.5px",
                   fontWeight: "600",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   marginBottom: "6px",
                 }}
               >
-                Thứ tự sắp xếp
+                {tr("Sort order")}
               </label>
               <input
                 type="number"
@@ -422,9 +424,9 @@ export function CreateFolderModal({
                   width: "100%",
                   padding: "8px 12px",
                   borderRadius: "10px",
-                  border: "1px solid var(--line, #CBD5E1)",
+                  border: "1px solid var(--line, #D3D3CA)",
                   background: "var(--panel, #FFFFFF)",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   fontSize: "13.5px",
                   outline: "none",
                   boxSizing: "border-box",
@@ -445,13 +447,13 @@ export function CreateFolderModal({
               background: "rgba(5, 150, 105, 0.06)",
               border: "1px solid rgba(5, 150, 105, 0.15)",
               fontSize: "12.5px",
-              color: "#065F46",
+              color: "var(--on-tint-green)",
               lineHeight: "1.4",
             }}
           >
-            <span style={{ fontSize: "16px", marginTop: "1px" }}>☁️</span>
+            <span style={{ fontSize: "16px", marginTop: "1px" }}><Icon name="cloud" size={16} /></span>
             <div>
-              <b>Đồng bộ Google Drive:</b> Thư mục Drive tương ứng sẽ được tự động tạo bên trong thư mục cha và liên kết vào hệ thống.
+              <b>{tr("Google Drive sync:")}</b> {tr("a matching Drive folder is created inside the parent folder and linked automatically.")}
             </div>
           </div>
           )}
@@ -462,16 +464,16 @@ export function CreateFolderModal({
               style={{
                 padding: "10px 12px",
                 borderRadius: "10px",
-                background: "#FEF2F2",
+                background: "var(--tint-red)",
                 border: "1px solid #FCA5A5",
-                color: "#B91C1C",
+                color: "var(--on-tint-red)",
                 fontSize: "13px",
                 display: "flex",
                 alignItems: "center",
                 gap: "8px",
               }}
             >
-              <span>⚠️</span>
+              <span><Icon name="alert" size={16} /></span>
               <span style={{ flex: 1 }}>{error}</span>
             </div>
           )}
@@ -484,11 +486,11 @@ export function CreateFolderModal({
                   display: "block",
                   fontSize: "12.5px",
                   fontWeight: "600",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   marginBottom: "6px",
                 }}
               >
-                Phòng ban trực thuộc (Tuỳ chọn)
+                {tr("Department (optional)")}
               </label>
               <select
                 value={selectedDeptId}
@@ -498,17 +500,17 @@ export function CreateFolderModal({
                   width: "100%",
                   padding: "9px 12px",
                   borderRadius: "10px",
-                  border: "1px solid var(--line, #CBD5E1)",
+                  border: "1px solid var(--line, #D3D3CA)",
                   background: "var(--panel, #FFFFFF)",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   fontSize: "13.5px",
                   outline: "none",
                 }}
               >
-                <option value="">— Trực tiếp thuộc công ty —</option>
+                <option value="">{tr("— Directly under the company —")}</option>
                 {availableDepartments.map((d) => (
                   <option key={d.id} value={d.id}>
-                    🏛️ {d.name}
+                    {d.name}
                   </option>
                 ))}
               </select>
@@ -524,23 +526,23 @@ export function CreateFolderModal({
               gap: "10px",
               marginTop: "8px",
               paddingTop: "14px",
-              borderTop: "1px solid var(--line, #ECEEF3)",
+              borderTop: "1px solid var(--line, #E1E1D9)",
             }}
           >
             <Button type="button" variant="default" onClick={onClose} disabled={loading}>
-              Huỷ
+              {tr("Cancel")}
             </Button>
             <Button
               type="submit"
               variant="primary"
               disabled={loading}
               style={{
-                background: "linear-gradient(135deg, #059669 0%, #047857 100%)",
+                background: "var(--brand)",
                 borderColor: "#047857",
                 minWidth: "120px",
               }}
             >
-              {loading ? (editing ? "Đang lưu..." : "Đang tạo...") : editing ? "Lưu thay đổi" : isSubfolder ? "Tạo folder con" : "Tạo folder / dự án"}
+              {loading ? (editing ? tr("Saving…") : tr("Creating…")) : editing ? tr("Save changes") : isSubfolder ? tr("Create subfolder") : tr("Create folder / project")}
             </Button>
           </div>
         </form>

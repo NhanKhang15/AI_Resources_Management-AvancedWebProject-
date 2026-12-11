@@ -80,26 +80,26 @@ def _serialize_request(r):
 def recruitment_requests_view(request):
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
 
     if request.method == 'GET':
         company_id = request.query_params.get('company_id')
         if not employee_has_company_access(request, company_id):
-            return Response({'detail': 'Thiếu hoặc không có quyền truy cập company_id'}, status=status.HTTP_403_FORBIDDEN)
+            return Response({'detail': 'company_id is missing or you don\'t have access to it'}, status=status.HTTP_403_FORBIDDEN)
         qs = RecruitmentRequest.objects.filter(company_id=company_id).select_related('department', 'requested_by', 'decided_by')
         return Response([_serialize_request(r) for r in qs])
 
     department_id = request.data.get('department_id')
     position_title = (request.data.get('position_title') or '').strip()
     if not department_id:
-        return Response({'detail': 'Thiếu phòng ban'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'Department is required'}, status=status.HTTP_400_BAD_REQUEST)
     if not position_title:
-        return Response({'detail': 'Vị trí cần tuyển không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'The position can\'t be empty'}, status=status.HTTP_400_BAD_REQUEST)
     department = Department.objects.filter(id=department_id).first()
     if not department:
-        return Response({'detail': 'Phòng ban không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Department not found'}, status=status.HTTP_404_NOT_FOUND)
     if not employee_has_company_access(request, department.company_id):
-        return Response({'detail': 'Bạn không có quyền gửi yêu cầu cho công ty này'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'You can\'t send requests for this company'}, status=status.HTTP_403_FORBIDDEN)
 
     headcount = request.data.get('headcount') or 1
     try:
@@ -122,21 +122,21 @@ def recruitment_requests_view(request):
 def recruitment_request_decide_view(request, pk):
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
 
     try:
         req = RecruitmentRequest.objects.get(id=pk)
     except RecruitmentRequest.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy yêu cầu'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Request not found'}, status=status.HTTP_404_NOT_FOUND)
 
     if not _can_approve(employee, req.company_id):
-        return Response({'detail': 'Bạn không có quyền duyệt yêu cầu tuyển dụng trong công ty này'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'You can\'t approve hiring requests in this company'}, status=status.HTTP_403_FORBIDDEN)
 
     decision = request.data.get('status')
     if decision not in ('approved', 'rejected'):
-        return Response({'detail': 'status phải là approved hoặc rejected'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'status must be approved or rejected'}, status=status.HTTP_400_BAD_REQUEST)
     if req.status != 'pending':
-        return Response({'detail': 'Yêu cầu này đã được xử lý'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'This request has already been handled'}, status=status.HTTP_400_BAD_REQUEST)
 
     req.status = decision
     req.decided_by = employee
@@ -149,13 +149,13 @@ def recruitment_request_decide_view(request, pk):
 def job_postings_view(request):
     company_id = request.query_params.get('company_id') or request.data.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     if request.method == 'POST':
         data = request.data
         title = (data.get('title') or '').strip()
         if not title:
-            return Response({'detail': 'Vị trí tuyển không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'The position can\'t be empty'}, status=status.HTTP_400_BAD_REQUEST)
 
         department = None
         if data.get('department_id'):
@@ -182,7 +182,7 @@ def job_posting_detail_view(request, pk):
     try:
         posting = JobPosting.objects.get(id=pk)
     except JobPosting.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy tin tuyển dụng'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Job post not found'}, status=status.HTTP_404_NOT_FOUND)
 
     data = request.data
     if 'status' in data:
@@ -200,7 +200,7 @@ def job_candidates_view(request, pk):
     try:
         posting = JobPosting.objects.get(id=pk)
     except JobPosting.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy tin tuyển dụng'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Job post not found'}, status=status.HTTP_404_NOT_FOUND)
     return Response([_serialize_candidate(c) for c in posting.candidates.all()])
 
 
@@ -209,7 +209,7 @@ def candidate_detail_view(request, pk):
     try:
         candidate = Candidate.objects.get(id=pk)
     except Candidate.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy ứng viên'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Candidate not found'}, status=status.HTTP_404_NOT_FOUND)
 
     data = request.data
     if 'stage' in data:
@@ -229,7 +229,7 @@ def public_job_posting_view(request, token):
     try:
         posting = JobPosting.objects.select_related('department', 'company').get(public_token=token, status='open')
     except JobPosting.DoesNotExist:
-        return Response({'detail': 'Tin tuyển dụng không tồn tại hoặc đã đóng'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'This job post doesn\'t exist or is closed'}, status=status.HTTP_404_NOT_FOUND)
 
     data = _serialize_posting(posting, public=True)
     data['company_name'] = posting.company.name
@@ -245,11 +245,11 @@ def public_apply_view(request, token):
     try:
         posting = JobPosting.objects.get(public_token=token, status='open')
     except JobPosting.DoesNotExist:
-        return Response({'detail': 'Tin tuyển dụng không tồn tại hoặc đã đóng'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'This job post doesn\'t exist or is closed'}, status=status.HTTP_404_NOT_FOUND)
 
     full_name = (request.data.get('full_name') or '').strip()
     if not full_name:
-        return Response({'detail': 'Vui lòng nhập họ và tên'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'Enter your full name'}, status=status.HTTP_400_BAD_REQUEST)
 
     cv_file_url = None
     cv_file_name = None
@@ -258,17 +258,17 @@ def public_apply_view(request, token):
         ext = ('.' + cv_file.name.rsplit('.', 1)[-1].lower()) if '.' in cv_file.name else ''
         if ext not in CV_ALLOWED_EXT:
             return Response(
-                {'detail': f'Định dạng CV không hợp lệ — chỉ nhận {", ".join(CV_ALLOWED_EXT)}'},
+                {'detail': f'Invalid CV format. Allowed: {", ".join(CV_ALLOWED_EXT)}'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         if cv_file.size > CV_MAX_BYTES:
-            return Response({'detail': 'File CV vượt quá 10MB'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'The CV file is larger than 10 MB'}, status=status.HTTP_400_BAD_REQUEST)
         try:
             res = upload_file_to_minio(cv_file)
             cv_file_url = res['url']
             cv_file_name = res['name']
         except Exception as e:
-            return Response({'detail': f'Tải CV lên thất bại: {e}'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return Response({'detail': f'CV upload failed: {e}'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     candidate = Candidate.objects.create(
         job_posting=posting,
@@ -290,18 +290,18 @@ def generate_jd_view(request):
     data = request.data
     title = (data.get('title') or '').strip()
     if not title:
-        return Response({'detail': 'Vui lòng nhập vị trí tuyển'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'Enter the position'}, status=status.HTTP_400_BAD_REQUEST)
     department = data.get('department') or ''
     level = data.get('level') or ''
     requirements_note = data.get('requirements_note') or ''
     company_id = data.get('company_id')
 
     prompt = (
-        f"Viết bản mô tả công việc (JD) tiếng Việt cho vị trí tuyển dụng sau:\n"
-        f"- Vị trí: {title}\n- Phòng ban: {department or 'chưa rõ'}\n- Cấp bậc: {level or 'chưa rõ'}\n"
-        f"- Yêu cầu thêm: {requirements_note or 'không có'}\n\n"
-        f"Trình bày gồm: Mô tả công việc, Nhiệm vụ chính (đánh số), Yêu cầu ứng viên, Quyền lợi. "
-        f"Viết ngắn gọn, chuyên nghiệp, không thêm lời dẫn ngoài JD."
+        f"Write a job description in English for this position:\n"
+        f"- Position: {title}\n- Department: {department or 'not specified'}\n- Level: {level or 'not specified'}\n"
+        f"- Extra requirements: {requirements_note or 'none'}\n\n"
+        f"Include: Job summary, Key responsibilities (numbered), Requirements, Benefits. "
+        f"Keep it concise and professional, with no text outside the job description."
     )
 
     if company_id:
@@ -311,15 +311,15 @@ def generate_jd_view(request):
         except AIConfigError:
             pass  # công ty chưa cấu hình AI — rơi về mẫu dựng sẵn bên dưới
         except Exception as e:
-            return Response({'detail': f'AI viết JD thất bại: {e}'}, status=status.HTTP_502_BAD_GATEWAY)
+            return Response({'detail': f'The AI couldn\'t write the job description: {e}'}, status=status.HTTP_502_BAD_GATEWAY)
 
     fallback_jd = (
-        f"MÔ TẢ CÔNG VIỆC VỊ TRÍ: {title.upper()}\n"
-        f"• Phòng ban: {department or '—'}\n• Cấp bậc: {level or '—'}\n"
-        f"• Yêu cầu: {requirements_note or 'Có kinh nghiệm tương đương, kỹ năng làm việc nhóm tốt.'}\n\n"
-        f"NHIỆM VỤ CHÍNH:\n1. Phối hợp cùng nhóm hoàn thành các chỉ tiêu công việc được giao.\n"
-        f"2. Lập báo cáo định kỳ cho cấp quản lý.\n3. Thực hiện các nhiệm vụ phát sinh theo chỉ đạo.\n\n"
-        f"QUYỀN LỢI:\n• Mức lương cạnh tranh theo năng lực.\n• BHXH, BHYT đầy đủ theo quy định nhà nước.\n"
-        f"• Môi trường làm việc năng động, lộ trình thăng tiến rõ ràng."
+        f"JOB DESCRIPTION: {title.upper()}\n"
+        f"• Department: {department or '—'}\n• Level: {level or '—'}\n"
+        f"• Requirements: {requirements_note or 'Relevant experience and good teamwork skills.'}\n\n"
+        f"KEY RESPONSIBILITIES:\n1. Work with the team to meet assigned targets.\n"
+        f"2. Prepare regular reports for management.\n3. Take on other tasks as assigned.\n\n"
+        f"BENEFITS:\n• Competitive salary based on ability.\n• Full social and health insurance as required by law.\n"
+        f"• A dynamic workplace with a clear career path."
     )
     return Response({'jd': fallback_jd, 'source': 'template'})

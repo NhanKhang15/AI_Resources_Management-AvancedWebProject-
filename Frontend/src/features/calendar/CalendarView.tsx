@@ -3,7 +3,6 @@ import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin, { type DateClickArg } from "@fullcalendar/interaction";
 import type { DatesSetArg, EventClickArg, MoreLinkArg } from "@fullcalendar/core";
-import viLocale from "@fullcalendar/core/locales/vi";
 import { toDateKey } from "./dateUtils";
 import type { CalendarEventItem } from "../../types/calendar";
 
@@ -43,7 +42,7 @@ export const CalendarView = forwardRef<CalendarViewHandle, CalendarViewProps>(fu
   }));
 
   return (
-    <div className="vela-fc">
+    <div className="ledgerly-fc">
       <FullCalendar
         ref={fcRef}
         plugins={[dayGridPlugin, interactionPlugin]}
@@ -51,7 +50,7 @@ export const CalendarView = forwardRef<CalendarViewHandle, CalendarViewProps>(fu
         initialDate={initialDate}
         headerToolbar={false}
         height="auto"
-        locale={viLocale}
+        locale="en"
         firstDay={1}
         dayMaxEvents={3}
         events={events.map((e) => ({

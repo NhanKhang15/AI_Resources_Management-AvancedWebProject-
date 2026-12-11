@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState, type FormEvent } from "react";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Panel } from "../components/ui/Panel";
@@ -31,7 +32,7 @@ export function ProposalsPage() {
         setPendingProposals(pending);
         setMyProposals(mine);
       })
-      .catch(() => showToast("Không tải được danh sách đề xuất", "danger"))
+      .catch(() => showToast(tr("Couldn't load proposals"), "danger"))
       .finally(() => {
         if (isMounted) setLoading(false);
       });
@@ -44,7 +45,7 @@ export function ProposalsPage() {
     e.preventDefault();
     if (!companyId || submitting) return;
     if (!title.trim()) {
-      showToast("Vui lòng nhập tiêu đề đề xuất.", "danger");
+      showToast(tr("Enter a proposal title."), "danger");
       return;
     }
 
@@ -61,9 +62,9 @@ export function ProposalsPage() {
       setTitle("");
       setAmount(0);
       setContent("");
-      showToast("Đã gửi đề xuất thành công", "success");
+      showToast(tr("Proposal sent"), "success");
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Không gửi được đề xuất", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't send the proposal"), "danger");
     } finally {
       setSubmitting(false);
     }
@@ -75,63 +76,63 @@ export function ProposalsPage() {
     try {
       const updated = await decideProposal(proposal.id, decision);
       setMyProposals((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
-      showToast(decision === "approved" ? "Đã duyệt đề xuất thành công" : "Đã từ chối đề xuất", decision === "approved" ? "success" : "default");
+      showToast(decision === "approved" ? tr("Proposal approved") : tr("Proposal rejected"), decision === "approved" ? "success" : "default");
     } catch (err) {
       setPendingProposals(snapshot);
-      showToast(err instanceof Error ? err.message : "Không xử lý được đề xuất", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't process the proposal"), "danger");
     }
   }
 
   return (
     <AppShellPage initialNavId="proposals">
       <div className="page-head">
-        <h1>👋 Đề xuất &amp; duyệt</h1>
-        <p className="page-sub">Gửi đề xuất (mua sắm, tạm ứng, chi phí…) và theo dõi duyệt.</p>
+        <h1>{tr("Proposals")}</h1>
+        <p className="page-sub">{tr("Send proposals (purchases, advances, expenses…) and track approval.")}</p>
       </div>
 
       {!companyId ? (
-        <Panel>Bạn chưa thuộc công ty nào nên chưa thể dùng tính năng đề xuất.</Panel>
+        <Panel>{tr("You're not part of a company yet, so you can't send proposals.")}</Panel>
       ) : (
         <>
           {/* New Proposal Form */}
           <Panel>
-            <div className="panel-h">Tạo đề xuất mới</div>
+            <div className="panel-h">{tr("New proposal")}</div>
             <form onSubmit={handleCreateProposal} className="settings-form" style={{ maxWidth: 640 }}>
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                 <label style={{ flex: 2, minWidth: 220 }}>
-                  <span>Tiêu đề <span className="text-red-500">*</span></span>
+                  <span>{tr("Title")}{" "}<span className="text-red-500">*</span></span>
                   <input
                     type="text"
-                    placeholder="VD: Mua 5 màn hình cho phòng KD"
+                    placeholder={tr("e.g. Buy 5 monitors for the sales team")}
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                   />
                 </label>
                 <label style={{ flex: 1, minWidth: 140 }}>
-                  Số tiền (đ)
+                  {tr("Amount (VND)")}
                   <input type="number" value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
                 </label>
               </div>
               <label>
-                Nội dung
-                <textarea rows={3} placeholder="Mô tả chi tiết…" value={content} onChange={(e) => setContent(e.target.value)} />
+                {tr("Details")}
+                <textarea rows={3} placeholder={tr("Describe what you need…")} value={content} onChange={(e) => setContent(e.target.value)} />
               </label>
               <Button variant="primary" type="submit" disabled={submitting} style={{ alignSelf: "flex-start", marginTop: 6 }}>
-                {submitting ? "Đang gửi…" : "Gửi đề xuất"}
+                {submitting ? tr("Sending…") : tr("Send proposal")}
               </Button>
             </form>
           </Panel>
 
           {loading ? (
             <div style={{ padding: 24, textAlign: "center", color: "var(--muted)", fontSize: 14 }}>
-              Đang tải dữ liệu từ máy chủ...
+              {tr("Loading…")}
             </div>
           ) : (
             <>
               {/* Pending Approval List */}
               <Panel>
                 <div className="panel-h">
-                  {canApproveProposals ? "Đề xuất chờ tôi duyệt" : "Đề xuất chờ duyệt"} ({pendingProposals.length})
+                  {canApproveProposals ? tr("Waiting for my approval") : tr("Awaiting approval")} ({pendingProposals.length})
                 </div>
                 <ProposalApprovalList
                   proposals={pendingProposals}
@@ -143,9 +144,9 @@ export function ProposalsPage() {
 
               {/* My Proposals */}
               <Panel>
-                <div className="panel-h">Đề xuất của tôi</div>
+                <div className="panel-h">{tr("My proposals")}</div>
                 {myProposals.length === 0 ? (
-                  <p className="muted" style={{ fontSize: 13 }}>Chưa có đề xuất nào.</p>
+                  <p className="muted" style={{ fontSize: 13 }}>{tr("No proposals yet.")}</p>
                 ) : (
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     {myProposals.map((item) => (
@@ -169,13 +170,13 @@ export function ProposalsPage() {
                           className="alert-tag"
                           style={
                             item.status === "approved"
-                              ? { background: "#DCFCE7", color: "#15803D" }
+                              ? { background: "var(--tint-green)", color: "var(--on-tint-green)" }
                               : item.status === "rejected"
-                                ? { background: "#FEE2E2", color: "#B91C1C" }
+                                ? { background: "var(--tint-red)", color: "var(--on-tint-red)" }
                                 : { background: "var(--brand-soft)", color: "var(--brand)" }
                           }
                         >
-                          {item.status === "approved" ? "Đã duyệt" : item.status === "rejected" ? "Từ chối" : "Chờ duyệt"}
+                          {item.status === "approved" ? tr("Approved") : item.status === "rejected" ? tr("Rejected") : tr("Pending")}
                         </span>
                       </div>
                     ))}

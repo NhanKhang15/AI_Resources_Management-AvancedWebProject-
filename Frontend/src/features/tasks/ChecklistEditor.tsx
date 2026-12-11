@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState, type FormEvent } from "react";
 import type { TaskChecklistItemDto } from "../../api/companies";
 
@@ -25,7 +26,7 @@ export function ChecklistEditor({ items, onToggle, onAdd, onDelete }: ChecklistE
   return (
     <div>
       <div className="wk-d-lbl">
-        ☑️ Checklist{items.length > 0 ? ` (${done}/${items.length} hoàn thành)` : ""}
+        {tr("Checklist")}{items.length > 0 ? tr(" ({{p0}}/{{p1}} done)", { p0: done, p1: items.length }) : ""}
       </div>
       {items.map((item) => (
         <div className="chk-row" key={item.id}>
@@ -44,7 +45,7 @@ export function ChecklistEditor({ items, onToggle, onAdd, onDelete }: ChecklistE
           <button
             type="button"
             className="t-flagbtn"
-            title="Xoá mục"
+            title={tr("Delete item")}
             onClick={() => onDelete(item)}
           >
             ✕
@@ -53,18 +54,18 @@ export function ChecklistEditor({ items, onToggle, onAdd, onDelete }: ChecklistE
       ))}
       {items.length === 0 && (
         <div className="muted" style={{ fontSize: 13, padding: "6px 4px" }}>
-          Chưa có mục checklist nào.
+          {tr("No checklist items yet.")}
         </div>
       )}
       <form onSubmit={handleAdd} className="qt-form" style={{ marginTop: 8 }}>
         <input
           type="text"
-          placeholder="Thêm mục checklist… (VD: Viết báo cáo)"
+          placeholder={tr("Add a checklist item… (e.g. Write the report)")}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
         />
         <button type="submit" className="btn btn-ghost btn-sm" disabled={!draft.trim()}>
-          + Thêm
+          {tr("+ Add")}
         </button>
       </form>
     </div>

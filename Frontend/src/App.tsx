@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 import { ToastProvider } from "./components/ui/Toast";
 import { AuthProvider } from "./auth/AuthContext";
 import { RequireAuth } from "./auth/RequireAuth";
@@ -42,6 +42,7 @@ import { GenericPage } from "./app/GenericPage";
 import { ClientsPage } from "./app/ClientsPage";
 import { PeoplePage } from "./app/PeoplePage";
 import { ApplyPage } from "./app/ApplyPage";
+import { LandingPage } from "./app/LandingPage";
 
 function App() {
   return (
@@ -91,7 +92,7 @@ function App() {
             <Route path="/:pageId" element={<GenericPage />} />
           </Route>
 
-          <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route path="/" element={<LandingPage />} />
         </Routes>
       </AuthProvider>
     </ToastProvider>

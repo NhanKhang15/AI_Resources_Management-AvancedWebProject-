@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { DepartmentOption } from "../../api/companies";
 
 export interface OkrFilterBarProps {
@@ -12,7 +13,7 @@ export function OkrFilterBar({ period, onChangePeriod, departmentId, onChangeDep
   return (
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 14 }}>
       <label style={{ fontSize: 13 }}>
-        Kỳ{" "}
+        {tr("Period")}{" "}
         <input
           type="text"
           value={period}
@@ -25,7 +26,7 @@ export function OkrFilterBar({ period, onChangePeriod, departmentId, onChangeDep
         onChange={(e) => onChangeDepartmentId(e.target.value)}
         style={{ padding: "5px 8px", border: "1px solid var(--line)", borderRadius: 8 }}
       >
-        <option value="">Tất cả phòng ban</option>
+        <option value="">{tr("All departments")}</option>
         {departments.map((d) => (
           <option key={d.id} value={d.id}>
             {d.name}

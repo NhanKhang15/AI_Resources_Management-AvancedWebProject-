@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 /**
  * SidebarCollapseButton
  * Nút "«" thu gọn sidebar.
@@ -11,7 +12,7 @@ export interface SidebarCollapseButtonProps {
 
 export function SidebarCollapseButton({ collapsed, onClick }: SidebarCollapseButtonProps) {
   return (
-    <button type="button" className="brand-collapse" title={collapsed ? "Mở rộng" : "Thu gọn"} onClick={onClick}>
+    <button type="button" className="brand-collapse" title={collapsed ? tr("Expand") : tr("Collapse")} onClick={onClick}>
       {collapsed ? "»" : "«"}
     </button>
   );

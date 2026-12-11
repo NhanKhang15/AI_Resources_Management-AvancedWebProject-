@@ -6,9 +6,9 @@
 // nên chuyển sang cookie httpOnly + SameSite do backend set (không JS nào đọc
 // được), đánh đổi là cần CSRF token riêng cho các request state-changing.
 
-const ACCESS_KEY = "vela_access_token";
-const REFRESH_KEY = "vela_refresh_token";
-const USER_ID_KEY = "vela_user_id";
+const ACCESS_KEY = "ledgerly_access_token";
+const REFRESH_KEY = "ledgerly_refresh_token";
+const USER_ID_KEY = "ledgerly_user_id";
 
 export function getAccessToken(): string | null {
   return localStorage.getItem(ACCESS_KEY);

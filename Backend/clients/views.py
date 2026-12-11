@@ -37,7 +37,7 @@ def _serialize_client(c, *, with_comments=False):
 def _serialize_comment(cm):
     return {
         'id': cm.id,
-        'author_name': cm.author.full_name if cm.author_id else 'Ẩn danh',
+        'author_name': cm.author.full_name if cm.author_id else 'Anonymous',
         'content': cm.content,
         'is_internal': cm.is_internal,
         'created_at': cm.created_at,
@@ -48,17 +48,17 @@ def _serialize_comment(cm):
 def clients_view(request):
     company_id = request.query_params.get('company_id') or request.data.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
     # company_id truyền lên chưa từng được xác minh nhân viên có thực sự thuộc
     # công ty đó không (audit bảo mật — lộ PII khách hàng qua company_id tuỳ ý).
     if not employee_has_company_access(request, company_id):
-        return Response({'detail': 'Bạn không có quyền truy cập công ty này'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'You don\'t have access to this company'}, status=status.HTTP_403_FORBIDDEN)
 
     if request.method == 'POST':
         data = request.data
         name = (data.get('name') or '').strip()
         if not name:
-            return Response({'detail': 'Tên khách hàng không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'The client name can\'t be empty'}, status=status.HTTP_400_BAD_REQUEST)
 
         owner = get_employee_from_request(request)
         owner_id = data.get('owner_id')
@@ -87,9 +87,9 @@ def client_detail_view(request, pk):
     try:
         client = Client.objects.select_related('owner', 'linked_project').get(id=pk)
     except Client.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy khách hàng'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Client not found'}, status=status.HTTP_404_NOT_FOUND)
     if not employee_has_company_access(request, client.company_id):
-        return Response({'detail': 'Bạn không có quyền truy cập khách hàng này'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'You don\'t have access to this client'}, status=status.HTTP_403_FORBIDDEN)
 
     if request.method == 'DELETE':
         client.delete()
@@ -131,13 +131,13 @@ def client_comments_view(request, pk):
     try:
         client = Client.objects.get(id=pk)
     except Client.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy khách hàng'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Client not found'}, status=status.HTTP_404_NOT_FOUND)
     if not employee_has_company_access(request, client.company_id):
-        return Response({'detail': 'Bạn không có quyền truy cập khách hàng này'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'You don\'t have access to this client'}, status=status.HTTP_403_FORBIDDEN)
 
     content = (request.data.get('content') or '').strip()
     if not content:
-        return Response({'detail': 'Nội dung không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'The message can\'t be empty'}, status=status.HTTP_400_BAD_REQUEST)
 
     author = get_employee_from_request(request)
     comment = ClientComment.objects.create(

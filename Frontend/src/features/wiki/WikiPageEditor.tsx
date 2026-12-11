@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { Panel } from "../../components/ui/Panel";
 import { Button } from "../../components/ui/Button";
@@ -38,16 +39,16 @@ export function WikiPageEditor({ initial, otherPages, isNew, onSave, onCancel, o
   async function handleAiAssist() {
     if (!companyId) return;
     const instruction = window.prompt(
-      content.trim() ? "Nhờ AI viết thêm/mở rộng nội dung — nhập yêu cầu:" : "Nhờ AI viết nội dung cho trang này — nhập chủ đề/yêu cầu:"
+      content.trim() ? tr("Ask the AI to expand this page. What should it add?") : tr("Ask the AI to write this page. What's the topic?")
     );
     if (!instruction || !instruction.trim()) return;
     setAiLoading(true);
     try {
       const res = await aiAssistWiki({ company_id: companyId, title, existing_content: content, instruction: instruction.trim() });
       setContent(res.content);
-      showToast("AI đã viết xong nội dung", "success");
+      showToast(tr("The AI finished writing"), "success");
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "AI viết nội dung thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("The AI couldn't write the content"), "danger");
     } finally {
       setAiLoading(false);
     }
@@ -55,7 +56,7 @@ export function WikiPageEditor({ initial, otherPages, isNew, onSave, onCancel, o
 
   async function handleSave() {
     if (!title.trim()) {
-      showToast("Vui lòng nhập tiêu đề", "danger");
+      showToast(tr("Enter a title"), "danger");
       return;
     }
     setSaving(true);
@@ -67,22 +68,22 @@ export function WikiPageEditor({ initial, otherPages, isNew, onSave, onCancel, o
   }
 
   return (
-    <Panel title={isNew ? "✨ Tạo trang" : "✏️ Sửa trang"} style={{ flex: 1, minWidth: 320 }}>
+    <Panel title={isNew ? tr("New page") : tr("Edit page")} style={{ flex: 1, minWidth: 320 }}>
       <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
         <label style={{ width: 70 }}>
-          Icon
+          {tr("Icon")}
           <input type="text" value={icon} onChange={(e) => setIcon(e.target.value)} maxLength={4} />
         </label>
         <label style={{ flex: 1 }}>
-          Tiêu đề
-          <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="VD: Quy trình onboarding" />
+          {tr("Title")}
+          <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={tr("e.g. Onboarding process")} />
         </label>
       </div>
 
       <label style={{ display: "block", marginBottom: 12 }}>
-        Trang cha
+        {tr("Parent page")}
         <select value={parentId ?? ""} onChange={(e) => setParentId(e.target.value || null)}>
-          <option value="">— (Trang gốc) —</option>
+          <option value="">{tr("— (Top level) —")}</option>
           {otherPages.map((p) => (
             <option key={p.id} value={p.id}>
               {p.icon} {p.title}
@@ -92,27 +93,27 @@ export function WikiPageEditor({ initial, otherPages, isNew, onSave, onCancel, o
       </label>
 
       <Button onClick={handleAiAssist} disabled={aiLoading} style={{ marginBottom: 12 }}>
-        {aiLoading ? "AI đang viết..." : "🤖 Nhờ AI viết/mở rộng"}
+        {aiLoading ? tr("AI is writing…") : tr("Write with AI")}
       </Button>
 
       <label style={{ display: "block", marginBottom: 4 }}>
-        Nội dung (markdown: <code>#&nbsp;tiêu đề</code>, <code>**đậm**</code>, <code>-&nbsp;danh sách</code>, <code>[link](url)</code>)
+        {tr("Content (markdown:")}{" "}<code>{tr("# heading")}</code>, <code>{tr("**bold**")}</code>, <code>{tr("- list")}</code>, <code>[link](url)</code>)
       </label>
       <textarea rows={14} value={content} onChange={(e) => setContent(e.target.value)} style={{ width: "100%", fontFamily: "monospace", fontSize: 13 }} />
 
       <label style={{ display: "flex", alignItems: "center", gap: 8, margin: "12px 0" }}>
         <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
-        Công khai cho toàn công ty
+        {tr("Visible to the whole company")}
       </label>
 
       <div style={{ display: "flex", gap: 10 }}>
         <Button variant="primary" onClick={handleSave} disabled={saving}>
-          💾 {saving ? "Đang lưu..." : "Lưu"}
+          {saving ? tr("Saving…") : tr("Save")}
         </Button>
-        <Button onClick={onCancel}>Huỷ</Button>
+        <Button onClick={onCancel}>{tr("Cancel")}</Button>
         {onDelete && (
           <Button variant="reject" onClick={onDelete} style={{ marginLeft: "auto" }}>
-            🗑 Xoá
+            {tr("Delete")}
           </Button>
         )}
       </div>

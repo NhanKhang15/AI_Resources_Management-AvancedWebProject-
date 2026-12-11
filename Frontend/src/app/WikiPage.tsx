@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Button } from "../components/ui/Button";
@@ -24,7 +25,7 @@ export function WikiPage() {
     if (!companyId) return;
     getWikiPages(companyId)
       .then(setPages)
-      .catch(() => showToast("Không tải được danh sách trang", "danger"))
+      .catch(() => showToast(tr("Couldn't load pages"), "danger"))
       .finally(() => setLoading(false));
   }, [companyId, showToast]);
 
@@ -52,26 +53,26 @@ export function WikiPage() {
       setPages((prev) => [...prev, page]);
       setSelectedId(page.id);
       setMode({ kind: "view" });
-      showToast("Đã tạo trang mới", "success");
+      showToast(tr("Page created"), "success");
     } else if (mode.kind === "edit" && selected) {
       const updated = await updateWikiPage(selected.id, draft);
       setPages((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
       setMode({ kind: "view" });
-      showToast("Đã lưu thay đổi", "success");
+      showToast(tr("Changes saved"), "success");
     }
   }
 
   async function handleDelete() {
     if (!selected) return;
-    if (!window.confirm(`Xoá trang "${selected.title}"?`)) return;
+    if (!window.confirm(tr("Delete the page \"{{p0}}\"?", { p0: selected.title }))) return;
     try {
       await deleteWikiPage(selected.id);
       setPages((prev) => prev.filter((p) => p.id !== selected.id && p.parent_id !== selected.id));
       setSelectedId(null);
       setMode({ kind: "view" });
-      showToast("Đã xoá trang", "default");
+      showToast(tr("Page deleted"), "default");
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Xoá trang thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't delete the page"), "danger");
     }
   }
 
@@ -79,16 +80,16 @@ export function WikiPage() {
     <AppShellPage initialNavId="wiki">
       <div className="page-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 10 }}>
         <div>
-          <h1>📚 Tài liệu / Wiki</h1>
-          <p className="page-sub">Kho tri thức nội bộ — quy trình, SOP, ghi chú. Soạn bằng markdown, lồng trang, AI hỗ trợ viết.</p>
+          <h1>{tr("Wiki")}</h1>
+          <p className="page-sub">{tr("Your internal knowledge base: processes, SOPs and notes. Write in markdown, nest pages, and get help from the AI.")}</p>
         </div>
         <Button variant="primary" onClick={handleCreateNew}>
-          ✨ Tạo trang
+          {tr("New page")}
         </Button>
       </div>
 
       {loading ? (
-        <p className="muted">Đang tải...</p>
+        <p className="muted">{tr("Loading…")}</p>
       ) : (
         <div style={{ display: "flex", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
           <WikiPageList pages={pages} selectedId={selectedId} onSelect={handleSelect} />

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useRef, useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import type { DatesSetArg } from "@fullcalendar/core";
@@ -101,7 +102,7 @@ export function CalendarPage() {
         invitedEmployeeNames: item.invited_employee_names || [],
         attachments: (item.attachments || []).map((att: any) => ({
           url: att.file_url || att.url,
-          name: att.file_name || att.name || (att.file_url || att.url || "").split("/").pop() || "Tệp đính kèm",
+          name: att.file_name || att.name || (att.file_url || att.url || "").split("/").pop() || tr("Attachment"),
         })),
       }));
       setEvents(mapped);
@@ -119,7 +120,7 @@ export function CalendarPage() {
     setCurrentYear(start.getFullYear());
     setCurrentMonth(start.getMonth() + 1);
     setMonthAnchor(start);
-    setMonthLabel(`Tháng ${start.getMonth() + 1} ${start.getFullYear()}`);
+    setMonthLabel(`${start.toLocaleString("en-US", { month: "long" })} ${start.getFullYear()}`);
   }
 
   // Nhãn tiêu đề cho tab Tuần/Ngày (tab Tháng do handleDatesSet ở trên tự cập nhật).
@@ -129,10 +130,10 @@ export function CalendarPage() {
       const start = days[0];
       const end = days[6];
       const fmt = (d: Date) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
-      setMonthLabel(`Tuần ${fmt(start)} – ${fmt(end)}/${end.getFullYear()}`);
+      setMonthLabel(tr("Week of {{p0}} – {{p1}}/{{p2}}", { p0: fmt(start), p1: fmt(end), p2: end.getFullYear() }));
     } else if (view === "day") {
       setMonthLabel(
-        currentDate.toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" })
+        currentDate.toLocaleDateString("en-GB", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" })
       );
     }
   }, [view, currentDate]);
@@ -160,7 +161,7 @@ export function CalendarPage() {
     <AppShellPage initialNavId="calendar">
       {/* Company Selector Header Bar */}
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: "var(--muted)" }}>🏢 Công ty:</span>
+        <span style={{ fontSize: 13, fontWeight: 600, color: "var(--muted)" }}>{tr("Company:")}</span>
         <select
           value={selectedCompanyId}
           onChange={(e) => setSelectedCompanyId(e.target.value)}
@@ -234,7 +235,7 @@ export function CalendarPage() {
           setEditingEvent(null);
         }}
         onSubmitSuccess={() => {
-          showToast(editingEvent ? "Đã cập nhật lịch thành công" : "Đã tạo lịch mới thành công", "success");
+          showToast(editingEvent ? tr("Event updated") : tr("Event created"), "success");
           fetchEvents();
         }}
         defaultDate={modalDate}

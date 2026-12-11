@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Button } from "../../components/ui/Button";
 
 export interface ProjectHeaderProps {
@@ -8,11 +9,11 @@ export function ProjectHeader({ onCreateProject }: ProjectHeaderProps) {
   return (
     <div className="page-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
       <div>
-        <h1>Quản lý Dự án</h1>
-        <p className="page-sub">Theo dõi tiến độ, nhân sự và danh sách dự án của tổ chức</p>
+        <h1>{tr("Projects")}</h1>
+        <p className="page-sub">{tr("Track progress, people and every project in the organisation")}</p>
       </div>
       <Button variant="primary" onClick={onCreateProject}>
-        + Tạo dự án mới
+        {tr("+ New project")}
       </Button>
     </div>
   );

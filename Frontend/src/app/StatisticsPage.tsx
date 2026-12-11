@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import { GlyphIcon } from "../components/ui/GlyphIcon";
 import { useEffect, useState } from "react";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Panel } from "../components/ui/Panel";
@@ -22,7 +24,7 @@ export function StatisticsPage() {
         setOverview(ov);
         setTopContribs(board.slice(0, 5));
       })
-      .catch(() => showToast("Không tải được thống kê", "danger"))
+      .catch(() => showToast(tr("Couldn't load statistics"), "danger"))
       .finally(() => setLoading(false));
   }, [companyId, showToast]);
 
@@ -32,60 +34,60 @@ export function StatisticsPage() {
   return (
     <AppShellPage initialNavId="statistics">
       <div className="page-head">
-        <h1>Thống kê</h1>
-        <p className="page-sub">Bức tranh tổng quan toàn tổ chức.</p>
+        <h1>{tr("Statistics")}</h1>
+        <p className="page-sub">{tr("The whole organisation at a glance.")}</p>
       </div>
 
       {loading || !overview ? (
-        <p className="muted">Đang tải...</p>
+        <p className="muted">{tr("Loading…")}</p>
       ) : (
         <>
           <div className="kpi-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12, marginBottom: 16 }}>
             <div className="kpi">
-              <span className="kpi-ico" style={{ background: "rgba(79,110,247,0.12)", color: "#4F6EF7" }}>👥</span>
-              <div className="kpi-meta"><b>{overview.employee_count}</b><small>Nhân sự</small></div>
+              <span className="kpi-ico" style={{ background: "rgba(20, 21, 19, .08)", color: "var(--text)" }}><GlyphIcon glyph="👥" /></span>
+              <div className="kpi-meta"><b>{overview.employee_count}</b><small>{tr("People")}</small></div>
             </div>
             <div className="kpi">
-              <span className="kpi-ico" style={{ background: "rgba(16,185,129,0.12)", color: "#10B981" }}>🏢</span>
-              <div className="kpi-meta"><b>{overview.department_count}</b><small>Phòng ban</small></div>
+              <span className="kpi-ico" style={{ background: "rgba(16,185,129,0.12)", color: "#10B981" }}><GlyphIcon glyph="🏢" /></span>
+              <div className="kpi-meta"><b>{overview.department_count}</b><small>{tr("Departments")}</small></div>
             </div>
             <div className="kpi">
-              <span className="kpi-ico" style={{ background: "rgba(245,158,11,0.12)", color: "#F59E0B" }}>📂</span>
-              <div className="kpi-meta"><b>{overview.project_count}</b><small>Dự án</small></div>
+              <span className="kpi-ico" style={{ background: "rgba(245,158,11,0.12)", color: "#F59E0B" }}><GlyphIcon glyph="📂" /></span>
+              <div className="kpi-meta"><b>{overview.project_count}</b><small>{tr("Projects")}</small></div>
             </div>
             <div className="kpi">
-              <span className="kpi-ico" style={{ background: "rgba(16,185,129,0.12)", color: "#10B981" }}>✅</span>
-              <div className="kpi-meta"><b>{overview.task_completed}/{overview.task_total}</b><small>Việc hoàn thành</small></div>
+              <span className="kpi-ico" style={{ background: "rgba(16,185,129,0.12)", color: "#10B981" }}><GlyphIcon glyph="✅" /></span>
+              <div className="kpi-meta"><b>{overview.task_completed}/{overview.task_total}</b><small>{tr("Tasks done")}</small></div>
             </div>
             <div className="kpi">
-              <span className="kpi-ico" style={{ background: "rgba(239,68,68,0.12)", color: "#EF4444" }}>⏰</span>
-              <div className="kpi-meta"><b>{overview.task_overdue}</b><small>Việc trễ hạn</small></div>
+              <span className="kpi-ico" style={{ background: "rgba(239,68,68,0.12)", color: "#EF4444" }}><GlyphIcon glyph="⏰" /></span>
+              <div className="kpi-meta"><b>{overview.task_overdue}</b><small>{tr("Overdue tasks")}</small></div>
             </div>
             <div className="kpi">
-              <span className="kpi-ico" style={{ background: "rgba(245,158,11,0.12)", color: "#F59E0B" }}>✋</span>
-              <div className="kpi-meta"><b>{overview.proposals_pending}</b><small>Chờ duyệt</small></div>
+              <span className="kpi-ico" style={{ background: "rgba(245,158,11,0.12)", color: "#F59E0B" }}><GlyphIcon glyph="✋" /></span>
+              <div className="kpi-meta"><b>{overview.proposals_pending}</b><small>{tr("Awaiting approval")}</small></div>
             </div>
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16, marginBottom: 16 }}>
             <Panel>
-              <div className="panel-h">Tiến độ công việc</div>
+              <div className="panel-h">{tr("Task progress")}</div>
               <div style={{ textAlign: "center", padding: "20px 0" }}>
                 <div style={{ width: 110, height: 110, borderRadius: "50%", border: "10px solid var(--brand)", margin: "0 auto", display: "grid", placeItems: "center", fontWeight: 800, fontSize: 26, color: "var(--brand)" }}>
                   {progressPct}%
                 </div>
                 <div style={{ marginTop: 14, display: "flex", justifyContent: "center", gap: 16, fontSize: 13 }}>
-                  <span>🟢 Xong ({overview.task_completed})</span>
-                  <span>🔵 Đang làm ({overview.task_total - overview.task_completed - overview.task_overdue})</span>
-                  <span>🔴 Trễ hạn ({overview.task_overdue})</span>
+                  <span>{tr("Done (")}{overview.task_completed})</span>
+                  <span>{tr("In progress (")}{overview.task_total - overview.task_completed - overview.task_overdue})</span>
+                  <span>{tr("Overdue (")}{overview.task_overdue})</span>
                 </div>
               </div>
             </Panel>
 
             <Panel>
-              <div className="panel-h">Nhân sự theo phòng ban</div>
+              <div className="panel-h">{tr("People by department")}</div>
               {overview.department_distribution.length === 0 ? (
-                <p className="muted" style={{ fontSize: 13 }}>Chưa có dữ liệu.</p>
+                <p className="muted" style={{ fontSize: 13 }}>{tr("No data yet.")}</p>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   {overview.department_distribution.map((d) => (
@@ -103,9 +105,9 @@ export function StatisticsPage() {
           </div>
 
           <Panel>
-            <div className="panel-h">🏆 Bảng vàng đóng góp</div>
+            <div className="panel-h">{tr("Top contributors")}</div>
             {topContribs.length === 0 ? (
-              <p className="muted" style={{ fontSize: 13 }}>Chưa có dữ liệu.</p>
+              <p className="muted" style={{ fontSize: 13 }}>{tr("No data yet.")}</p>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 {topContribs.map((item, i) => (
@@ -117,7 +119,7 @@ export function StatisticsPage() {
                         <small className="muted">{item.position_title || item.department || "—"}</small>
                       </div>
                     </div>
-                    <b>{item.total_points} điểm · ★ {item.rating.toFixed(1)}</b>
+                    <b>{item.total_points} {tr("points · ★")}{" "}{item.rating.toFixed(1)}</b>
                   </div>
                 ))}
               </div>

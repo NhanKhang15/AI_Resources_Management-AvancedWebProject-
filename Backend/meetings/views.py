@@ -13,22 +13,22 @@ from meetings.services import create_or_update_transcript, summarize_transcript
 def meeting_transcripts_view(request):
     current_emp = get_employee_from_request(request)
     if current_emp is None:
-        return Response({'detail': 'Tài khoản chưa gắn với nhân viên nào'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'This account isn\'t linked to an employee'}, status=status.HTTP_403_FORBIDDEN)
 
     if request.method == 'POST':
         data = request.data
         transcript_id = data.get('id')
 
         if not transcript_id and not data.get('company_id'):
-            return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
         if transcript_id:
             try:
                 existing = MeetingTranscript.objects.get(id=transcript_id)
             except MeetingTranscript.DoesNotExist:
-                return Response({'detail': 'Biên bản không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+                return Response({'detail': 'Minutes not found'}, status=status.HTTP_404_NOT_FOUND)
             if existing.created_by_id != current_emp.id:
-                return Response({'detail': 'Biên bản không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+                return Response({'detail': 'Minutes not found'}, status=status.HTTP_404_NOT_FOUND)
 
         transcript = create_or_update_transcript(data, current_emp, transcript_id=transcript_id)
         return Response(
@@ -56,18 +56,18 @@ def meeting_transcripts_view(request):
 def meeting_transcript_summarize_view(request, pk):
     current_emp = get_employee_from_request(request)
     if current_emp is None:
-        return Response({'detail': 'Tài khoản chưa gắn với nhân viên nào'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'This account isn\'t linked to an employee'}, status=status.HTTP_403_FORBIDDEN)
 
     try:
         transcript = MeetingTranscript.objects.get(id=pk)
     except MeetingTranscript.DoesNotExist:
-        return Response({'detail': 'Biên bản không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Minutes not found'}, status=status.HTTP_404_NOT_FOUND)
 
     if transcript.created_by_id != current_emp.id:
-        return Response({'detail': 'Biên bản không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Minutes not found'}, status=status.HTTP_404_NOT_FOUND)
 
     if not transcript.transcript_text.strip():
-        return Response({'detail': 'Chưa có nội dung bản ghi để tóm tắt'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'There\'s no transcript to summarise yet'}, status=status.HTTP_400_BAD_REQUEST)
 
     try:
         summary = summarize_transcript(pk, current_emp)
@@ -81,15 +81,15 @@ def meeting_transcript_summarize_view(request, pk):
 def meeting_transcript_delete_view(request, pk):
     current_emp = get_employee_from_request(request)
     if current_emp is None:
-        return Response({'detail': 'Tài khoản chưa gắn với nhân viên nào'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'This account isn\'t linked to an employee'}, status=status.HTTP_403_FORBIDDEN)
 
     try:
         transcript = MeetingTranscript.objects.get(id=pk)
     except MeetingTranscript.DoesNotExist:
-        return Response({'detail': 'Biên bản không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Minutes not found'}, status=status.HTTP_404_NOT_FOUND)
 
     if transcript.created_by_id != current_emp.id:
-        return Response({'detail': 'Biên bản không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Minutes not found'}, status=status.HTTP_404_NOT_FOUND)
 
     transcript.delete()
     return Response(status=status.HTTP_204_NO_CONTENT)

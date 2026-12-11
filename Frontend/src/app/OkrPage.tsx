@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Button } from "../components/ui/Button";
@@ -45,7 +46,7 @@ export function OkrPage() {
         setDepartments(depts);
         setEmployees(emps);
       })
-      .catch(() => showToast("Không tải được danh sách phòng ban/nhân viên", "danger"));
+      .catch(() => showToast(tr("Couldn't load departments and employees"), "danger"));
   }, [companyId, showToast]);
 
   useEffect(() => {
@@ -53,7 +54,7 @@ export function OkrPage() {
     setLoading(true);
     getObjectives(companyId, { period, department_id: departmentId || undefined })
       .then(setObjectives)
-      .catch(() => showToast("Không tải được danh sách mục tiêu", "danger"))
+      .catch(() => showToast(tr("Couldn't load objectives"), "danger"))
       .finally(() => setLoading(false));
   }, [companyId, period, departmentId, showToast]);
 
@@ -66,23 +67,23 @@ export function OkrPage() {
     if (editing) {
       const updated = await updateObjective(editing.id, draft);
       setObjectives((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
-      showToast("Đã lưu mục tiêu", "success");
+      showToast(tr("Objective saved"), "success");
     } else {
       const created = await createObjective(companyId, draft);
       setObjectives((prev) => (created.period === period ? [...prev, created] : prev));
-      showToast("Đã tạo mục tiêu mới", "success");
+      showToast(tr("Objective created"), "success");
     }
     setEditing(null);
   }
 
   async function handleDeleteObjective(objective: ObjectiveItem) {
-    if (!window.confirm(`Xoá mục tiêu "${objective.title}"?`)) return;
+    if (!window.confirm(tr("Delete the objective \"{{p0}}\"?", { p0: objective.title }))) return;
     try {
       await deleteObjective(objective.id);
       setObjectives((prev) => prev.filter((o) => o.id !== objective.id));
-      showToast("Đã xoá mục tiêu", "default");
+      showToast(tr("Objective deleted"), "default");
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Xoá mục tiêu thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't delete the objective"), "danger");
     }
   }
 
@@ -91,7 +92,7 @@ export function OkrPage() {
       const updated = await addKeyResult(objective.id, draft);
       setObjectives((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Thêm kết quả then chốt thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't add the key result"), "danger");
     }
   }
 
@@ -100,7 +101,7 @@ export function OkrPage() {
       const updated = await deleteKeyResult(keyResultId);
       setObjectives((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Xoá kết quả then chốt thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't delete the key result"), "danger");
     }
   }
 
@@ -108,29 +109,29 @@ export function OkrPage() {
     <AppShellPage initialNavId="okr">
       <div className="page-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 10 }}>
         <div>
-          <h1>🎯 Mục tiêu (OKR)</h1>
+          <h1>{tr("Goals (OKR)")}</h1>
           <p className="page-sub">
-            Đặt <b>Objective</b> → gắn <b>Key Results</b> đo được → theo dõi tiến độ rollup theo phòng ban &amp; người phụ trách.
+            {tr("Set an")}{" "}<b>objective</b>{tr(", attach measurable")}{" "}<b>{tr("key results")}</b>{tr(", and track progress rolled up by department & owner.")}
           </p>
         </div>
         <Button variant="primary" onClick={() => { setEditing(null); setModalOpen(true); }}>
-          ✨ Mục tiêu mới
+          {tr("New objective")}
         </Button>
       </div>
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
         <OkrFilterBar period={period} onChangePeriod={setPeriod} departmentId={departmentId} onChangeDepartmentId={setDepartmentId} departments={departments} />
         <span className="muted" style={{ fontSize: 13 }}>
-          Tiến độ trung bình kỳ <b>{period}</b>: {avgProgress}% · {objectives.length} mục tiêu
+          {tr("Average progress for")}{" "}<b>{period}</b>: {avgProgress}% · {objectives.length} objectives
         </span>
       </div>
 
       {loading ? (
-        <p className="muted">Đang tải...</p>
+        <p className="muted">{tr("Loading…")}</p>
       ) : objectives.length === 0 ? (
         <Panel>
           <p className="muted" style={{ padding: 16 }}>
-            Chưa có mục tiêu nào cho kỳ <b>{period}</b>. Bấm "Mục tiêu mới" để tạo.
+            {tr("No objectives for")}{" "}<b>{period}</b> {tr("yet. Click \"New objective\" to add one.")}
           </p>
         </Panel>
       ) : (

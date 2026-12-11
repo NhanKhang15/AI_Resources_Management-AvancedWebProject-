@@ -13,10 +13,10 @@ class Task(models.Model):
         ('Hoàn thành', 'Hoàn thành'),
     )
     EFFORT_CHOICES = (
-        (1, 'Nhỏ'),
-        (3, 'Vừa'),
-        (5, 'Lớn'),
-        (8, 'Rất lớn'),
+        (1, 'Small'),
+        (3, 'Medium'),
+        (5, 'Large'),
+        (8, 'Very large'),
     )
 
     id = models.CharField(max_length=36, primary_key=True, default=uuid.uuid4, editable=False)
@@ -150,7 +150,7 @@ class TaskAssignment(models.Model):
 class TaskTemplate(models.Model):
     """Mẫu công việc tái sử dụng (trang Mẫu việc, Panel 1) — chưa gắn tạo Task thật,
     chỉ lưu để tái dùng khi cần chuẩn hoá quy trình lặp lại."""
-    PRIORITY_CHOICES = (('low', 'Thấp'), ('med', 'Trung bình'), ('high', 'Cao'))
+    PRIORITY_CHOICES = (('low', 'Low'), ('med', 'Medium'), ('high', 'Cao'))
 
     id = models.CharField(max_length=36, primary_key=True, default=uuid.uuid4, editable=False)
     company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name='task_templates')
@@ -175,7 +175,7 @@ class RecurringTaskRule(models.Model):
     """Việc lặp định kỳ (trang Mẫu việc, Panel 2) — khi task gắn rule này được đánh dấu
     hoàn thành, tự tạo bản sao kế tiếp với hạn dời theo chu kỳ (xem tasks.recurrence)."""
     DAILY, WEEKLY, MONTHLY = 'daily', 'weekly', 'monthly'
-    RECURRENCE_CHOICES = ((DAILY, 'Hằng ngày'), (WEEKLY, 'Hằng tuần'), (MONTHLY, 'Hằng tháng'))
+    RECURRENCE_CHOICES = ((DAILY, 'Daily'), (WEEKLY, 'Weekly'), (MONTHLY, 'Monthly'))
 
     id = models.CharField(max_length=36, primary_key=True, default=uuid.uuid4, editable=False)
     task = models.OneToOneField(Task, on_delete=models.CASCADE, related_name='recurring_rule')

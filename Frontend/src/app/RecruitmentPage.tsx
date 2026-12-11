@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState, type FormEvent } from "react";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Panel } from "../components/ui/Panel";
@@ -23,21 +24,21 @@ import {
 } from "../api/recruitment";
 
 const REQUEST_STATUS_LABELS: Record<RecruitmentRequestItem["status"], string> = {
-  pending: "Chờ duyệt",
-  approved: "Đã duyệt",
-  rejected: "Từ chối",
+  pending: tr("Pending"),
+  approved: tr("Approved"),
+  rejected: tr("Rejected"),
 };
 
 const STAGE_LABELS: Record<CandidateStage, string> = {
-  applied: "Mới nộp",
-  screening: "Sàng lọc",
-  interview: "Phỏng vấn",
-  offer: "Đề nghị",
-  hired: "Đã tuyển",
-  rejected: "Từ chối",
+  applied: tr("Applied"),
+  screening: tr("Screening"),
+  interview: tr("Interview"),
+  offer: tr("Offer"),
+  hired: tr("Hired"),
+  rejected: tr("Rejected"),
 };
 
-const LEVELS = ["Lv 1 · Thử việc", "Lv 2 · Chính thức", "Lv 3 · Vững vàng", "Lv 4 · Nòng cốt", "Lv 5 · Chuyên gia", "Lv 6 · Lãnh đạo"];
+const LEVELS = [tr("Lv 1 · Probation"), tr("Lv 2 · Full-time"), tr("Lv 3 · Established"), tr("Lv 4 · Core"), tr("Lv 5 · Expert"), tr("Lv 6 · Leadership")];
 
 export function RecruitmentPage() {
   const { employee } = useAuth();
@@ -83,7 +84,7 @@ export function RecruitmentPage() {
         if (depts.length && !deptId) setDeptId(depts[0].id);
         if (depts.length && !reqDeptId) setReqDeptId(depts[0].id);
       })
-      .catch(() => showToast("Không tải được danh sách tuyển dụng", "danger"))
+      .catch(() => showToast(tr("Couldn't load job posts"), "danger"))
       .finally(() => {
         if (isMounted) setLoading(false);
       });
@@ -95,7 +96,7 @@ export function RecruitmentPage() {
 
   function handleAiGenerateJd() {
     if (!title.trim()) {
-      showToast("Vui lòng nhập vị trí tuyển để AI viết JD", "default");
+      showToast(tr("Enter the position first so the AI can write the job description"), "default");
       return;
     }
     setIsAiGenerating(true);
@@ -103,9 +104,9 @@ export function RecruitmentPage() {
     generateJd({ title: title.trim(), department: departmentName, level, requirements_note: reqs, company_id: companyId || undefined })
       .then((res) => {
         setJd(res.jd);
-        showToast(res.source === "ai" ? "AI đã soạn thảo xong JD" : "Đã tạo JD từ mẫu (chưa bật AI cho công ty)", "success");
+        showToast(res.source === "ai" ? tr("The AI drafted the job description") : tr("Job description created from a template (AI isn't enabled for this company)"), "success");
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : "AI viết JD thất bại", "danger"))
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("The AI couldn't write the job description"), "danger"))
       .finally(() => setIsAiGenerating(false));
   }
 
@@ -113,7 +114,7 @@ export function RecruitmentPage() {
     e.preventDefault();
     if (!companyId) return;
     if (!title.trim()) {
-      showToast("Vui lòng nhập vị trí tuyển dụng.", "danger");
+      showToast(tr("Enter the position you're hiring for."), "danger");
       return;
     }
     setIsSubmitting(true);
@@ -123,20 +124,20 @@ export function RecruitmentPage() {
         setTitle("");
         setReqs("");
         setJd("");
-        showToast("Đã tạo tin tuyển dụng mới thành công", "success");
+        showToast(tr("Job post created"), "success");
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : "Tạo tin tuyển dụng thất bại", "danger"))
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't create the job post"), "danger"))
       .finally(() => setIsSubmitting(false));
   }
 
   function handleSubmitRequest(e: FormEvent) {
     e.preventDefault();
     if (!reqDeptId) {
-      showToast("Vui lòng chọn phòng ban.", "danger");
+      showToast(tr("Choose a department."), "danger");
       return;
     }
     if (!reqPositionTitle.trim()) {
-      showToast("Vui lòng nhập vị trí cần tuyển.", "danger");
+      showToast(tr("Enter the position you need."), "danger");
       return;
     }
     setReqSubmitting(true);
@@ -151,9 +152,9 @@ export function RecruitmentPage() {
         setReqPositionTitle("");
         setReqHeadcount(1);
         setReqReason("");
-        showToast("Đã gửi yêu cầu tuyển dụng", "success");
+        showToast(tr("Hiring request sent"), "success");
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : "Gửi yêu cầu thất bại", "danger"))
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't send the request"), "danger"))
       .finally(() => setReqSubmitting(false));
   }
 
@@ -162,9 +163,9 @@ export function RecruitmentPage() {
     decideRecruitmentRequest(id, decision)
       .then((updated) => {
         setRequests((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
-        showToast(decision === "approved" ? "Đã duyệt yêu cầu tuyển dụng" : "Đã từ chối yêu cầu", "success");
+        showToast(decision === "approved" ? tr("Hiring request approved") : tr("Hiring request rejected"), "success");
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : "Cập nhật thất bại", "danger"))
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't save the change"), "danger"))
       .finally(() => setDecidingRequestId(null));
   }
 
@@ -173,17 +174,17 @@ export function RecruitmentPage() {
     updateJobPosting(post.id, { status: nextStatus })
       .then((updated) => {
         setPosts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
-        showToast(nextStatus === "closed" ? "Đã đóng tin tuyển dụng" : "Đã mở lại tin tuyển dụng", "success");
+        showToast(nextStatus === "closed" ? tr("Job post closed") : tr("Job post reopened"), "success");
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : "Cập nhật trạng thái thất bại", "danger"));
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't change the status"), "danger"));
   }
 
   function handleCopyLink(post: JobPostingItem) {
     const url = `${window.location.origin}/apply/${post.public_token}`;
     navigator.clipboard
       .writeText(url)
-      .then(() => showToast("Đã copy link ứng tuyển công khai", "success"))
-      .catch(() => showToast("Không copy được link, vui lòng copy thủ công", "danger"));
+      .then(() => showToast(tr("Public application link copied"), "success"))
+      .catch(() => showToast(tr("Couldn't copy the link. Copy it manually."), "danger"));
   }
 
   function handleToggleCandidates(post: JobPostingItem) {
@@ -195,7 +196,7 @@ export function RecruitmentPage() {
     if (!candidatesByJob[post.id]) {
       getCandidates(post.id)
         .then((cs) => setCandidatesByJob((prev) => ({ ...prev, [post.id]: cs })))
-        .catch(() => showToast("Không tải được danh sách ứng viên", "danger"));
+        .catch(() => showToast(tr("Couldn't load candidates"), "danger"));
     }
   }
 
@@ -207,23 +208,23 @@ export function RecruitmentPage() {
           [jobId]: (prev[jobId] || []).map((c) => (c.id === updated.id ? updated : c)),
         }));
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : "Cập nhật ứng viên thất bại", "danger"));
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't update the candidate"), "danger"));
   }
 
   return (
     <AppShellPage initialNavId="recruitment">
       <div className="page-head">
-        <h1>🧑‍💼 Tuyển dụng</h1>
+        <h1>{tr("Recruitment")}</h1>
         <p className="page-sub">
-          Tạo tin → <b>AI viết JD</b> → chia sẻ <b>link ứng tuyển công khai</b> (CV tự đổ về) + copy text đăng TopCV/VietnamWorks/LinkedIn/Facebook → quản lý <b>pipeline CV</b> &amp; <b>xếp lịch phỏng vấn</b>.
+          {tr("Create a post, let")}{" "}<b>{tr("AI write the job description")}</b>{tr(", share the")}{" "}<b>{tr("public application link")}</b> {tr("(CVs arrive automatically), copy the text to job boards, then manage the")}{" "}<b>{tr("CV pipeline")}</b> {tr("and")}{" "}<b>{tr("schedule interviews")}</b>.
         </p>
       </div>
 
       <Panel>
-        <div className="panel-h">📥 Yêu cầu tuyển dụng từ các phòng ban</div>
+        <div className="panel-h">{tr("Hiring requests from departments")}</div>
 
         {requests.length === 0 ? (
-          <p className="muted" style={{ fontSize: 13, padding: "4px 0" }}>Chưa có yêu cầu nào.</p>
+          <p className="muted" style={{ fontSize: 13, padding: "4px 0" }}>{tr("No requests yet.")}</p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 14 }}>
             {requests.map((r) => (
@@ -231,16 +232,16 @@ export function RecruitmentPage() {
                 key={r.id}
                 style={{
                   display: "flex", justifyContent: "space-between", alignItems: "center",
-                  fontSize: 13, padding: "8px 10px", borderRadius: 8, background: "var(--bg, #F8FAFC)",
-                  border: "1px solid var(--line, #E2E8F0)", gap: 10, flexWrap: "wrap",
+                  fontSize: 13, padding: "8px 10px", borderRadius: 8, background: "var(--bg, #F7F7F3)",
+                  border: "1px solid var(--line, #E1E1D9)", gap: 10, flexWrap: "wrap",
                 }}
               >
                 <div>
                   <b>{r.position_title}</b> × {r.headcount} — <span className="muted">{r.department_name}</span>
                   {r.reason && <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>{r.reason}</div>}
                   <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>
-                    Gửi bởi {r.requested_by_name || "—"}
-                    {r.status !== "pending" && r.decided_by_name && ` · ${r.status === "approved" ? "Duyệt" : "Từ chối"} bởi ${r.decided_by_name}`}
+                    {tr("Sent by")}{" "}{r.requested_by_name || "—"}
+                    {r.status !== "pending" && r.decided_by_name && tr(" · {{p0}} by {{p1}}", { p0: r.status === "approved" ? tr("Approved") : tr("Rejected"), p1: r.decided_by_name })}
                   </div>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -251,10 +252,10 @@ export function RecruitmentPage() {
                   {r.status === "pending" && canApproveRequests && (
                     <>
                       <Button size="sm" variant="primary" disabled={decidingRequestId === r.id} onClick={() => handleDecideRequest(r.id, "approved")}>
-                        Duyệt
+                        {tr("Approve")}
                       </Button>
                       <Button size="sm" variant="ghost" disabled={decidingRequestId === r.id} onClick={() => handleDecideRequest(r.id, "rejected")}>
-                        Từ chối
+                        {tr("Reject")}
                       </Button>
                     </>
                   )}
@@ -267,7 +268,7 @@ export function RecruitmentPage() {
         <form onSubmit={handleSubmitRequest} className="settings-form" style={{ maxWidth: 760 }}>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <label style={{ flex: 2, minWidth: 200 }}>
-              Phòng ban
+              {tr("Department")}
               <select value={reqDeptId} onChange={(e) => setReqDeptId(e.target.value)}>
                 {departments.map((d) => (
                   <option key={d.id} value={d.id}>{d.name}</option>
@@ -275,34 +276,34 @@ export function RecruitmentPage() {
               </select>
             </label>
             <label style={{ flex: 3, minWidth: 220 }}>
-              Vị trí cần tuyển
-              <input type="text" value={reqPositionTitle} onChange={(e) => setReqPositionTitle(e.target.value)} placeholder="VD: Nhân viên kinh doanh" />
+              {tr("Position needed")}
+              <input type="text" value={reqPositionTitle} onChange={(e) => setReqPositionTitle(e.target.value)} placeholder={tr("e.g. Sales executive")} />
             </label>
             <label style={{ flex: 1, minWidth: 100 }}>
-              Số lượng
+              {tr("Headcount")}
               <input type="number" min={1} value={reqHeadcount} onChange={(e) => setReqHeadcount(Math.max(1, Number(e.target.value) || 1))} />
             </label>
           </div>
           <label>
-            Lý do / ghi chú — tuỳ chọn
-            <input type="text" value={reqReason} onChange={(e) => setReqReason(e.target.value)} placeholder="VD: Mở rộng thị trường miền Nam" />
+            {tr("Reason or note (optional)")}
+            <input type="text" value={reqReason} onChange={(e) => setReqReason(e.target.value)} placeholder={tr("e.g. Expanding into the southern market")} />
           </label>
           <Button variant="primary" type="submit" disabled={reqSubmitting} style={{ alignSelf: "flex-start" }}>
-            {reqSubmitting ? "Đang gửi..." : "📨 Gửi yêu cầu tuyển dụng"}
+            {reqSubmitting ? tr("Sending…") : tr("Send hiring request")}
           </Button>
         </form>
       </Panel>
 
       <Panel>
-        <div className="panel-h">➕ Tin tuyển dụng mới</div>
+        <div className="panel-h">{tr("New job post")}</div>
         <form onSubmit={handleCreatePost} className="settings-form" style={{ maxWidth: 760 }}>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <label style={{ flex: 2, minWidth: 220 }}>
-              <span>Vị trí tuyển <span className="text-red-500">*</span></span>
-              <input type="text" placeholder="VD: Nhân viên Kinh doanh" value={title} onChange={(e) => setTitle(e.target.value)} />
+              <span>{tr("Position")}{" "}<span className="text-red-500">*</span></span>
+              <input type="text" placeholder={tr("e.g. Sales executive")} value={title} onChange={(e) => setTitle(e.target.value)} />
             </label>
             <label style={{ flex: 1, minWidth: 140 }}>
-              Phòng ban
+              {tr("Department")}
               <select value={deptId} onChange={(e) => setDeptId(e.target.value)}>
                 {departments.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -312,7 +313,7 @@ export function RecruitmentPage() {
               </select>
             </label>
             <label style={{ flex: 1, minWidth: 140 }}>
-              Cấp bậc
+              {tr("Level")}
               <select value={level} onChange={(e) => setLevel(e.target.value)}>
                 {LEVELS.map((lv) => (
                   <option key={lv} value={lv}>
@@ -324,39 +325,39 @@ export function RecruitmentPage() {
           </div>
 
           <label>
-            Yêu cầu / ghi chú cho AI (tuỳ chọn)
-            <input type="text" placeholder="VD: 2 năm kinh nghiệm, tiếng Anh giao tiếp, biết Excel…" value={reqs} onChange={(e) => setReqs(e.target.value)} />
+            {tr("Requirements or notes for the AI (optional)")}
+            <input type="text" placeholder={tr("e.g. 2 years' experience, conversational English, Excel")} value={reqs} onChange={(e) => setReqs(e.target.value)} />
           </label>
 
           <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "6px 0" }}>
             <Button type="button" variant="ghost" size="sm" onClick={handleAiGenerateJd} disabled={isAiGenerating}>
-              {isAiGenerating ? "⏳ AI đang soạn JD..." : "🤖 AI viết JD"}
+              {isAiGenerating ? tr("AI is writing…") : tr("Write with AI")}
             </Button>
           </div>
 
           <label>
-            Bản mô tả công việc (JD)
-            <textarea rows={8} placeholder="Bấm 'AI viết JD' hoặc tự nhập…" value={jd} onChange={(e) => setJd(e.target.value)} />
+            {tr("Job description")}
+            <textarea rows={8} placeholder={tr("Click 'Write with AI' or type your own…")} value={jd} onChange={(e) => setJd(e.target.value)} />
           </label>
 
           <label>
-            Kênh đăng (tuỳ chọn, phân tách bởi dấu phẩy)
+            {tr("Channels (optional, comma-separated)")}
             <input type="text" placeholder="TopCV, VietnamWorks, LinkedIn, Facebook" value={channels} onChange={(e) => setChannels(e.target.value)} />
           </label>
 
           <Button variant="primary" type="submit" disabled={isSubmitting} style={{ alignSelf: "flex-start", marginTop: 8 }}>
-            📢 Đăng tin
+            {tr("Publish post")}
           </Button>
         </form>
       </Panel>
 
       <Panel>
-        <div className="panel-h">Danh sách tin tuyển dụng</div>
+        <div className="panel-h">{tr("Job posts")}</div>
         {loading ? (
-          <div style={{ padding: 24, textAlign: "center", color: "var(--muted)", fontSize: 14 }}>Đang tải dữ liệu từ máy chủ...</div>
+          <div style={{ padding: 24, textAlign: "center", color: "var(--muted)", fontSize: 14 }}>{tr("Loading…")}</div>
         ) : posts.length === 0 ? (
           <p className="muted" style={{ fontSize: 13, padding: "8px 0" }}>
-            Chưa có tin tuyển dụng. Tạo tin đầu tiên ở trên.
+            {tr("No job posts yet. Create the first one above.")}
           </p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 8 }}>
@@ -374,29 +375,29 @@ export function RecruitmentPage() {
                         color: post.status === "open" ? "#10B981" : "#EF4444",
                       }}
                     >
-                      {post.status === "open" ? "Đang tuyển" : "Đã đóng"}
+                      {post.status === "open" ? tr("Open") : tr("Closed")}
                     </span>
                     <span className="muted" style={{ fontSize: 12 }}>
-                      · {post.candidate_count} ứng viên
+                      · {post.candidate_count} candidates
                     </span>
                   </div>
                   <span className="muted" style={{ fontSize: 12 }}>
-                    {new Date(post.created_at).toLocaleDateString("vi-VN")}
+                    {new Date(post.created_at).toLocaleDateString("en-GB")}
                   </span>
                 </div>
                 <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
-                  Phòng ban: {post.department || "—"} • Cấp bậc: {post.level || "—"} • Kênh đăng: {post.channels || "—"}
+                  {tr("Department:")}{" "}{post.department || "—"} {tr("• Level:")}{" "}{post.level || "—"} {tr("• Channels:")}{" "}{post.channels || "—"}
                 </div>
 
                 <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
                   <Button size="sm" variant="ghost" onClick={() => handleCopyLink(post)}>
-                    🔗 Copy link ứng tuyển
+                    {tr("Copy application link")}
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => handleToggleStatus(post)}>
-                    {post.status === "open" ? "Đóng tin" : "Mở lại tin"}
+                    {post.status === "open" ? tr("Close post") : tr("Reopen post")}
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => handleToggleCandidates(post)}>
-                    {expandedJobId === post.id ? "Ẩn ứng viên" : "Xem ứng viên"}
+                    {expandedJobId === post.id ? tr("Hide candidates") : tr("Show candidates")}
                   </Button>
                 </div>
 
@@ -421,19 +422,19 @@ export function RecruitmentPage() {
                     <table className="task-table">
                       <thead>
                         <tr>
-                          <th>Ứng viên</th>
-                          <th>Liên hệ</th>
+                          <th>{tr("Candidate")}</th>
+                          <th>{tr("Contact")}</th>
                           <th>CV</th>
-                          <th>Giai đoạn</th>
-                          <th>Lịch PV</th>
-                          <th>Đánh giá</th>
+                          <th>{tr("Stage")}</th>
+                          <th>{tr("Interview")}</th>
+                          <th>{tr("Rating")}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {(candidatesByJob[post.id] || []).length === 0 ? (
                           <tr>
                             <td colSpan={6} className="muted" style={{ textAlign: "center", padding: 12 }}>
-                              Chưa có ứng viên nộp CV.
+                              {tr("No CVs submitted yet.")}
                             </td>
                           </tr>
                         ) : (
@@ -446,7 +447,7 @@ export function RecruitmentPage() {
                               <td>
                                 {c.cv_file_url ? (
                                   <a href={c.cv_file_url} target="_blank" rel="noreferrer">
-                                    📄 Xem CV
+                                    {tr("View CV")}
                                   </a>
                                 ) : (
                                   "—"

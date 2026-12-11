@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useMemo, useState } from "react";
 import type { Person } from "../../types/people";
 import { normalizeRoleLabel } from "../../types/people";
@@ -77,7 +78,7 @@ export function PeopleView() {
         setPeople(emps.map(toPerson));
         setDepartments(depts);
       })
-      .catch(() => showToast("Không tải được danh bạ nhân viên", "danger"))
+      .catch(() => showToast(tr("Couldn't load the employee directory"), "danger"))
       .finally(() => {
         if (isMounted) setLoading(false);
       });
@@ -96,7 +97,7 @@ export function PeopleView() {
         setPending(res.results);
         setCanManagePending(res.can_manage);
       })
-      .catch(() => showToast("Không tải được danh sách chờ duyệt", "danger"))
+      .catch(() => showToast(tr("Couldn't load pending accounts"), "danger"))
       .finally(() => {
         if (isMounted) setPendingLoading(false);
       });
@@ -137,10 +138,10 @@ export function PeopleView() {
     e.preventDefault();
     if (!selectedPersonForMeeting) return;
     if (!meetingTopic.trim()) {
-      showToast("Vui lòng nhập chủ đề cuộc họp.", "default");
+      showToast(tr("Enter a meeting topic."), "default");
       return;
     }
-    showToast(`Đã đặt lịch họp với ${selectedPersonForMeeting.name}: "${meetingTopic}"`, "success");
+    showToast(tr("Meeting booked with {{p0}}: \"{{p1}}\"", { p0: selectedPersonForMeeting.name, p1: meetingTopic }), "success");
     setSelectedPersonForMeeting(null);
     setMeetingTopic("");
   };
@@ -165,47 +166,47 @@ export function PeopleView() {
           )
         );
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : "Không gửi được đánh giá", "danger"));
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't send the rating"), "danger"));
   }
 
   function handleApprove(item: PendingEmployee) {
     approveEmployee(item.id)
       .then(() => {
         setPending((prev) => prev.filter((p) => p.id !== item.id));
-        showToast(`Đã duyệt tài khoản ${item.full_name}`, "success");
+        showToast(tr("Approved {{p0}}'s account", { p0: item.full_name }), "success");
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : "Duyệt tài khoản thất bại", "danger"));
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't approve the account"), "danger"));
   }
 
   function handleReject(item: PendingEmployee) {
     rejectEmployee(item.id)
       .then(() => {
         setPending((prev) => prev.filter((p) => p.id !== item.id));
-        showToast(`Đã từ chối tài khoản ${item.full_name}`, "success");
+        showToast(tr("Rejected {{p0}}'s account", { p0: item.full_name }), "success");
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : "Từ chối tài khoản thất bại", "danger"));
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't reject the account"), "danger"));
   }
 
   return (
     <div>
       <div className="page-head">
-        <h1>Nhân sự</h1>
+        <h1>{tr("People")}</h1>
         <p className="page-sub">
-          Danh bạ nhân viên toàn công ty · <b>{people.length}</b> người
+          {tr("Company directory ·")}{" "}<b>{people.length}</b> {tr("people")}
         </p>
         <div className="tabs">
           <button type="button" className={`tab ${tab === "all" ? "on" : ""}`} onClick={() => setTab("all")}>
-            Danh bạ
+            {tr("Directory")}
           </button>
           <button type="button" className={`tab ${tab === "pending" ? "on" : ""}`} onClick={() => setTab("pending")}>
-            Chờ duyệt{pending.length > 0 ? ` (${pending.length})` : ""}
+            {tr("Pending")}{pending.length > 0 ? ` (${pending.length})` : ""}
           </button>
         </div>
       </div>
 
       {tab === "pending" ? (
         pendingLoading ? (
-          <div style={{ padding: 24, textAlign: "center", color: "var(--muted)", fontSize: 14 }}>Đang tải dữ liệu từ máy chủ...</div>
+          <div style={{ padding: 24, textAlign: "center", color: "var(--muted)", fontSize: 14 }}>{tr("Loading…")}</div>
         ) : (
           <PendingAccountsPanel items={pending} canManage={canManagePending} onApprove={handleApprove} onReject={handleReject} />
         )
@@ -215,12 +216,12 @@ export function PeopleView() {
             <input
               className="filter-search"
               type="text"
-              placeholder="Tìm tên nhân viên..."
+              placeholder={tr("Search employees…")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
             <select value={selectedDept} onChange={(e) => setSelectedDept(e.target.value)}>
-              <option value="0">Mọi phòng ban</option>
+              <option value="0">{tr("All departments")}</option>
               {departments.map((dept) => (
                 <option key={dept.id} value={dept.name}>
                   {dept.name}
@@ -228,7 +229,7 @@ export function PeopleView() {
               ))}
             </select>
             <select value={selectedRole} onChange={(e) => setSelectedRole(e.target.value)}>
-              <option value="0">Mọi vai trò</option>
+              <option value="0">{tr("All roles")}</option>
               {roles.map((role) => (
                 <option key={role} value={role}>
                   {role}
@@ -236,23 +237,23 @@ export function PeopleView() {
               ))}
             </select>
             <Button variant="ghost" size="sm">
-              Lọc
+              {tr("Filter")}
             </Button>
-            <div className="view-switch" aria-label="Đổi kiểu xem">
-              <button type="button" className={`vs ${viewMode === "card" ? "on" : ""}`} onClick={() => setViewMode("card")} title="Thẻ">
+            <div className="view-switch" aria-label={tr("Change view")}>
+              <button type="button" className={`vs ${viewMode === "card" ? "on" : ""}`} onClick={() => setViewMode("card")} title={tr("Cards")}>
                 ▦
               </button>
-              <button type="button" className={`vs ${viewMode === "list" ? "on" : ""}`} onClick={() => setViewMode("list")} title="Danh sách">
+              <button type="button" className={`vs ${viewMode === "list" ? "on" : ""}`} onClick={() => setViewMode("list")} title={tr("List")}>
                 ☰
               </button>
-              <button type="button" className={`vs ${viewMode === "org" ? "on" : ""}`} onClick={() => setViewMode("org")} title="Sơ đồ tổ chức">
+              <button type="button" className={`vs ${viewMode === "org" ? "on" : ""}`} onClick={() => setViewMode("org")} title={tr("Org chart")}>
                 🏢
               </button>
             </div>
           </form>
 
           {loading ? (
-            <div style={{ padding: 24, textAlign: "center", color: "var(--muted)", fontSize: 14 }}>Đang tải dữ liệu từ máy chủ...</div>
+            <div style={{ padding: 24, textAlign: "center", color: "var(--muted)", fontSize: 14 }}>{tr("Loading…")}</div>
           ) : (
             <>
               <PeopleGrid
@@ -265,13 +266,13 @@ export function PeopleView() {
               {viewMode !== "org" && pageCount > 1 ? (
                 <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, marginTop: 16, fontSize: 13, color: "var(--muted)" }}>
                   <Button variant="ghost" size="sm" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1}>
-                    ‹ Trước
+                    {tr("‹ Previous")}
                   </Button>
                   <span>
-                    Trang {page}/{pageCount}
+                    {tr("Page")}{" "}{page} {tr("of")}{" "}{pageCount}
                   </span>
                   <Button variant="ghost" size="sm" onClick={() => setPage((p) => Math.min(pageCount, p + 1))} disabled={page >= pageCount}>
-                    Sau ›
+                    {tr("Next ›")}
                   </Button>
                 </div>
               ) : null}
@@ -281,23 +282,23 @@ export function PeopleView() {
       )}
 
       {selectedPersonForMeeting ? (
-        <Modal isOpen title={`Đặt lịch họp với ${selectedPersonForMeeting.name}`} onClose={() => setSelectedPersonForMeeting(null)}>
+        <Modal isOpen title={tr("Book a meeting with {{p0}}", { p0: selectedPersonForMeeting.name })} onClose={() => setSelectedPersonForMeeting(null)}>
           <form className="book-form" onSubmit={handleBookSubmit}>
             <label>
-              Chủ đề cuộc họp
+              {tr("Meeting topic")}
               <textarea
                 rows={4}
-                placeholder="VD: Thảo luận kế hoạch dự án..."
+                placeholder={tr("e.g. Discuss the project plan…")}
                 value={meetingTopic}
                 onChange={(e) => setMeetingTopic(e.target.value)}
               />
             </label>
             <div className="modal-actions">
               <Button variant="ghost" onClick={() => setSelectedPersonForMeeting(null)}>
-                Hủy
+                {tr("Cancel")}
               </Button>
               <Button variant="primary" type="submit">
-                Xác nhận đặt lịch
+                {tr("Book meeting")}
               </Button>
             </div>
           </form>

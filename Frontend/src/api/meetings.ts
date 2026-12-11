@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { apiFetch } from "./client";
 
 export interface MeetingTranscript {
@@ -41,7 +42,7 @@ export async function summarizeMeetingTranscript(id: string): Promise<{ summary_
 
 export async function deleteMeetingTranscript(id: string): Promise<void> {
   await apiFetch<void>(`/meeting-transcripts/${id}/`, {
-    method: "DELETE",
+    method: tr("DELETE"),
   });
 }
 

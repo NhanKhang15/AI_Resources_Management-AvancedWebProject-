@@ -1,3 +1,4 @@
+import { GlyphIcon } from "../../components/ui/GlyphIcon";
 import type { DashboardKpiItem } from "../../types/dashboard";
 
 /**
@@ -19,7 +20,7 @@ export function DashboardKpiGrid({ items, emphasized = false }: DashboardKpiGrid
       {items.map((item) => (
         <a key={item.id} className="kpi" href={item.href ?? "#"}>
           <span className="kpi-ico" style={{ background: item.iconBg, color: item.iconColor }}>
-            {item.icon}
+            <GlyphIcon glyph={item.icon} />
           </span>
           <div className="kpi-meta">
             <b>{item.value}</b>

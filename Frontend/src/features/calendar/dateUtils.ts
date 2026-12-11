@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 export function toDateKey(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -47,7 +48,7 @@ export function getMonthsInRange(dates: Date[]): { year: number; month: number }
   return result;
 }
 
-const WEEKDAY_LABELS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+const WEEKDAY_LABELS = [tr("Sun"), tr("Mon"), tr("Tue"), tr("Wed"), tr("Thu"), tr("Fri"), tr("Sat")];
 
 export function weekdayLabel(date: Date): string {
   return WEEKDAY_LABELS[date.getDay()];

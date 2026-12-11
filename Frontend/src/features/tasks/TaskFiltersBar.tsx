@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { ProjectOption } from "./types";
 import type { DepartmentOption } from "../../api/companies";
 
@@ -29,12 +30,12 @@ export function TaskFiltersBar({
         type="text"
         value={searchQuery}
         onChange={(e) => onSearchChange(e.target.value)}
-        placeholder="Tìm theo tên việc…"
+        placeholder={tr("Search tasks…")}
         style={{ minWidth: 200 }}
       />
 
       <select value={departmentFilter} onChange={(e) => onDepartmentFilterChange(e.target.value)}>
-        <option value="">Tất cả phòng ban</option>
+        <option value="">{tr("All departments")}</option>
         {departments.map((d) => (
           <option key={d.id} value={d.id}>
             {d.name}
@@ -43,7 +44,7 @@ export function TaskFiltersBar({
       </select>
 
       <select value={projectFilter} onChange={(e) => onProjectFilterChange(e.target.value)}>
-        <option value="">Tất cả dự án</option>
+        <option value="">{tr("All projects")}</option>
         {projects.map((p) => (
           <option key={p.id} value={p.id}>
             {p.name}

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { apiFetch } from "./client";
 
 export type ProposalStatus = "pending" | "approved" | "rejected";
@@ -44,8 +45,8 @@ export function decideProposal(id: string, decision: "approved" | "rejected"): P
 export function formatAmountVi(amount: number | null): string {
   if (amount == null) return "—";
   const trim = (n: number) => Number(n.toFixed(1)).toString().replace(".", ",");
-  if (amount >= 1_000_000_000) return `${trim(amount / 1_000_000_000)} tỷ`;
-  if (amount >= 1_000_000) return `${trim(amount / 1_000_000)} triệu`;
-  if (amount >= 1_000) return `${trim(amount / 1_000)} nghìn`;
-  return `${amount.toLocaleString("vi-VN")} đ`;
+  if (amount >= 1_000_000_000) return tr("{{p0}}B VND", { p0: trim(amount / 1_000_000_000) });
+  if (amount >= 1_000_000) return tr("{{p0}}M VND", { p0: trim(amount / 1_000_000) });
+  if (amount >= 1_000) return tr("{{p0}}K VND", { p0: trim(amount / 1_000) });
+  return `${amount.toLocaleString("en-US")} VND`;
 }

@@ -1,12 +1,6 @@
 const PASTEL_COLORS = [
-  "#10b981", // Emerald green
-  "#a855f7", // Purple
-  "#06b6d4", // Cyan
-  "#f59e0b", // Amber / Orange
-  "#ec4899", // Pink
-  "#6366f1", // Indigo
-  "#f43f5e", // Rose
-  "#3b82f6", // Blue
+  // Ledgerly greens + ink: every swatch carries white initials at >= 6:1
+  "#4F6A08", "#1F4D3A", "#2F6B3F", "#3F5507", "#141513", "#3C5A14", "#5E7A1E", "#3C3F39",
 ];
 
 export interface AvatarItem {

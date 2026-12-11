@@ -19,13 +19,13 @@ def ensure_default_level_tiers(company_id):
     if LevelTier.objects.filter(company_id=company_id).exists():
         return
     defaults = [
-        (1, 'Thử việc', 0, 8_000_000, 0, 'Theo HĐ'),
-        (2, 'Chính thức', 500, 12_000_000, 500_000, 'BHXH đầy đủ'),
-        (3, 'Vững vàng', 1000, 18_000_000, 1_000_000, '+ Thưởng quý'),
-        (4, 'Nòng cốt', 1800, 25_000_000, 2_000_000, '+ Du lịch năm'),
-        (5, 'Chuyên gia', 2800, 35_000_000, 3_000_000, '+ ESOP / thưởng cổ phần'),
-        (6, 'Lãnh đạo', 4000, 50_000_000, 4_000_000, '+ Cổ phần & phúc lợi BOD'),
-        (7, 'Bậc 7', 5500, 70_000_000, 5_000_000, '+ Phúc lợi cấp cao'),
+        (1, 'Probation', 0, 8_000_000, 0, 'Per contract'),
+        (2, 'Full-time', 500, 12_000_000, 500_000, 'Full social insurance'),
+        (3, 'Established', 1000, 18_000_000, 1_000_000, '+ Quarterly bonus'),
+        (4, 'Core', 1800, 25_000_000, 2_000_000, '+ Annual trip'),
+        (5, 'Expert', 2800, 35_000_000, 3_000_000, '+ ESOP / share bonus'),
+        (6, 'Leadership', 4000, 50_000_000, 4_000_000, '+ Shares & board benefits'),
+        (7, 'Level 7', 5500, 70_000_000, 5_000_000, '+ Senior benefits'),
     ]
     LevelTier.objects.bulk_create([
         LevelTier(
@@ -79,4 +79,19 @@ def compute_points_for_employees(employee_ids, company_id, period_start=None, pe
         if in_period:
             periods[emp_id] += pts
 
-    return {eid: {'total_points': totals.get(eid, 0), 'period_points': periods.get(eid, 0)} for eid in employee_ids}
+    # Manager rewards (+) and penalties (-) count toward the same points.
+    from .models import PointAdjustment
+    adj = PointAdjustment.objects.filter(company_id=company_id, employee_id__in=employee_ids).values(
+        'employee_id', 'kind', 'points', 'created_at'
+    )
+    for row in adj:
+        signed = row['points'] if row['kind'] == PointAdjustment.REWARD else -row['points']
+        totals[row['employee_id']] += signed
+        created_at = row['created_at']
+        if period_start is None or period_end is None or (created_at is not None and period_start <= created_at < period_end):
+            periods[row['employee_id']] += signed
+
+    return {
+        eid: {'total_points': max(0, totals.get(eid, 0)), 'period_points': max(0, periods.get(eid, 0))}
+        for eid in employee_ids
+    }

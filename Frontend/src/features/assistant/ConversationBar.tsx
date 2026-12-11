@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useRef, useState } from "react";
 import { Dropdown } from "../../components/ui/Dropdown";
 import type { Conversation } from "../../api/assistant";
@@ -17,7 +18,7 @@ export interface ConversationBarProps {
 }
 
 function formatUpdatedAt(iso: string) {
-  return new Date(iso).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleString("en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
 export function ConversationBar({ conversations, activeId, onSelect, onCreate, onDelete }: ConversationBarProps) {
@@ -28,16 +29,16 @@ export function ConversationBar({ conversations, activeId, onSelect, onCreate, o
   return (
     <div className="conversation-bar">
       <button type="button" ref={anchorRef} className="conversation-bar-current" onClick={() => setOpen((v) => !v)}>
-        <span>{active?.title || "Cuộc trò chuyện mới"}</span>
+        <span>{active?.title || tr("New conversation")}</span>
         <span aria-hidden="true">▾</span>
       </button>
       <button type="button" className="conversation-bar-new" onClick={onCreate}>
-        + Mới
+        {tr("+ New")}
       </button>
 
       <Dropdown isOpen={open} onClose={() => setOpen(false)} anchorRef={anchorRef} className="conversation-menu">
         {conversations.length === 0 ? (
-          <div className="conversation-menu-empty muted">Chưa có cuộc trò chuyện nào</div>
+          <div className="conversation-menu-empty muted">{tr("No conversations yet")}</div>
         ) : (
           conversations.map((c) => (
             <div key={c.id} className={`conversation-menu-item${c.id === activeId ? " active" : ""}`}>
@@ -55,7 +56,7 @@ export function ConversationBar({ conversations, activeId, onSelect, onCreate, o
               <button
                 type="button"
                 className="conversation-menu-delete"
-                title="Xoá cuộc trò chuyện"
+                title={tr("Delete conversation")}
                 onClick={(e) => {
                   e.stopPropagation();
                   onDelete(c.id);

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { AttentionItem } from "../../../types/assistant";
 
 /**
@@ -24,10 +25,10 @@ export function AttnCategoryPanel({ category, items, onAction }: AttnCategoryPan
             <span className="attn-item-meta">{item.meta}</span>
           </div>
           <button type="button" className="a-btn" onClick={() => onAction?.(item, "secondary")}>
-            {isApprove ? "Từ chối" : "Xem việc"}
+            {isApprove ? tr("Reject") : tr("Open task")}
           </button>
           <button type="button" className="a-btn primary" onClick={() => onAction?.(item, "primary")}>
-            {isApprove ? "Duyệt" : "Nhắc hẹn"}
+            {isApprove ? tr("Approve") : tr("Remind")}
           </button>
         </div>
       ))}

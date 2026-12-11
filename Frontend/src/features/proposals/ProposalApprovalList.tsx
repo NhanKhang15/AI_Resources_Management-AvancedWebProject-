@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Button } from "../../components/ui/Button";
 import { formatAmountVi, type Proposal } from "../../api/proposals";
 
@@ -21,7 +22,7 @@ export function ProposalApprovalList({ proposals, onApprove, onReject, emptyText
   if (proposals.length === 0) {
     return (
       <p className="muted" style={{ fontSize: 13, padding: "4px 0" }}>
-        {emptyText ?? "Không có đề xuất nào chờ duyệt."}
+        {emptyText ?? tr("Nothing waiting for approval.")}
       </p>
     );
   }
@@ -39,21 +40,21 @@ export function ProposalApprovalList({ proposals, onApprove, onReject, emptyText
             </div>
             <div className="muted" style={{ fontSize: 12.5, marginTop: 2 }}>
               {p.note}
-              {p.note ? " · " : ""}đề xuất bởi <b>{p.requester_name}</b>
+              {p.note ? " · " : ""}from <b>{p.requester_name}</b>
             </div>
           </div>
           {canApprove ? (
             <div style={{ display: "flex", gap: 8, flex: "none" }}>
               <Button size="sm" variant="approve" onClick={() => onApprove(p)}>
-                ✓ Duyệt
+                {tr("✓ Approve")}
               </Button>
               <Button size="sm" variant="reject" onClick={() => onReject(p)}>
-                ✕ Từ chối
+                {tr("✕ Reject")}
               </Button>
             </div>
           ) : (
             <span className="alert-tag" style={{ background: "var(--line-2)", color: "var(--muted)", flex: "none" }}>
-              Chờ người có quyền duyệt
+              {tr("Waiting for an approver")}
             </span>
           )}
         </div>

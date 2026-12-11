@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Icon } from "../../components/ui/Icon";
 
 /**
@@ -13,9 +14,9 @@ export interface NavShowMoreToggleProps {
 
 export function NavShowMoreToggle({ expanded, onToggle }: NavShowMoreToggleProps) {
   return (
-    <button type="button" className="nav-item nav-more-toggle" title="Xem thêm" onClick={onToggle}>
+    <button type="button" className="nav-item nav-more-toggle" title={tr("More")} onClick={onToggle}>
       <Icon name="nav-more" />
-      <span className="nav-label">Xem thêm</span>
+      <span className="nav-label">{tr("More")}</span>
       <span className={`nav-more-chev${expanded ? " open" : ""}`}>▾</span>
     </button>
   );

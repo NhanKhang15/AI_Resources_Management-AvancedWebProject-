@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useMemo, useState } from "react";
 import type { Person } from "../../types/people";
 import { Avatar } from "../../components/ui/Avatar";
@@ -49,7 +50,7 @@ function OrgTreeNode({ node, expanded, onToggle }: { node: OrgNode; expanded: Se
           cursor: hasChildren ? "pointer" : "default",
         }}
       >
-        <span style={{ width: 14, color: "var(--muted)", fontSize: 11 }} title="Bấm để mở/đóng nhánh">
+        <span style={{ width: 14, color: "var(--muted)", fontSize: 11 }} title={tr("Click to expand or collapse")}>
           {hasChildren ? (isOpen ? "▾" : "▸") : ""}
         </span>
         <Avatar name={node.person.name} size={28} src={node.person.avatarSrc} />
@@ -62,7 +63,7 @@ function OrgTreeNode({ node, expanded, onToggle }: { node: OrgNode; expanded: Se
         </div>
         {hasChildren ? (
           <span
-            title={`${node.children.length} nhân sự cấp dưới`}
+            title={tr("{{p0}} direct reports", { p0: node.children.length })}
             style={{ marginLeft: "auto", fontSize: 12, color: "var(--muted)", flexShrink: 0 }}
           >
             👥 {node.children.length}
@@ -101,18 +102,18 @@ export function OrgTree({ people }: { people: Person[] }) {
   return (
     <div className="panel org-panel">
       <div className="panel-h" style={{ flexDirection: "column", alignItems: "flex-start", gap: 8 }}>
-        <span>🏢 Sơ đồ tổ chức</span>
+        <span>{tr("Org chart")}</span>
         <div style={{ display: "flex", gap: 8, fontSize: 12 }}>
           <button type="button" className="chip" style={{ cursor: "pointer" }} onClick={() => setExpanded(new Set(allBranchIds))}>
-            Mở tất cả
+            {tr("Expand all")}
           </button>
           <button type="button" className="chip" style={{ cursor: "pointer" }} onClick={() => setExpanded(new Set())}>
-            Thu gọn
+            {tr("Collapse")}
           </button>
         </div>
       </div>
       {tree.length === 0 ? (
-        <div className="mini-empty">Không có nhân sự phù hợp bộ lọc.</div>
+        <div className="mini-empty">{tr("No one matches the filter.")}</div>
       ) : (
         <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
           {tree.map((node) => (

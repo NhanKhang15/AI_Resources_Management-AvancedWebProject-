@@ -19,16 +19,16 @@ def login_view(request):
     password = request.data.get('password')
 
     if not email or not password:
-        return Response({'detail': 'Vui lòng nhập email và mật khẩu'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'Enter your email and password'}, status=status.HTTP_400_BAD_REQUEST)
 
     user = authenticate(request, username=email, password=password)
     if user is None or not user.is_active:
-        return Response({'detail': 'Email hoặc mật khẩu không đúng'}, status=status.HTTP_401_UNAUTHORIZED)
+        return Response({'detail': 'Incorrect email or password'}, status=status.HTTP_401_UNAUTHORIZED)
 
     employee = getattr(user, 'employee', None)
     if employee is not None and not employee.is_approved:
         return Response(
-            {'detail': 'Tài khoản đang chờ quản lý duyệt, vui lòng thử lại sau'},
+            {'detail': 'Your account is waiting for a manager\'s approval. Please try again later.'},
             status=status.HTTP_403_FORBIDDEN,
         )
 
@@ -41,7 +41,7 @@ def login_view(request):
             record_id=str(employee.id),
             action='login',
             company_id=company_link.company_id if company_link else None,
-            description='đăng nhập',
+            description='signed in',
             changed_by=employee,
         )
 
@@ -60,22 +60,22 @@ def register_view(request):
     company_id = request.data.get('company_id', '').strip() if request.data.get('company_id') else ''
 
     if not full_name or not email or not password:
-        return Response({'detail': 'Vui lòng nhập đầy đủ họ tên, email và mật khẩu'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'Enter your full name, email and password'}, status=status.HTTP_400_BAD_REQUEST)
 
     try:
         validate_email(email)
     except DjangoValidationError:
-        return Response({'detail': 'Email không hợp lệ'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'Invalid email'}, status=status.HTTP_400_BAD_REQUEST)
 
     if len(password) < 6:
-        return Response({'detail': 'Mật khẩu phải có ít nhất 6 ký tự'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'Your password needs at least 6 characters'}, status=status.HTTP_400_BAD_REQUEST)
 
     if Employee.objects.filter(email=email).exists():
-        return Response({'detail': 'Email này đã được đăng ký'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'This email is already registered'}, status=status.HTTP_400_BAD_REQUEST)
 
     User = get_user_model()
     if User.objects.filter(username=email).exists():
-        return Response({'detail': 'Email này đã được đăng ký'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'This email is already registered'}, status=status.HTTP_400_BAD_REQUEST)
 
     # create_user() tự gọi set_password() bên trong, băm mật khẩu bằng PBKDF2
     # trước khi lưu — cột auth_user.password không bao giờ chứa plaintext.
@@ -97,7 +97,7 @@ def register_view(request):
         EmployeeCompany.objects.get_or_create(employee=employee, company=target_company)
 
     return Response(
-        {'detail': 'Đăng ký thành công! Tài khoản của bạn đang chờ quản lý duyệt trước khi đăng nhập được.'},
+        {'detail': 'Account created. A manager needs to approve it before you can sign in.'},
         status=status.HTTP_201_CREATED,
     )
 
@@ -106,7 +106,7 @@ def register_view(request):
 def me_view(request):
     employee = getattr(request.user, 'employee', None)
     if employee is None:
-        return Response({'detail': 'Tài khoản chưa được gắn với nhân viên nào'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'This account isn\'t linked to an employee'}, status=status.HTTP_404_NOT_FOUND)
 
     if request.method == 'PATCH':
         data = request.data

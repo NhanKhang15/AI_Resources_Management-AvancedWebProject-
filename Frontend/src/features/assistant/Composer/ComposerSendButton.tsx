@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 /**
  * ComposerSendButton
  * Nút gửi tin nhắn (↑).
@@ -11,7 +12,7 @@ export interface ComposerSendButtonProps {
 
 export function ComposerSendButton({ onClick, disabled }: ComposerSendButtonProps) {
   return (
-    <button type="button" className="composer-send" title="Gửi" onClick={onClick} disabled={disabled}>
+    <button type="button" className="composer-send" title={tr("Send")} onClick={onClick} disabled={disabled}>
       ↑
     </button>
   );

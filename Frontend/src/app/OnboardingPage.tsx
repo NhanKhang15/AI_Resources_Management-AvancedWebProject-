@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Panel } from "../components/ui/Panel";
@@ -23,7 +24,7 @@ export function OnboardingPage() {
     if (!companyId) return;
     getEmployees(companyId)
       .then(setEmployees)
-      .catch(() => showToast("Không tải được danh sách nhân sự", "danger"))
+      .catch(() => showToast(tr("Couldn't load people"), "danger"))
       .finally(() => setLoading(false));
   }, [companyId, showToast]);
 
@@ -32,20 +33,20 @@ export function OnboardingPage() {
 
   function handleSign(step: "hdld" | "nda") {
     setSteps((prev) => ({ ...prev, [step]: true }));
-    showToast(step === "hdld" ? "Đã ký Hợp đồng lao động" : "Đã ký Thỏa thuận bảo mật (NDA)", "success");
+    showToast(step === "hdld" ? tr("Employment contract signed") : tr("NDA signed"), "success");
   }
 
   return (
     <AppShellPage initialNavId="dashboard">
       <div className="page-head">
-        <h1>🚀 Nhập việc (Onboarding)</h1>
+        <h1>{tr("Onboarding")}</h1>
         <p className="page-sub">
-          Hoàn tất các bước để bắt đầu: ký HĐLĐ + NDA, tìm hiểu văn hóa công ty, làm quen team và khai hồ sơ BHXH/thuế/định danh.
+          {tr("Finish these steps to get started: sign your contract and NDA, read about the company culture, meet your team, and add your insurance, tax and ID details.")}
         </p>
       </div>
 
       {!companyId ? (
-        <Panel>Bạn chưa thuộc công ty nào.</Panel>
+        <Panel>{tr("You're not part of a company yet.")}</Panel>
       ) : (
         <>
           <OnboardingChecklist steps={steps} onSign={handleSign} />
@@ -56,13 +57,13 @@ export function OnboardingPage() {
             greeted={steps.team}
             onGreet={() => {
               setSteps((p) => ({ ...p, team: true }));
-              showToast("Đã chào hỏi team", "success");
+              showToast(tr("Said hello to the team"), "success");
             }}
           />
           <IdentityDocsForm />
           {loading ? (
             <div style={{ padding: 24, textAlign: "center", color: "var(--muted)", fontSize: 14 }}>
-              Đang tải dữ liệu từ máy chủ...
+              {tr("Loading…")}
             </div>
           ) : (
             <OnboardingTrackingTable employees={employees} />

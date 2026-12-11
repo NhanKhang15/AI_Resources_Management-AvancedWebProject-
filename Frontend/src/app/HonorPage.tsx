@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState, useEffect } from "react";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Panel } from "../components/ui/Panel";
@@ -40,7 +41,7 @@ function PodiumSpot({
       >
         {entry ? ava.initials : "—"}
       </div>
-      <div style={{ fontWeight: 700, fontSize: size > 60 ? 16 : 14 }}>{entry?.full_name ?? "Chưa có dữ liệu"}</div>
+      <div style={{ fontWeight: 700, fontSize: size > 60 ? 16 : 14 }}>{entry?.full_name ?? tr("No data yet")}</div>
       <div className="muted" style={{ fontSize: 12 }}>
         {entry?.position_title || ""}
       </div>
@@ -58,7 +59,7 @@ function PodiumSpot({
         }}
       >
         <div style={{ fontSize: size > 60 ? 24 : 22, fontWeight: 800 }}>{entry?.period_points ?? 0}</div>
-        <div style={{ fontSize: 11, opacity: 0.9 }}>điểm hoạt động</div>
+        <div style={{ fontSize: 11, opacity: 0.9 }}>{tr("activity points")}</div>
       </div>
     </div>
   );
@@ -82,35 +83,35 @@ export function HonorPage() {
   const active = entries.filter((e) => e.period_points > 0);
   const [top1, top2, top3, ...rest] = active;
 
-  const periodLabel = { today: "Hôm nay", week: "Tuần này", month: "Tháng này", year: "Năm nay", all: "Tất cả" }[period];
+  const periodLabel = { today: tr("Today"), week: tr("This week"), month: tr("This month"), year: tr("This year"), all: tr("All time") }[period];
 
   return (
     <AppShellPage initialNavId="honor">
       <div className="page-head">
-        <h1>🏆 Bảng vàng nhân viên</h1>
-        <p className="page-sub">Vinh danh những nhân viên năng động, đóng góp nhiều nhất — cập nhật theo thời gian thực.</p>
+        <h1>{tr("Honor board")}</h1>
+        <p className="page-sub">{tr("Celebrating the most active contributors, updated in real time.")}</p>
       </div>
 
       {/* Period Buttons */}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 18 }}>
         <Button size="sm" variant={period === "today" ? "primary" : "ghost"} onClick={() => setPeriod("today")}>
-          Hôm nay
+          {tr("Today")}
         </Button>
         <Button size="sm" variant={period === "week" ? "primary" : "ghost"} onClick={() => setPeriod("week")}>
-          Tuần này
+          {tr("This week")}
         </Button>
         <Button size="sm" variant={period === "month" ? "primary" : "ghost"} onClick={() => setPeriod("month")}>
-          Tháng này
+          {tr("This month")}
         </Button>
         <Button size="sm" variant={period === "year" ? "primary" : "ghost"} onClick={() => setPeriod("year")}>
-          Năm nay
+          {tr("This year")}
         </Button>
       </div>
 
       {/* Top 3 Podium — chỉ hiện ô của người thực sự có điểm, không độn giả */}
       {active.length === 0 ? (
         <p className="muted" style={{ textAlign: "center", padding: 24 }}>
-          Chưa có ai hoạt động trong {periodLabel.toLowerCase()}.
+          {tr("No activity")}{" "}{periodLabel.toLowerCase()} yet.
         </p>
       ) : (
         <div style={{ display: "flex", justifyContent: "center", alignItems: "flex-end", gap: 14, flexWrap: "wrap", marginBottom: 22 }}>
@@ -123,17 +124,17 @@ export function HonorPage() {
       {/* Leaderboard Table #4+ — chỉ hiện khi có người xếp sau top 3 */}
       {rest.length > 0 ? (
         <Panel>
-          <div className="panel-h">Bảng xếp hạng {periodLabel}</div>
+          <div className="panel-h">{tr("Ranking ·")}{" "}{periodLabel}</div>
           <div style={{ overflowX: "auto" }}>
             <table className="task-table" style={{ width: "100%" }}>
               <thead>
                 <tr>
                   <th style={{ width: 50 }}>#</th>
-                  <th>Nhân viên</th>
-                  <th>Phòng ban</th>
-                  <th>Điểm hoạt động</th>
-                  <th>Cấp bậc</th>
-                  <th>Điểm tích luỹ</th>
+                  <th>{tr("Employee")}</th>
+                  <th>{tr("Department")}</th>
+                  <th>{tr("Activity points")}</th>
+                  <th>{tr("Level")}</th>
+                  <th>{tr("Total points")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -165,11 +166,11 @@ export function HonorPage() {
                           <span>{user.full_name}</span>
                         </div>
                       </td>
-                      <td className="muted">{user.department || "Chưa gán"}</td>
+                      <td className="muted">{user.department || tr("Unassigned")}</td>
                       <td>
                         <b>{user.period_points}</b>
                       </td>
-                      <td>Level {user.level}</td>
+                      <td>{tr("Level")}{" "}{user.level}</td>
                       <td className="muted">{user.total_points}</td>
                     </tr>
                   );

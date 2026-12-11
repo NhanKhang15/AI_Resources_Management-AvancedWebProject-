@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { createContext, useContext, useEffect, useState, useCallback, useMemo, useRef, type ReactNode } from "react";
 import { getMe, type AuthEmployee } from "../api/auth";
 import { getAccessToken, clearTokens, getUserId, setUserId } from "./tokenStorage";
@@ -13,7 +14,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth phải được dùng bên trong AuthProvider");
+  if (!ctx) throw new Error(tr("useAuth must be used inside AuthProvider"));
   return ctx;
 }
 
@@ -55,7 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     function handleStorageChange(e: StorageEvent) {
       // Chỉ quan tâm khi key liên quan đến auth thay đổi
-      if (e.key === "vela_access_token" || e.key === "vela_user_id") {
+      if (e.key === "ledgerly_access_token" || e.key === "ledgerly_user_id") {
         const currentEmp = employeeRef.current;
         const storedUserId = getUserId();
 
@@ -70,7 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         if (currentEmp && storedUserId && storedUserId !== currentEmp.id) {
           // Tài khoản khác đã đăng nhập ở tab khác → logout tab này
-          console.warn("[Auth] Phát hiện tài khoản khác đăng nhập ở tab khác. Đăng xuất...");
+          console.warn(tr("[Auth] Another account signed in from a different tab. Signing out…"));
           clearTokens();
           setEmployee(null);
           employeeRef.current = null;
@@ -103,7 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (currentEmp && storedUserId && storedUserId !== currentEmp.id) {
         // Tài khoản khác đã đăng nhập → force logout
-        console.warn("[Auth] Phát hiện userId thay đổi khi focus. Đăng xuất...");
+        console.warn(tr("[Auth] User changed while the tab was in the background. Signing out…"));
         clearTokens();
         setEmployee(null);
         employeeRef.current = null;

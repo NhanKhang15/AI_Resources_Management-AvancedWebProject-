@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AppShellPage } from "../layout/AppShellPage";
@@ -88,7 +89,7 @@ export function TasksPage() {
         setPendingProposals(proposals);
         setChecklistTasks(mineRes.results.map(fromFlatTask));
       })
-      .catch(() => showToast("Không tải được thông tin dự án", "danger"));
+      .catch(() => showToast(tr("Couldn't load project details"), "danger"));
   }, [companyId, showToast]);
 
   // Hàm fetch danh sách công việc chính với Phân trang (Limit & Offset)
@@ -122,7 +123,7 @@ export function TasksPage() {
         setHasMore(res.has_more);
         setOffset(targetOffset);
       } catch {
-        showToast("Không tải được danh sách công việc", "danger");
+        showToast(tr("Couldn't load tasks"), "danger");
       } finally {
         setLoading(false);
         setLoadingMore(false);
@@ -189,7 +190,7 @@ export function TasksPage() {
     setChecklistTasks((prev) => prev.filter((t) => t.id !== task.id));
     setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, completed: true } : t)));
     updateTask(task.id, { is_completed: true, status: "Hoàn thành" }).catch(() => {
-      showToast("Cập nhật công việc thất bại", "danger");
+      showToast(tr("Couldn't update the task"), "danger");
     });
   }
 
@@ -199,12 +200,12 @@ export function TasksPage() {
     setChecklistTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, isFlagged: nextVal } : t)));
     updateTask(task.id, { is_flagged: nextVal })
       .then(() => {
-        showToast(nextVal ? `Đã gắn cờ "${task.title}"` : `Đã bỏ gắn cờ "${task.title}"`, "success");
+        showToast(nextVal ? tr("Flagged \"{{p0}}\"", { p0: task.title }) : tr("Unflagged \"{{p0}}\"", { p0: task.title }), "success");
       })
       .catch(() => {
         setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, isFlagged: !nextVal } : t)));
         setChecklistTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, isFlagged: !nextVal } : t)));
-        showToast("Cập nhật cờ thất bại", "danger");
+        showToast(tr("Couldn't update the flag"), "danger");
       });
   }
 
@@ -214,12 +215,12 @@ export function TasksPage() {
     setChecklistTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, isProblem: nextVal } : t)));
     updateTask(task.id, { is_problem: nextVal })
       .then(() => {
-        showToast(nextVal ? `Đã đánh dấu có vấn đề cho "${task.title}"` : `Đã gỡ đánh dấu vấn đề "${task.title}"`, "default");
+        showToast(nextVal ? tr("Marked \"{{p0}}\" as having an issue", { p0: task.title }) : tr("Cleared the issue on \"{{p0}}\"", { p0: task.title }), "default");
       })
       .catch(() => {
         setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, isProblem: !nextVal } : t)));
         setChecklistTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, isProblem: !nextVal } : t)));
-        showToast("Cập nhật trạng thái có vấn đề thất bại", "danger");
+        showToast(tr("Couldn't update the issue flag"), "danger");
       });
   }
 
@@ -228,11 +229,11 @@ export function TasksPage() {
     setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, canAutomate: nextVal } : t)));
     updateTask(task.id, { can_automate: nextVal })
       .then(() => {
-        showToast(nextVal ? `Đã bật tự động hoá AI cho "${task.title}"` : `Đã tắt tự động hoá AI cho "${task.title}"`, "success");
+        showToast(nextVal ? tr("AI automation on for \"{{p0}}\"", { p0: task.title }) : tr("AI automation off for \"{{p0}}\"", { p0: task.title }), "success");
       })
       .catch(() => {
         setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, canAutomate: !nextVal } : t)));
-        showToast("Cập nhật tự động hoá thất bại", "danger");
+        showToast(tr("Couldn't update automation"), "danger");
       });
   }
 
@@ -241,9 +242,9 @@ export function TasksPage() {
       await createTask({ project_id: projectId, name });
       fetchTasks(0, false);
       refetchChecklist();
-      showToast("Đã tạo công việc thành công", "success");
+      showToast(tr("Task created"), "success");
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Không tạo được công việc", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't create the task"), "danger");
     }
   }
 
@@ -253,12 +254,12 @@ export function TasksPage() {
     try {
       await decideProposal(proposal.id, decision);
       showToast(
-        decision === "approved" ? `Đã duyệt "${proposal.title}"` : `Đã từ chối "${proposal.title}"`,
+        decision === "approved" ? tr("Approved \"{{p0}}\"", { p0: proposal.title }) : tr("Rejected \"{{p0}}\"", { p0: proposal.title }),
         decision === "approved" ? "success" : "default"
       );
     } catch (err) {
       setPendingProposals(snapshot);
-      showToast(err instanceof Error ? err.message : "Không xử lý được đề xuất", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't process the proposal"), "danger");
     }
   }
 
@@ -266,7 +267,7 @@ export function TasksPage() {
     return (
       <AppShellPage initialNavId="tasks">
         <TaskHeader activeTab={topTab} onChangeTab={setTopTab} />
-        <Panel>Bạn chưa thuộc công ty nào nên chưa thể xem công việc.</Panel>
+        <Panel>{tr("You're not part of a company yet, so there are no tasks to show.")}</Panel>
       </AppShellPage>
     );
   }
@@ -281,7 +282,7 @@ export function TasksPage() {
       />
 
       {topTab === "approvals" ? (
-        <Panel title={`Đề xuất chờ duyệt (${pendingProposals.length})`}>
+        <Panel title={tr("Proposals awaiting approval ({{p0}})", { p0: pendingProposals.length })}>
           <ProposalApprovalList
             proposals={pendingProposals}
             onApprove={(p) => handleDecideProposal(p, "approved")}
@@ -316,7 +317,7 @@ export function TasksPage() {
 
           {loading ? (
             <div style={{ padding: 24, textAlign: "center", color: "var(--muted)", fontSize: 14 }}>
-              Đang tải dữ liệu từ máy chủ...
+              {tr("Loading…")}
             </div>
           ) : (
             <>
@@ -343,7 +344,7 @@ export function TasksPage() {
                     disabled={loadingMore}
                     style={{ padding: "10px 24px", borderRadius: 10, fontWeight: 600, cursor: "pointer" }}
                   >
-                    {loadingMore ? "Đang tự động tải thêm..." : `Tải thêm 10 công việc (Đã hiện ${tasks.length}/${totalTasks})`}
+                    {loadingMore ? tr("Loading more…") : tr("Load 10 more (showing {{p0}} of {{p1}})", { p0: tasks.length, p1: totalTasks })}
                   </button>
                 </div>
               )}
@@ -357,7 +358,7 @@ export function TasksPage() {
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         onSuccess={() => {
-          showToast("Đã tạo công việc thành công!", "success");
+          showToast(tr("Task created"), "success");
           fetchTasks(0, false);
           refetchChecklist();
         }}

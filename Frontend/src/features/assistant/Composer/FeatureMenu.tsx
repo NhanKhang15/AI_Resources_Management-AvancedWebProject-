@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { RefObject } from "react";
 import { Dropdown } from "../../../components/ui/Dropdown";
 import { Icon, type IconName } from "../../../components/ui/Icon";
@@ -9,13 +10,13 @@ export interface FeatureOption {
 }
 
 export const FEATURE_OPTIONS: FeatureOption[] = [
-  { id: "assign_task", label: "Giao việc", icon: "tasks" },
-  { id: "create_meeting", label: "Tạo cuộc họp", icon: "calendar" },
-  { id: "personal_reminder", label: "Lịch cá nhân / nhắc", icon: "clock" },
-  { id: "create_report", label: "Tạo báo cáo", icon: "wiki" },
-  { id: "clevel_advisor", label: "Cố vấn C-level", icon: "user" },
-  { id: "today_tasks", label: "Hôm nay làm gì", icon: "dashboard" },
-  { id: "read_image", label: "Đọc ảnh / chữ viết tay", icon: "edit" },
+  { id: "assign_task", label: tr("Assign a task"), icon: "tasks" },
+  { id: "create_meeting", label: tr("Create a meeting"), icon: "calendar" },
+  { id: "personal_reminder", label: tr("Personal reminder"), icon: "clock" },
+  { id: "create_report", label: tr("Create a report"), icon: "wiki" },
+  { id: "clevel_advisor", label: tr("C-level advisor"), icon: "user" },
+  { id: "today_tasks", label: tr("What's on today"), icon: "dashboard" },
+  { id: "read_image", label: tr("Read an image or handwriting"), icon: "edit" },
 ];
 
 /**

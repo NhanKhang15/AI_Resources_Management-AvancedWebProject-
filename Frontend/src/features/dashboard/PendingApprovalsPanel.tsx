@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { ApprovalItem } from "../../types/dashboard";
 
 /**
@@ -15,9 +16,9 @@ export function PendingApprovalsPanel({ items, href = "?page=tasks&tab=approvals
   return (
     <div className="panel">
       <div className="panel-h">
-        🖐️ Chờ duyệt
+        {tr("Awaiting approval")}
         <a className="panel-link" href={href}>
-          Xử lý ›
+          {tr("Review ›")}
         </a>
       </div>
       {items.map((item) => (

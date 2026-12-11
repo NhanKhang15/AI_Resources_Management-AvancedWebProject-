@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { HeroStats } from "./HeroStats";
 
 /**
@@ -38,11 +39,11 @@ export function HeroBody({
         {dateLabel} · {roleLabel}
       </div>
       <h1 className="hero-title">
-        {greeting}, {userName} 👋
+        {greeting}, {userName}
       </h1>
       <HeroStats rating={rating} level={level} managedStaff={managedStaff} achievementPoints={achievementPoints} />
       <p className="hero-sub">
-        Anh/chị có <b>{pendingTasksCount}</b> việc cần để ý hôm nay, em gom gọn phía dưới. Cần gì cứ hỏi em.
+        {tr("You have")}{" "}<b>{pendingTasksCount}</b> {tr("things to look at today, gathered below. Ask me anything.")}
       </p>
       <p className="hero-quote">{quote}</p>
     </div>

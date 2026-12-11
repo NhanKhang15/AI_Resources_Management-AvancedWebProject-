@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import { label as statusLabel } from "../../utils/labels";
 import { Panel } from "../../components/ui/Panel";
 import { Chip } from "../../components/ui/Chip";
 import { Avatar } from "../../components/ui/Avatar";
@@ -24,7 +26,7 @@ export function ProjectTaskList({ tasks, onSelectTask }: ProjectTaskListProps) {
   if (tasks.length === 0) {
     return (
       <Panel>
-        <div className="mini-empty">Chưa có công việc nào trong dự án này.</div>
+        <div className="mini-empty">{tr("No tasks in this project yet.")}</div>
       </Panel>
     );
   }
@@ -34,11 +36,11 @@ export function ProjectTaskList({ tasks, onSelectTask }: ProjectTaskListProps) {
       <table className="task-table" style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: 14 }}>
         <thead>
           <tr style={{ background: "var(--bg)", borderBottom: "1px solid var(--line-2)", color: "var(--muted)", fontWeight: 600 }}>
-            <th style={{ padding: "12px 16px" }}>Công việc</th>
-            <th style={{ padding: "12px 16px" }}>Người phụ trách</th>
-            <th style={{ padding: "12px 16px" }}>Hạn</th>
-            <th style={{ padding: "12px 16px" }}>Tiến độ</th>
-            <th style={{ padding: "12px 16px" }}>Trạng thái</th>
+            <th style={{ padding: "12px 16px" }}>{tr("Task")}</th>
+            <th style={{ padding: "12px 16px" }}>{tr("Owner")}</th>
+            <th style={{ padding: "12px 16px" }}>{tr("Due")}</th>
+            <th style={{ padding: "12px 16px" }}>{tr("Progress")}</th>
+            <th style={{ padding: "12px 16px" }}>{tr("Status")}</th>
           </tr>
         </thead>
         <tbody>
@@ -56,13 +58,13 @@ export function ProjectTaskList({ tasks, onSelectTask }: ProjectTaskListProps) {
                     <span>{task.picName ?? task.assigneeNames[0]}</span>
                   </div>
                 ) : (
-                  <span className="muted">Chưa gán</span>
+                  <span className="muted">{tr("Unassigned")}</span>
                 )}
               </td>
               <td style={{ padding: "12px 16px", color: "var(--muted)" }}>{task.dueDate ?? "—"}</td>
               <td style={{ padding: "12px 16px" }}>{task.progressPercent !== null ? `${task.progressPercent}%` : "—"}</td>
               <td style={{ padding: "12px 16px" }}>
-                <Chip label={task.status} variant={STATUS_VARIANT[task.status]} />
+                <Chip label={statusLabel(task.status)} variant={STATUS_VARIANT[task.status]} />
               </td>
             </tr>
           ))}

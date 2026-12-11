@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { apiFetch } from "./client";
 import type { TaskAssigneeRef, PicRef, TreeNode, TaskChecklistItemDto } from "./companies";
 
@@ -132,7 +133,7 @@ export async function reorderTasks(data: { taskIds: string[]; newProjectId: stri
 
 export async function deleteTask(id: string): Promise<void> {
   return apiFetch<void>(`/tasks/${id}/`, {
-    method: "DELETE",
+    method: tr("DELETE"),
   });
 }
 
@@ -167,6 +168,6 @@ export async function updateChecklistItem(
 
 export async function deleteChecklistItem(itemId: string): Promise<void> {
   return apiFetch<void>(`/checklist-items/${itemId}/`, {
-    method: "DELETE",
+    method: tr("DELETE"),
   });
 }

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState, type ChangeEvent } from "react";
 import { Modal } from "../../components/ui/Modal";
 import { Button } from "../../components/ui/Button";
@@ -42,7 +43,7 @@ export interface CreateEventModalProps {
   submitLabel?: string;
 }
 
-const EMPTY_TICKET: TicketTypeDraft = { name: "Vé tham dự", price: 0, quantity: 0 };
+const EMPTY_TICKET: TicketTypeDraft = { name: tr("General admission"), price: 0, quantity: 0 };
 
 export function CreateEventModal({ isOpen, onClose, onCreate, initial, modalTitle, submitLabel }: CreateEventModalProps) {
   const [title, setTitle] = useState(initial?.title ?? "");
@@ -106,7 +107,7 @@ export function CreateEventModal({ isOpen, onClose, onCreate, initial, modalTitl
       const res = await uploadFile(file);
       setCoverImageUrl(res.url);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Tải ảnh bìa thất bại");
+      setError(err instanceof Error ? err.message : tr("Cover upload failed"));
     } finally {
       setUploadingCover(false);
       e.target.value = "";
@@ -123,15 +124,15 @@ export function CreateEventModal({ isOpen, onClose, onCreate, initial, modalTitl
 
   async function handleSubmit() {
     if (!title.trim()) {
-      setError("Vui lòng nhập tên sự kiện (bắt buộc).");
+      setError(tr("Enter an event name."));
       return;
     }
     if (!startAt) {
-      setError("Vui lòng chọn ngày giờ bắt đầu.");
+      setError(tr("Choose a start date and time."));
       return;
     }
     if (endAt && endAt <= startAt) {
-      setError("Ngày giờ kết thúc phải sau ngày giờ bắt đầu.");
+      setError(tr("The end must be after the start."));
       return;
     }
     setError(null);
@@ -155,17 +156,17 @@ export function CreateEventModal({ isOpen, onClose, onCreate, initial, modalTitl
       reset();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Tạo sự kiện thất bại");
+      setError(err instanceof Error ? err.message : tr("Couldn't create the event"));
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <Modal isOpen={isOpen} title={modalTitle ?? "✨ Tạo sự kiện"} onClose={onClose}>
+    <Modal isOpen={isOpen} title={modalTitle ?? tr("New event")} onClose={onClose}>
       <form className="settings-form" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
         <label>
-          <span>Tên sự kiện <span className="text-red-500" title="Bắt buộc">*</span></span>
+          <span>{tr("Event name")}{" "}<span className="text-red-500" title={tr("Required")}>*</span></span>
           <input
             type="text"
             value={title}
@@ -173,13 +174,13 @@ export function CreateEventModal({ isOpen, onClose, onCreate, initial, modalTitl
               setTitle(e.target.value);
               if (e.target.value.trim()) setError(null);
             }}
-            placeholder="VD: Ra mắt sản phẩm mới"
+            placeholder={tr("e.g. New product launch")}
             style={{ borderColor: error && !title.trim() ? "var(--red, #ef4444)" : undefined }}
           />
         </label>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <label style={{ flex: 1, minWidth: 180 }}>
-            <span>Bắt đầu <span className="text-red-500">*</span></span>
+            <span>{tr("Start")}{" "}<span className="text-red-500">*</span></span>
             <input
               type="datetime-local"
               value={startAt}
@@ -191,7 +192,7 @@ export function CreateEventModal({ isOpen, onClose, onCreate, initial, modalTitl
             />
           </label>
           <label style={{ flex: 1, minWidth: 180 }}>
-            <span>Kết thúc (tuỳ chọn)</span>
+            <span>{tr("End (optional)")}</span>
             <input
               type="datetime-local"
               value={endAt}
@@ -205,68 +206,68 @@ export function CreateEventModal({ isOpen, onClose, onCreate, initial, modalTitl
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <label style={{ flex: 1, minWidth: 180 }}>
-            Địa điểm
-            <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="VD: Khách sạn Rex, 141 Nguyễn Huệ, Q1" />
+            {tr("Location")}
+            <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} placeholder={tr("e.g. Rex Hotel, 141 Nguyen Hue, District 1")} />
           </label>
           <label style={{ flex: 1, minWidth: 180 }}>
-            Link bản đồ/online
+            {tr("Map or online link")}
             <input type="text" value={mapUrl} onChange={(e) => setMapUrl(e.target.value)} placeholder="Google Maps / Zoom..." />
           </label>
         </div>
         <label>
-          Mô tả
-          <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Nội dung, chương trình, khách mời..." />
+          {tr("Description")}
+          <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={tr("Agenda, programme, guests…")} />
         </label>
         <div>
-          <div style={{ fontWeight: 600, fontSize: 13, color: "var(--muted)", marginBottom: 4 }}>Ảnh bìa</div>
+          <div style={{ fontWeight: 600, fontSize: 13, color: "var(--muted)", marginBottom: 4 }}>{tr("Cover image")}</div>
           <input type="file" accept="image/*" onChange={handleCoverUpload} disabled={uploadingCover} style={{ fontSize: 13 }} />
-          {uploadingCover && <small className="muted"> Đang tải ảnh lên...</small>}
+          {uploadingCover && <small className="muted"> {tr("Uploading…")}</small>}
           {coverImageUrl && !uploadingCover && (
             <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 8 }}>
-              <img src={coverImageUrl} alt="Ảnh bìa" style={{ height: 48, borderRadius: 6, objectFit: "cover" }} />
-              <button type="button" className="btn btn-ghost" onClick={() => setCoverImageUrl(null)}>Gỡ ảnh</button>
+              <img src={coverImageUrl} alt={tr("Cover image")} style={{ height: 48, borderRadius: 6, objectFit: "cover" }} />
+              <button type="button" className="btn btn-ghost" onClick={() => setCoverImageUrl(null)}>{tr("Remove image")}</button>
             </div>
           )}
         </div>
 
         <label style={{ display: "flex", alignItems: "center", gap: 8, flexDirection: "row" }}>
           <input type="checkbox" checked={visibility === "public"} onChange={(e) => setVisibility(e.target.checked ? "public" : "private")} />
-          Công khai (khách ngoài đăng ký, có link công khai)
+          {tr("Public (outside guests can register via a public link)")}
         </label>
         <label style={{ display: "flex", alignItems: "center", gap: 8, flexDirection: "row" }}>
           <input type="checkbox" checked={requiresApproval} onChange={(e) => setRequiresApproval(e.target.checked)} />
-          Duyệt đăng ký thủ công
+          {tr("Approve registrations manually")}
         </label>
         <label>
-          Giới hạn số lượng (0 = không giới hạn)
+          {tr("Capacity (0 = unlimited)")}
           <input type="number" min={0} value={capacity} onChange={(e) => setCapacity(Math.max(0, Number(e.target.value) || 0))} />
         </label>
 
         <label style={{ display: "flex", alignItems: "center", gap: 8, flexDirection: "row" }}>
           <input type="checkbox" checked={isPaid} onChange={(e) => setIsPaid(e.target.checked)} />
-          💵 Sự kiện có thu phí (bán vé)
+          {tr("Paid event (sell tickets)")}
         </label>
         {isPaid && (
-          <div style={{ padding: 10, background: "var(--bg, #F8FAFC)", borderRadius: 8, display: "flex", flexDirection: "column", gap: 8 }}>
-            <p className="muted" style={{ fontSize: 12.5, margin: 0 }}>Các loại vé (giá 0 = miễn phí). Để trống nếu chỉ RSVP.</p>
+          <div style={{ padding: 10, background: "var(--bg, #F7F7F3)", borderRadius: 8, display: "flex", flexDirection: "column", gap: 8 }}>
+            <p className="muted" style={{ fontSize: 12.5, margin: 0 }}>{tr("Ticket types (price 0 = free). Leave empty for RSVP only.")}</p>
             {ticketTypes.map((t, idx) => (
               <div key={idx} style={{ display: "flex", gap: 6 }}>
-                <input type="text" value={t.name} onChange={(e) => updateTicket(idx, { name: e.target.value })} placeholder="Tên vé" style={{ flex: 2 }} />
-                <input type="number" min={0} value={t.price} onChange={(e) => updateTicket(idx, { price: Math.max(0, Number(e.target.value) || 0) })} placeholder="Giá (đ)" style={{ flex: 1 }} />
+                <input type="text" value={t.name} onChange={(e) => updateTicket(idx, { name: e.target.value })} placeholder={tr("Ticket name")} style={{ flex: 2 }} />
+                <input type="number" min={0} value={t.price} onChange={(e) => updateTicket(idx, { price: Math.max(0, Number(e.target.value) || 0) })} placeholder={tr("Price (VND)")} style={{ flex: 1 }} />
                 <input type="number" min={0} value={t.quantity} onChange={(e) => updateTicket(idx, { quantity: Math.max(0, Number(e.target.value) || 0) })} placeholder="SL (0=∞)" style={{ flex: 1 }} />
                 <button type="button" className="btn btn-ghost" onClick={() => removeTicket(idx)}>✕</button>
               </div>
             ))}
             <Button type="button" variant="ghost" size="sm" onClick={() => setTicketTypes((prev) => [...prev, { name: "", price: 0, quantity: 0 }])} style={{ alignSelf: "flex-start" }}>
-              + Thêm loại vé
+              {tr("+ Add ticket type")}
             </Button>
             <label>
-              Thông tin chuyển khoản (hiện cho khách khi có phí)
+              {tr("Bank transfer details (shown to guests for paid tickets)")}
               <input
                 type="text"
                 value={bankTransferInfo}
                 onChange={(e) => setBankTransferInfo(e.target.value)}
-                placeholder="VD: Vietcombank - 0123456789 - CONG TY TNG - Nội dung: [Tên] [Sự kiện]"
+                placeholder={tr("e.g. Bank, account number, account name, reference: [Name] [Event]")}
               />
             </label>
           </div>
@@ -275,7 +276,7 @@ export function CreateEventModal({ isOpen, onClose, onCreate, initial, modalTitl
         {error && <div className="text-sm text-red-600 font-medium">{error}</div>}
 
         <Button variant="primary" type="submit" disabled={submitting}>
-          {submitting ? "Đang lưu..." : submitLabel ?? "✨ Tạo sự kiện"}
+          {submitting ? tr("Saving…") : submitLabel ?? tr("Create event")}
         </Button>
       </form>
     </Modal>

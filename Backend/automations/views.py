@@ -28,16 +28,16 @@ def _serialize(w):
 def workflows_view(request):
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
 
     company_id = request.query_params.get('company_id') or request.data.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     if request.method == 'POST':
         name = (request.data.get('name') or '').strip()
         if not name:
-            return Response({'detail': 'Thiếu tên luồng'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'Automation name is required'}, status=status.HTTP_400_BAD_REQUEST)
         workflow = Workflow.objects.create(company_id=company_id, name=name, created_by=employee)
         return Response(_serialize(workflow), status=status.HTTP_201_CREATED)
 
@@ -50,7 +50,7 @@ def workflow_detail_view(request, pk):
     try:
         workflow = Workflow.objects.get(id=pk)
     except Workflow.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy luồng'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Automation not found'}, status=status.HTTP_404_NOT_FOUND)
     workflow.delete()
     return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -61,11 +61,11 @@ def run_workflow_view(request, pk):
     phối hợp qua thông báo trong hệ thống (tái dùng notify_task_event)."""
     actor = get_employee_from_request(request)
     if actor is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
     try:
         workflow = Workflow.objects.get(id=pk)
     except Workflow.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy luồng'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Automation not found'}, status=status.HTTP_404_NOT_FOUND)
 
     overdue_tasks = Task.objects.filter(
         project__company_id=workflow.company_id, is_completed=False, due_date__lt=timezone.localdate(),
@@ -74,15 +74,15 @@ def run_workflow_view(request, pk):
     for task in overdue_tasks:
         before = notified
         notify_task_event(
-            task, actor, 'overdue_task', f"[Tự động] Nhắc trễ hạn: {task.name}",
-            body=f"Luồng tự động \"{workflow.name}\" nhắc bạn công việc \"{task.name}\" đã quá hạn.",
+            task, actor, 'overdue_task', f"[Automation] Overdue reminder: {task.name}",
+            body=f"The automation \"{workflow.name}\" is reminding you that \"{task.name}\" is overdue.",
             company_id=workflow.company_id,
         )
         notified += 1
 
     workflow.run_count += 1
     workflow.last_run_at = timezone.now()
-    workflow.last_run_result = f"Đã nhắc {notified} việc quá hạn"
+    workflow.last_run_result = f"Reminded {notified} overdue tasks"
     workflow.save(update_fields=['run_count', 'last_run_at', 'last_run_result'])
 
     return Response(_serialize(workflow))
@@ -95,24 +95,24 @@ def suggest_workflow_name_view(request):
     dựng node mới (engine kéo-thả nằm ngoài phạm vi rút gọn của trang này)."""
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
 
     company_id = request.data.get('company_id')
     description = (request.data.get('description') or '').strip()
     if not company_id or not description:
-        return Response({'detail': 'Thiếu company_id hoặc mô tả'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id and description are required'}, status=status.HTTP_400_BAD_REQUEST)
 
     prompt = (
-        f"Người dùng mô tả 1 luồng tự động họ muốn: \"{description}\".\n"
-        f"Hệ thống hiện chỉ hỗ trợ THẬT đúng 1 loại luồng: khi có việc quá hạn -> tự động nhắc "
-        f"người phụ trách qua thông báo. Hãy đặt tên ngắn gọn (dưới 60 ký tự, tiếng Việt) cho luồng "
-        f"này dựa theo tinh thần mô tả của người dùng, chỉ trả về đúng tên, không thêm gì khác."
+        f"The user described an automation they want: \"{description}\".\n"
+        f"The system currently supports exactly ONE kind of automation: when a task is overdue, automatically remind "
+        f"its owner with a notification. Give this automation a short name (under 60 characters, in English) "
+        f"that reflects the user's description. Return only the name, nothing else."
     )
     try:
         name = call_llm(messages=[{"role": "user", "content": prompt}], company_id=company_id, max_tokens=60)
     except AIConfigError as exc:
         return Response({'detail': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
     except Exception as e:
-        return Response({'detail': f'AI đặt tên thất bại: {e}'}, status=status.HTTP_502_BAD_GATEWAY)
+        return Response({'detail': f'The AI couldn\'t name it: {e}'}, status=status.HTTP_502_BAD_GATEWAY)
 
     return Response({'name': name.strip().strip('"')})

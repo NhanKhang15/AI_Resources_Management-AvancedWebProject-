@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Avatar } from "../../components/ui/Avatar";
 import type { ActivityItem } from "../../types/dashboard";
 
@@ -16,20 +17,20 @@ export function ActivityTimeline({ items }: ActivityTimelineProps) {
   if (items.length === 0) {
     return (
       <div className="panel dash-wide">
-        <div className="panel-h">🕑 Hoạt động gần đây</div>
-        <div className="mini-empty">Chưa có hoạt động nào.</div>
+        <div className="panel-h">{tr("Recent activity")}</div>
+        <div className="mini-empty">{tr("No activity yet.")}</div>
       </div>
     );
   }
 
   return (
     <div className="panel dash-wide">
-      <div className="panel-h">🕑 Hoạt động gần đây</div>
+      <div className="panel-h">{tr("Recent activity")}</div>
       {items.map((item) => (
         <div key={item.id} className="act-row">
           <Avatar name={item.name} src={item.avatarUrl ?? undefined} size={26} />
           <span className="act-body">
-            <b>{item.name}</b> {item.action}
+            <b>{item.name}</b> {tr(item.action)}
             {item.detail && (
               <>
                 {" "}

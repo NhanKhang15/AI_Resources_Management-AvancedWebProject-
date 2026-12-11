@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { ReactNode } from "react";
 
 /**
@@ -21,7 +22,7 @@ export function Modal({ isOpen, title, onClose, children }: ModalProps) {
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
           <b>{title}</b>
-          <button type="button" className="modal-close" onClick={onClose} aria-label="Đóng">
+          <button type="button" className="modal-close" onClick={onClose} aria-label={tr("Close")}>
             ✕
           </button>
         </div>

@@ -8,7 +8,7 @@ class Conversation(models.Model):
     id = models.CharField(max_length=36, primary_key=True, default=uuid.uuid4, editable=False)
     company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name='assistant_conversations', db_column='company_id')
     employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name='assistant_conversations', db_column='employee_id')
-    title = models.CharField(max_length=255, default='Cuộc trò chuyện mới')
+    title = models.CharField(max_length=255, default='New conversation')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -22,8 +22,8 @@ class Conversation(models.Model):
 
 class Message(models.Model):
     ROLE_CHOICES = (
-        ('user', 'Người dùng'),
-        ('assistant', 'Trợ lý'),
+        ('user', 'User'),
+        ('assistant', 'Assistant'),
     )
 
     id = models.CharField(max_length=36, primary_key=True, default=uuid.uuid4, editable=False)

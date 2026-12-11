@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Avatar } from "./Avatar";
 
 /**
@@ -11,7 +12,7 @@ export interface MemberChipListProps {
 
 export function MemberChipList({ members }: MemberChipListProps) {
   if (members.length === 0) {
-    return <div className="mini-empty">Chưa có thành viên.</div>;
+    return <div className="mini-empty">{tr("No members yet.")}</div>;
   }
 
   return (

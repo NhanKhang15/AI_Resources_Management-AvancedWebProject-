@@ -1,0 +1,45 @@
+Project title
+*
+
+
+A short, specific name for your project.
+Project description
+*
+What is your web application and what problem does it solve? (100–150 words)
+
+Target users
+*
+Who will use it, and what will they use it for?
+
+Objectives
+*
+List 3–5 specific objectives.
+
+Main features
+*
+List the main functions, including key input and output data.
+
+Out of scope
+*
+What will your project not include?
+
+Technologies and tools
+*
+Front-end, back-end, database, frameworks and APIs. Briefly explain your choices.
+
+Support required
+*
+
+For example: datasets, APIs, hosting, hardware or specific guidance.
+
+Initial references
+*
+At least two sources: one academic or theoretical, and one practical (such as framework documentation or a similar product). Use UWE Harvard style
+
+Basic project plan
+*
+Main tasks and target months up to the final submission on 6 May 2027.
+
+Declaration
+*
+I confirm that this brief is my own work

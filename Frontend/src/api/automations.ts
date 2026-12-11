@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { apiFetch } from "./client";
 
 export interface WorkflowItem {
@@ -24,7 +25,7 @@ export function createWorkflow(companyId: string, name: string): Promise<Workflo
 }
 
 export function deleteWorkflow(id: string): Promise<null> {
-  return apiFetch<null>(`/automations/workflows/${id}/`, { method: "DELETE" });
+  return apiFetch<null>(`/automations/workflows/${id}/`, { method: tr("DELETE") });
 }
 
 export function runWorkflow(id: string): Promise<WorkflowItem> {

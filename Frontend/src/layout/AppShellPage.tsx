@@ -1,4 +1,6 @@
-import { useState, type ReactNode } from "react";
+import { tr } from "@/i18n";
+import { bindAppTheme } from "../utils/theme";
+import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Shell } from "./Shell";
 import { Overlay } from "../components/ui/Overlay";
@@ -32,7 +34,7 @@ export function AppShellPage({ initialNavId, children }: AppShellPageProps) {
     ? {
         employeeId: employee.id,
         name: employee.full_name,
-        role: employee.companies?.[0]?.role_in_company || employee.position_title || "Nhân viên",
+        role: employee.companies?.[0]?.role_in_company || employee.position_title || tr("Employee"),
         avatarUrl: employee.avatar_url || "/avatar-placeholder.svg",
         email: employee.email,
         rating: employee.rating,
@@ -44,6 +46,9 @@ export function AppShellPage({ initialNavId, children }: AppShellPageProps) {
 
   // Xác định nav đang active dựa trên URL thật
   const activeNavId = location.pathname.replace("/", "") || initialNavId;
+
+  // Theme (Light / Dark / System) applies only while the app shell is mounted.
+  useEffect(() => bindAppTheme(), []);
 
   function handleNavigate(id: string) {
     setMobileOpen(false);

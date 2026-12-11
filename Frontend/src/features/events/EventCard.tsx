@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { CommunityEventItem } from "../../api/communityEvents";
 import { gradientForId, formatEventDateTime } from "./eventFormat";
 
@@ -26,7 +27,7 @@ export function EventCard({ event, onClick }: EventCardProps) {
         <div className="ev-card-time">{formatEventDateTime(event.start_at)}</div>
         <div className="ev-card-title">
           {event.title}
-          {event.status === "cancelled" && <span style={{ color: "#EF4444", fontSize: 12, marginLeft: 8 }}>(Đã huỷ)</span>}
+          {event.status === "cancelled" && <span style={{ color: "#EF4444", fontSize: 12, marginLeft: 8 }}>{tr("(Cancelled)")}</span>}
         </div>
         {event.location && (
           <div className="muted" style={{ fontSize: 13 }}>
@@ -34,7 +35,7 @@ export function EventCard({ event, onClick }: EventCardProps) {
           </div>
         )}
         <div className="muted" style={{ fontSize: 13, marginTop: 6 }}>
-          {event.registration_count} người tham gia · {event.visibility === "public" ? "🌐 Công khai" : "🔒 Nội bộ"}
+          {event.registration_count} {tr("attending ·")}{" "}{event.visibility === "public" ? tr("Public") : tr("Internal")}
         </div>
       </div>
     </button>

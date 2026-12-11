@@ -78,7 +78,7 @@ def event_detail_view(request, pk):
     try:
         event = Event.objects.prefetch_related('attachments', 'department_invites', 'employee_invites').select_related('driver', 'created_by').get(id=pk)
     except Event.DoesNotExist:
-        return Response({'detail': 'Sự kiện không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Event not found'}, status=status.HTTP_404_NOT_FOUND)
 
     if request.method == 'GET':
         serializer = EventSerializer(event)

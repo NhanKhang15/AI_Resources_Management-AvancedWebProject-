@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import { label as statusLabel } from "../../../utils/labels";
 import { useState } from "react";
 import { ProgressBar } from "../../../components/ui/ProgressBar";
 import { MemberChipList } from "../../../components/ui/MemberChipList";
@@ -53,7 +55,7 @@ export interface WorkspaceDetailPanelProps {
 }
 
 function formatRevenue(value: number): string {
-  return `${value.toLocaleString("vi-VN")} ₫`;
+  return `${value.toLocaleString("en-US")} VND`;
 }
 
 export function WorkspaceDetailPanel({
@@ -92,7 +94,7 @@ export function WorkspaceDetailPanel({
               className={`btn btn-sm${s === task.status ? " btn-primary" : " btn-ghost"}`}
               onClick={() => task.onChangeStatus(s)}
             >
-              {s}
+              {statusLabel(s)}
             </button>
           ))}
         </div>
@@ -101,7 +103,7 @@ export function WorkspaceDetailPanel({
       {progress !== null && (
         <div className="wk-d-sec">
           <div className="wk-d-lbl">
-            Tiến độ {task ? "(checklist / việc con)" : ""} <b className="wk-d-pct">{progress}%</b>
+            {tr("Progress")}{" "}{task ? tr("(checklist / subtasks)") : ""} <b className="wk-d-pct">{progress}%</b>
           </div>
           <ProgressBar progress={progress} color={progressColor} size="big" />
           <div className="proj-stat-line">{statLine}</div>
@@ -125,14 +127,14 @@ export function WorkspaceDetailPanel({
           </div>
 
           <div className="wk-d-sec">
-            <div className="wk-d-lbl">👤 Người phụ trách (PIC)</div>
+            <div className="wk-d-lbl">{tr("Owner")}</div>
             <select
               className="ai-model-sel"
               style={{ width: "100%" }}
               value={task.picId ?? ""}
               onChange={(e) => task.onChangePic(e.target.value || null)}
             >
-              <option value="">— Chưa gán —</option>
+              <option value="">{tr("— Unassigned —")}</option>
               {task.employees.map((e) => (
                 <option key={e.id} value={e.id}>
                   {e.full_name}
@@ -145,17 +147,17 @@ export function WorkspaceDetailPanel({
           <div className="wk-d-sec">
             {task.dueLabel && (
               <div className={task.overdueDays ? "muted" : "muted"} style={{ color: task.overdueDays ? "#EF4444" : undefined, fontSize: 13, marginBottom: 8 }}>
-                📅 Hết hạn: {task.dueLabel}
-                {task.overdueDays ? ` (trễ ${task.overdueDays} ngày)` : ""}
+                {tr("Due:")}{" "}{task.dueLabel}
+                {task.overdueDays ? tr(" ({{p0}} days late)", { p0: task.overdueDays }) : ""}
               </div>
             )}
             <button type="button" className={`btn btn-sm${task.isMilestone ? " btn-primary" : " btn-ghost"}`} onClick={task.onToggleMilestone}>
-              🚩 {task.isMilestone ? "Đã đánh dấu cột mốc" : "Đánh dấu cột mốc"}
+              {task.isMilestone ? tr("Milestone") : tr("Mark as milestone")}
             </button>
           </div>
 
           <div className="wk-d-sec">
-            <div className="wk-d-lbl">🔥 Độ khó (tính điểm nỗ lực cho Hiệu suất)</div>
+            <div className="wk-d-lbl">{tr("Difficulty (effort points for Performance)")}</div>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               {Object.entries(EFFORT_LABEL).map(([pts, label]) => (
                 <button
@@ -164,14 +166,14 @@ export function WorkspaceDetailPanel({
                   className={`btn btn-sm${task.effortPoints === Number(pts) ? " btn-primary" : " btn-ghost"}`}
                   onClick={() => task.onChangeEffort(Number(pts))}
                 >
-                  {label} {pts}đ
+                  {label} {pts} pts
                 </button>
               ))}
             </div>
           </div>
 
           <div className="wk-d-sec">
-            <div className="wk-d-lbl">📝 Ghi chú (**đậm**, *nghiêng*, - danh sách, #tag)</div>
+            <div className="wk-d-lbl">{tr("Notes (**bold**, *italic*, - list, #tag)")}</div>
             {editingNotes ? (
               <>
                 <textarea
@@ -189,10 +191,10 @@ export function WorkspaceDetailPanel({
                       setEditingNotes(false);
                     }}
                   >
-                    Lưu
+                    {tr("Save")}
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => setEditingNotes(false)}>
-                    Huỷ
+                    {tr("Cancel")}
                   </Button>
                 </div>
               </>
@@ -206,7 +208,7 @@ export function WorkspaceDetailPanel({
                   setEditingNotes(true);
                 }}
               >
-                {task.notes || "Chưa có ghi chú. Bấm để thêm…"}
+                {task.notes || tr("No notes yet. Click to add…")}
               </button>
             )}
           </div>
@@ -215,7 +217,7 @@ export function WorkspaceDetailPanel({
 
       {revenue && (
         <div className="wk-d-sec">
-          <div className="wk-d-lbl">💵 Doanh thu / Giá trị hợp đồng dự án</div>
+          <div className="wk-d-lbl">{tr("Project revenue / contract value")}</div>
           <div className="proj-rev-row">
             <input
               type="text"
@@ -232,44 +234,44 @@ export function WorkspaceDetailPanel({
                 if (!Number.isNaN(parsed)) revenue.onSave(parsed);
               }}
             >
-              Lưu
+              {tr("Save")}
             </Button>
             <span className="muted proj-rev-fmt">
-              {revenue.value ? formatRevenue(revenue.value) : "Chưa nhập"}
+              {revenue.value ? formatRevenue(revenue.value) : tr("Not set")}
             </span>
           </div>
           <p className="muted" style={{ fontSize: 12, margin: "4px 0 0" }}>
-            Dùng để quy doanh thu &amp; tính đóng góp từng người ở trang Hiệu suất.
+            {tr("Used to attribute revenue and each person's contribution on the Performance page.")}
           </p>
         </div>
       )}
 
       <div className="wk-d-sec">
-        <div className="wk-d-lbl">👥 Thành viên tham gia ({members.length})</div>
+        <div className="wk-d-lbl">{tr("Members (")}{members.length})</div>
         <MemberChipList members={members} />
       </div>
 
       <div className="wk-d-sec">
         <div className="wk-d-lbl">
-          🔒 Trao đổi nội bộ <small className="muted">(chỉ nhân viên thấy)</small>
+          {tr("Internal discussion")}{" "}<small className="muted">{tr("(team only)")}</small>
         </div>
         <CommentThread
           messages={internalThread.messages}
           onSend={internalThread.onSend}
-          emptyText="Chưa có trao đổi nội bộ."
-          placeholder="Ghi chú/nội bộ…"
+          emptyText={tr("No internal messages yet.")}
+          placeholder={tr("Internal note…")}
         />
       </div>
 
       <div className="wk-d-sec">
         <div className="wk-d-lbl">
-          💬 Trao đổi với khách <small className="muted">(gắn khách hàng để chia sẻ với họ)</small>
+          {tr("Client discussion")}{" "}<small className="muted">{tr("(link a client to share it with them)")}</small>
         </div>
         <CommentThread
           messages={sharedThread.messages}
           onSend={sharedThread.onSend}
-          emptyText="Chưa có trao đổi với khách."
-          placeholder="Nội dung trao đổi với khách…"
+          emptyText={tr("No client messages yet.")}
+          placeholder={tr("Message to the client…")}
         />
       </div>
     </div>

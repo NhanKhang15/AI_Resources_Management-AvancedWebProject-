@@ -58,7 +58,7 @@ class DepartmentTreeSerializer(serializers.ModelSerializer):
         if projects_count > 0:
             parts.append(f"{projects_count} folder")
         if tasks_count > 0:
-            parts.append(f"{tasks_count} công việc")
+            parts.append(f"{tasks_count} tasks")
         return " · ".join(parts) if parts else None
 
     def get_progress_percent(self, obj):
@@ -104,8 +104,8 @@ class CompanyTreeSerializer(serializers.ModelSerializer):
         departments_count = len(departments)
         parts = []
         if sub_companies_count > 0:
-            parts.append(f"{sub_companies_count} công ty con")
+            parts.append(f"{sub_companies_count} sub-companies")
         if departments_count > 0:
-            parts.append(f"{departments_count} phòng ban")
+            parts.append(f"{departments_count} departments")
         return " · ".join(parts) if parts else None
 

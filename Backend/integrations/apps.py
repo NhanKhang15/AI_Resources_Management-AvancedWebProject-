@@ -1,6 +1,6 @@
 from django.apps import AppConfig
 
-ACTION_VERB = {'create': 'tạo', 'update': 'cập nhật', 'delete': 'xoá'}
+ACTION_VERB = {'create': 'created', 'update': 'updated', 'delete': 'deleted'}
 
 
 class IntegrationsConfig(AppConfig):
@@ -15,7 +15,7 @@ class IntegrationsConfig(AppConfig):
             from events.models import Event
             register_audit_signal(
                 Event,
-                describe=lambda i, a: f'{ACTION_VERB[a]} sự kiện: {i.title}',
+                describe=lambda i, a: f'{ACTION_VERB[a]} event: {i.title}',
             )
         except ImportError:
             pass
@@ -25,7 +25,7 @@ class IntegrationsConfig(AppConfig):
             register_audit_signal(
                 Task,
                 company_resolver=lambda i: i.project.company_id,
-                describe=lambda i, a: f'{ACTION_VERB[a]} việc: {i.name}',
+                describe=lambda i, a: f'{ACTION_VERB[a]} task: {i.name}',
             )
         except ImportError:
             pass
@@ -34,7 +34,7 @@ class IntegrationsConfig(AppConfig):
             from projects.models import Project
             register_audit_signal(
                 Project,
-                describe=lambda i, a: f'{ACTION_VERB[a]} dự án: {i.name}',
+                describe=lambda i, a: f'{ACTION_VERB[a]} project: {i.name}',
             )
         except ImportError:
             pass
@@ -43,7 +43,7 @@ class IntegrationsConfig(AppConfig):
             from proposals.models import Proposal
             register_audit_signal(
                 Proposal,
-                describe=lambda i, a: f'{ACTION_VERB[a]} đề xuất: {i.title}',
+                describe=lambda i, a: f'{ACTION_VERB[a]} proposal: {i.title}',
             )
         except ImportError:
             pass

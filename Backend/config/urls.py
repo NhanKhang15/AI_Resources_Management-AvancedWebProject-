@@ -80,6 +80,8 @@ urlpatterns = [
     path('api/scoring/levels/', scoring_views.levels_view, name='scoring_levels'),
     path('api/scoring/levels/<str:pk>/', scoring_views.level_detail_view, name='scoring_level_detail'),
     path('api/scoring/recalculate/', scoring_views.recalculate_view, name='scoring_recalculate'),
+    path('api/scoring/me/', scoring_views.my_rating_view, name='scoring_me'),
+    path('api/scoring/adjustments/', scoring_views.adjustments_view, name='scoring_adjustments'),
 
     # Mẫu việc · Lặp định kỳ · Phụ thuộc
     path('api/task-templates/', task_templates_views.task_templates_view, name='task_templates'),
@@ -171,6 +173,7 @@ urlpatterns = [
     path('api/integrations/google-drive/oauth/callback/', integrations_views.google_drive_oauth_callback_view, name='google_drive_oauth_callback'),
 
     # Trợ lý AI (chatbot + tool-calling)
+    path('api/assistant/models/', assistant_views.assistant_models_view, name='assistant_models'),
     path('api/assistant/conversations/', assistant_views.conversations_view, name='assistant_conversations'),
     path('api/assistant/conversations/<str:pk>/', assistant_views.conversation_delete_view, name='assistant_conversation_delete'),
     path('api/assistant/conversations/<str:pk>/messages/', assistant_views.conversation_messages_view, name='assistant_conversation_messages'),

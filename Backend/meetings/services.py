@@ -30,7 +30,7 @@ def summarize_transcript(transcript_id, requester_employee):
     summary = call_llm(
         messages=[{
             "role": "user",
-            "content": f"Tóm tắt ngắn gọn, gạch đầu dòng, bằng tiếng Việt:\n\n{transcript.transcript_text}",
+            "content": f"Summarise this briefly as bullet points, in English:\n\n{transcript.transcript_text}",
         }],
         company_id=transcript.company_id,
         max_tokens=800,

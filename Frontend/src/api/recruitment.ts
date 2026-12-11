@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { apiFetch } from "./client";
 
 export type CandidateStage = "applied" | "screening" | "interview" | "offer" | "hired" | "rejected";
@@ -136,7 +137,7 @@ export async function getPublicJobPosting(token: string): Promise<PublicJobPosti
   const res = await fetch(`${BASE_URL}/recruitment/public/${token}/`);
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || "Không tải được tin tuyển dụng");
+    throw new Error(err.detail || tr("Couldn't load the job post"));
   }
   return res.json();
 }
@@ -158,7 +159,7 @@ export async function applyToJobPosting(
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || "Nộp hồ sơ thất bại");
+    throw new Error(err.detail || tr("Couldn't send your application"));
   }
   return res.json();
 }

@@ -1,9 +1,11 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { HeroBanner } from "./HeroBanner/HeroBanner";
 import { ConversationBar } from "./ConversationBar";
 import { ComposerRow } from "./Composer/ComposerRow";
 import { FileChip } from "./Composer/FileChip";
+import { ModelPicker } from "./Composer/ModelPicker";
 import { ChatWindow } from "./Chat/ChatWindow";
 import { AttentionPanel } from "./AttentionPanel/AttentionPanel";
 import { Panel } from "../../components/ui/Panel";
@@ -19,8 +21,11 @@ import {
   deleteConversation,
   getMessages,
   sendMessage,
+  getAssistantModels,
   type Conversation,
   type AssistantMessage,
+  type AiModelOption,
+  type AiProvider,
 } from "../../api/assistant";
 import type { AttnCategory, AttentionItem, ChatMessage, UserProfile } from "../../types/assistant";
 
@@ -31,13 +36,13 @@ interface PendingAttachment {
 }
 
 const FEATURE_PREFILLS: Record<string, string> = {
-  assign_task: "Giao việc cho ",
-  create_meeting: "Tạo cuộc họp: ",
-  personal_reminder: "Nhắc tôi ",
-  create_report: "Tổng hợp báo cáo tiến độ công việc/dự án của tôi tuần này",
-  clevel_advisor: "Với vai trò cố vấn (CFO/CTO/CMO...), hãy phân tích giúp tôi: ",
-  today_tasks: "Hôm nay tôi cần làm gì?",
-  read_image: "Đọc nội dung/chữ viết trong ảnh tôi đính kèm (bấm 📎 để đính kèm ảnh) và tóm tắt giúp tôi.",
+  assign_task: tr("Assign a task to "),
+  create_meeting: tr("Create a meeting: "),
+  personal_reminder: tr("Remind me to "),
+  create_report: tr("Summarise the progress of my tasks and projects this week"),
+  clevel_advisor: tr("As an advisor (CFO, CTO, CMO…), analyse this for me: "),
+  today_tasks: tr("What do I need to do today?"),
+  read_image: tr("Read the text in the image I attached and summarise it for me."),
 };
 
 /**
@@ -66,6 +71,17 @@ function toChatMessage(m: AssistantMessage): ChatMessage {
   };
 }
 
+const PROVIDER_STORAGE_KEY = "assistant:provider";
+
+function loadSavedProvider(): AiProvider | null {
+  try {
+    const v = localStorage.getItem(PROVIDER_STORAGE_KEY);
+    return v === "cloud" || v === "groq" || v === "local" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
 function sortByUpdatedDesc(list: Conversation[]): Conversation[] {
   return [...list].sort((a, b) => b.updated_at.localeCompare(a.updated_at));
 }
@@ -92,6 +108,30 @@ export function AssistantWrap({ threadId, user, quote }: AssistantWrapProps) {
   const [sending, setSending] = useState(false);
   const [attentionCategories, setAttentionCategories] = useState<AttnCategory[]>([]);
   const [attentionItems, setAttentionItems] = useState<AttentionItem[]>([]);
+  const [models, setModels] = useState<AiModelOption[]>([]);
+  const [provider, setProvider] = useState<AiProvider>("cloud");
+
+  useEffect(() => {
+    getAssistantModels()
+      .then((res) => {
+        setModels(res.models);
+        const saved = loadSavedProvider();
+        const savedAvailable = res.models.some((m) => m.id === saved && m.available);
+        setProvider(saved && savedAvailable ? saved : res.default);
+      })
+      .catch(() => {
+        // Không lấy được danh sách model -> ẩn nút chọn, backend dùng model mặc định.
+      });
+  }, []);
+
+  function handleChangeProvider(next: AiProvider) {
+    setProvider(next);
+    try {
+      localStorage.setItem(PROVIDER_STORAGE_KEY, next);
+    } catch {
+      // Trình duyệt chặn localStorage: vẫn dùng lựa chọn trong phiên hiện tại.
+    }
+  }
 
   const loadAttentionData = useCallback(async () => {
     if (!companyId) return;
@@ -111,12 +151,12 @@ export function AssistantWrap({ threadId, user, quote }: AssistantWrapProps) {
         id: t.id,
         category: "late",
         title: t.name,
-        meta: t.due_date ? `Trễ ${daysLate(t.due_date)} ngày` : "Trễ hạn",
+        meta: t.due_date ? tr("{{p0}} days late", { p0: daysLate(t.due_date) }) : tr("Overdue"),
       }));
 
       const categories: AttnCategory[] = [];
-      if (approveItems.length) categories.push({ key: "approve", label: "🖐️ Chờ duyệt", count: approveItems.length });
-      if (lateItems.length) categories.push({ key: "late", label: "🔥 Trễ / vướng", count: lateItems.length });
+      if (approveItems.length) categories.push({ key: "approve", label: tr("Awaiting approval"), count: approveItems.length });
+      if (lateItems.length) categories.push({ key: "late", label: tr("Late or blocked"), count: lateItems.length });
 
       setAttentionCategories(categories);
       setAttentionItems([...approveItems, ...lateItems]);
@@ -139,9 +179,9 @@ export function AssistantWrap({ threadId, user, quote }: AssistantWrapProps) {
             .map((c) => (c.key === "approve" ? { ...c, count: c.count - 1 } : c))
             .filter((c) => c.count > 0)
         );
-        showToast(action === "primary" ? `Đã duyệt: ${item.title}` : `Đã từ chối: ${item.title}`, action === "primary" ? "success" : "default");
+        showToast(action === "primary" ? tr("Approved: {{p0}}", { p0: item.title }) : tr("Rejected: {{p0}}", { p0: item.title }), action === "primary" ? "success" : "default");
       } catch (err) {
-        showToast(err instanceof Error ? err.message : "Không xử lý được đề xuất", "danger");
+        showToast(err instanceof Error ? err.message : tr("Couldn't process the proposal"), "danger");
       }
       return;
     }
@@ -152,9 +192,9 @@ export function AssistantWrap({ threadId, user, quote }: AssistantWrapProps) {
     }
     try {
       await remindTask(item.id);
-      showToast(`Đã gửi nhắc hẹn: ${item.title}`, "success");
+      showToast(tr("Reminder sent: {{p0}}", { p0: item.title }), "success");
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Không gửi được nhắc hẹn", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't send the reminder"), "danger");
     }
   }
 
@@ -163,9 +203,9 @@ export function AssistantWrap({ threadId, user, quote }: AssistantWrapProps) {
       const uploaded = await uploadFile(file);
       await updateMyAvatar(uploaded.url);
       await refetch();
-      showToast("Đã cập nhật ảnh đại diện", "success");
+      showToast(tr("Profile photo updated"), "success");
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Đổi ảnh đại diện thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't change the profile photo"), "danger");
     }
   }
 
@@ -175,7 +215,7 @@ export function AssistantWrap({ threadId, user, quote }: AssistantWrapProps) {
       const res = await uploadFile(file);
       setAttachedFile({ name: res.name || file.name, url: res.url, uploading: false });
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Tải file lên thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Upload failed"), "danger");
       setAttachedFile(null);
     }
   }
@@ -187,7 +227,7 @@ export function AssistantWrap({ threadId, user, quote }: AssistantWrapProps) {
     if (!companyId) return;
     listConversations(companyId)
       .then((convos) => setConversations(convos))
-      .catch(() => showToast("Không tải được danh sách cuộc trò chuyện", "danger"));
+      .catch(() => showToast(tr("Couldn't load conversations"), "danger"));
   }, [companyId, showToast]);
 
   useEffect(() => {
@@ -197,7 +237,7 @@ export function AssistantWrap({ threadId, user, quote }: AssistantWrapProps) {
     }
     getMessages(activeConversationId)
       .then((msgs) => setMessages(msgs.map(toChatMessage)))
-      .catch(() => showToast("Không tải được lịch sử hội thoại", "danger"));
+      .catch(() => showToast(tr("Couldn't load the conversation history"), "danger"));
   }, [activeConversationId, showToast]);
 
   const handleNewConversation = useCallback(async () => {
@@ -207,7 +247,7 @@ export function AssistantWrap({ threadId, user, quote }: AssistantWrapProps) {
       setConversations((prev) => sortByUpdatedDesc([convo, ...prev]));
       setActiveConversationId(convo.id);
     } catch {
-      showToast("Không tạo được cuộc trò chuyện mới", "danger");
+      showToast(tr("Couldn't start a new conversation"), "danger");
     }
   }, [companyId, showToast]);
 
@@ -223,7 +263,7 @@ export function AssistantWrap({ threadId, user, quote }: AssistantWrapProps) {
           });
         }
       } catch {
-        showToast("Không xoá được cuộc trò chuyện", "danger");
+        showToast(tr("Couldn't delete the conversation"), "danger");
       }
     },
     [activeConversationId, conversations, showToast]
@@ -247,7 +287,7 @@ export function AssistantWrap({ threadId, user, quote }: AssistantWrapProps) {
         setActiveConversationId(convo.id);
         convoId = convo.id;
       } catch {
-        showToast("Không tạo được cuộc trò chuyện mới", "danger");
+        showToast(tr("Couldn't start a new conversation"), "danger");
         return;
       }
     }
@@ -263,11 +303,11 @@ export function AssistantWrap({ threadId, user, quote }: AssistantWrapProps) {
     setMessages((prev) => [...prev, userMsg]);
     setSending(true);
     try {
-      const res = await sendMessage(convoId, content, attachment);
+      const res = await sendMessage(convoId, content, attachment, models.length ? provider : undefined);
       setMessages((prev) => [...prev, toChatMessage(res.message)]);
       setConversations((prev) => sortByUpdatedDesc(prev.map((c) => (c.id === res.conversation.id ? res.conversation : c))));
     } catch (err) {
-      const detail = err instanceof Error ? err.message : "Đã có lỗi xảy ra";
+      const detail = err instanceof Error ? err.message : tr("Something went wrong");
       setMessages((prev) => [
         ...prev,
         { id: crypto.randomUUID(), role: "assistant", content: `⚠️ ${detail}`, createdAt: new Date().toISOString() },
@@ -308,9 +348,10 @@ export function AssistantWrap({ threadId, user, quote }: AssistantWrapProps) {
           />
 
           <div className="composer-dock">
+            <ModelPicker models={models} value={provider} onChange={handleChangeProvider} disabled={sending} />
             {attachedFile && (
               <FileChip
-                fileName={attachedFile.uploading ? `${attachedFile.name} (đang tải lên…)` : attachedFile.name}
+                fileName={attachedFile.uploading ? tr("{{p0}} (uploading…)", { p0: attachedFile.name }) : attachedFile.name}
                 onRemove={() => setAttachedFile(null)}
               />
             )}
@@ -320,14 +361,14 @@ export function AssistantWrap({ threadId, user, quote }: AssistantWrapProps) {
               onSend={() => handleSend()}
               onAttachFile={handleAttachFile}
               onSelectFeature={(opt) => setChatValue(FEATURE_PREFILLS[opt.id] ?? "")}
-              onSearchClick={() => showToast("Tìm kiếm đang được phát triển", "default")}
+              onSearchClick={() => showToast(tr("Search is coming soon"), "default")}
               disabled={sending || attachedFile?.uploading}
               canSend={Boolean(attachedFile?.url)}
             />
           </div>
         </>
       ) : (
-        <Panel style={{ marginTop: 20 }}>Bạn chưa thuộc công ty nào nên chưa thể dùng Trợ lý AI.</Panel>
+        <Panel style={{ marginTop: 20 }}>{tr("You're not part of a company yet, so the AI assistant isn't available.")}</Panel>
       )}
     </div>
   );

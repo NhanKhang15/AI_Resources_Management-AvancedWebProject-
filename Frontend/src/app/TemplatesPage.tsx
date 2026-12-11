@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState, useEffect, type FormEvent } from "react";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Panel } from "../components/ui/Panel";
@@ -74,7 +75,7 @@ export function TemplatesPage() {
         setRecurringList(recur);
         setDepList(deps);
       })
-      .catch(() => showToast("Không tải được dữ liệu mẫu việc", "danger"));
+      .catch(() => showToast(tr("Couldn't load templates"), "danger"));
   }, [companyId, showToast]);
 
   // Handle Save Template
@@ -82,7 +83,7 @@ export function TemplatesPage() {
     e.preventDefault();
     if (!companyId) return;
     if (!tplName.trim()) {
-      showToast("Vui lòng nhập tên mẫu.", "default");
+      showToast(tr("Enter a template name."), "default");
       return;
     }
 
@@ -103,29 +104,29 @@ export function TemplatesPage() {
         setTplEstHours(0);
         setTplSubtasks("");
         setIsFormOpen(false);
-        showToast("Đã lưu mẫu công việc mới", "success");
+        showToast(tr("Template saved"), "success");
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : "Lưu mẫu thất bại", "danger"));
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't save the template"), "danger"));
   }
 
   function handleDeleteTemplate(id: string) {
     deleteTaskTemplate(id)
       .then(() => {
         setTemplates((prev) => prev.filter((t) => t.id !== id));
-        showToast("Đã xóa mẫu", "default");
+        showToast(tr("Template deleted"), "default");
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : "Xóa mẫu thất bại", "danger"));
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't delete the template"), "danger"));
   }
 
   // Handle Recurring Task
   function handleAddRecurring(e: FormEvent) {
     e.preventDefault();
     if (!recurTaskId || !companyId) {
-      showToast("Vui lòng chọn việc cần lặp", "default");
+      showToast(tr("Choose the task to repeat"), "default");
       return;
     }
     if (!recurCycle) {
-      showToast("Vui lòng chọn chu kỳ lặp", "default");
+      showToast(tr("Choose how often it repeats"), "default");
       return;
     }
     createRecurringTask(companyId, { task_id: recurTaskId, recurrence: recurCycle, recur_until: recurUntil || null })
@@ -134,29 +135,29 @@ export function TemplatesPage() {
         setRecurTaskId("");
         setRecurCycle("");
         setRecurUntil("");
-        showToast("Đã thiết lập lặp định kỳ", "success");
+        showToast(tr("Recurrence set"), "success");
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : "Đặt lặp thất bại", "danger"));
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't set the recurrence"), "danger"));
   }
 
   function handleDeleteRecurring(id: string) {
     deleteRecurringTask(id)
       .then(() => {
         setRecurringList((prev) => prev.filter((r) => r.id !== id));
-        showToast("Đã hủy đặt lặp", "default");
+        showToast(tr("Recurrence removed"), "default");
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : "Hủy lặp thất bại", "danger"));
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't remove the recurrence"), "danger"));
   }
 
   // Handle Dependency
   function handleAddDependency(e: FormEvent) {
     e.preventDefault();
     if (!depTaskId || !depDependsOnId || !companyId) {
-      showToast("Vui lòng chọn đủ 2 công việc phụ thuộc", "default");
+      showToast(tr("Choose both tasks"), "default");
       return;
     }
     if (depTaskId === depDependsOnId) {
-      showToast("Một việc không thể tự phụ thuộc vào chính nó", "default");
+      showToast(tr("A task can't depend on itself"), "default");
       return;
     }
     createTaskDependency(companyId, { task_id: depTaskId, depends_on_id: depDependsOnId })
@@ -164,35 +165,35 @@ export function TemplatesPage() {
         setDepList((prev) => [...prev, item]);
         setDepTaskId("");
         setDepDependsOnId("");
-        showToast("Đã khai báo phụ thuộc công việc", "success");
+        showToast(tr("Dependency added"), "success");
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : "Khai báo phụ thuộc thất bại", "danger"));
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't add the dependency"), "danger"));
   }
 
   function handleDeleteDependency(id: string) {
     deleteTaskDependency(id)
       .then(() => {
         setDepList((prev) => prev.filter((d) => d.id !== id));
-        showToast("Đã xóa phụ thuộc", "default");
+        showToast(tr("Dependency removed"), "default");
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : "Xóa phụ thuộc thất bại", "danger"));
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't remove the dependency"), "danger"));
   }
 
   return (
     <AppShellPage initialNavId="templates">
       <div className="page-head">
-        <h1>🧩 Mẫu việc · Lặp lịch · Phụ thuộc</h1>
+        <h1>{tr("Templates, recurrence & dependencies")}</h1>
         <p className="page-sub">
-          Chuẩn hoá quy trình lặp lại: tạo việc từ <b>mẫu</b> (kèm subtask), đặt việc <b>lặp định kỳ</b>, và khai báo <b>phụ thuộc</b> giữa các việc.
+          {tr("Standardise repeat work: create tasks from")}{" "}<b>templates</b> {tr("(with subtasks), set tasks to")}{" "}<b>recur</b>{tr(", and declare")}{" "}<b>dependencies</b> {tr("between tasks.")}
         </p>
       </div>
 
       {/* Panel 1: Mẫu công việc */}
       <Panel>
-        <div className="panel-h">📋 Mẫu công việc</div>
+        <div className="panel-h">{tr("Task templates")}</div>
         {templates.length === 0 ? (
           <p className="muted" style={{ fontSize: 13 }}>
-            Chưa có mẫu nào. Tạo mẫu bên dưới để tái sử dụng cho các quy trình lặp lại (onboarding, làm nội dung, xuất hoá đơn…).
+            {tr("No templates yet. Create one below to reuse for repeat processes (onboarding, content, invoicing…).")}
           </p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 14 }}>
@@ -212,11 +213,11 @@ export function TemplatesPage() {
                 <div>
                   <div style={{ fontWeight: 600, fontSize: 14 }}>{tpl.name}</div>
                   <div style={{ fontSize: 12, color: "var(--muted)" }}>
-                    {tpl.title} • {tpl.subtasks.length} subtasks • {tpl.est_hours}h
+                    {tpl.title} • {tpl.subtasks.length} {tr("subtasks •")}{" "}{tpl.est_hours}h
                   </div>
                 </div>
                 <Button size="sm" variant="ghost" onClick={() => handleDeleteTemplate(tpl.id)}>
-                  Xóa
+                  {tr("Delete")}
                 </Button>
               </div>
             ))}
@@ -232,48 +233,48 @@ export function TemplatesPage() {
               setIsFormOpen(!isFormOpen);
             }}
           >
-            ➕ Tạo mẫu mới
+            {tr("New template")}
           </summary>
           {isFormOpen && (
             <form onSubmit={handleCreateTemplate} className="settings-form" style={{ maxWidth: 640, marginTop: 10 }}>
               <label>
-                Tên mẫu <span className="text-red-500">*</span>
+                {tr("Template name")}{" "}<span className="text-red-500">*</span>
                 <input
                   type="text"
-                  placeholder="VD: Quy trình viết bài blog"
+                  placeholder={tr("e.g. Blog post workflow")}
                   value={tplName}
                   onChange={(e) => setTplName(e.target.value)}
                 />
               </label>
               <label>
-                Tiêu đề việc tạo ra
+                {tr("Title of the created task")}
                 <input
                   type="text"
-                  placeholder="VD: Viết & xuất bản 1 bài blog"
+                  placeholder={tr("e.g. Write and publish a blog post")}
                   value={tplTitle}
                   onChange={(e) => setTplTitle(e.target.value)}
                 />
               </label>
               <label>
-                Mô tả
+                {tr("Description")}
                 <input
                   type="text"
-                  placeholder="Ghi chú cho người thực hiện…"
+                  placeholder={tr("Notes for the assignee…")}
                   value={tplDesc}
                   onChange={(e) => setTplDesc(e.target.value)}
                 />
               </label>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                 <label style={{ flex: 1, minWidth: 150 }}>
-                  Ưu tiên
+                  {tr("Priority")}
                   <select value={tplPriority} onChange={(e) => setTplPriority(e.target.value as any)}>
-                    <option value="low">Thấp</option>
-                    <option value="med">Trung bình</option>
-                    <option value="high">Cao</option>
+                    <option value="low">{tr("Low")}</option>
+                    <option value="med">{tr("Medium")}</option>
+                    <option value="high">{tr("High")}</option>
                   </select>
                 </label>
                 <label style={{ flex: 1, minWidth: 150 }}>
-                  Ước lượng (giờ)
+                  {tr("Estimate (hours)")}
                   <input
                     type="number"
                     step={0.5}
@@ -284,16 +285,16 @@ export function TemplatesPage() {
                 </label>
               </div>
               <label>
-                Subtask (mỗi dòng 1 việc con)
+                {tr("Subtasks (one per line)")}
                 <textarea
                   rows={4}
-                  placeholder={`Nghiên cứu chủ đề\nViết bản nháp\nBiên tập & SEO\nXuất bản`}
+                  placeholder={tr("Research the topic\nWrite a draft\nEdit and SEO\nPublish")}
                   value={tplSubtasks}
                   onChange={(e) => setTplSubtasks(e.target.value)}
                 />
               </label>
               <Button variant="primary" type="submit" style={{ alignSelf: "flex-start" }}>
-                💾 Lưu mẫu
+                {tr("Save template")}
               </Button>
             </form>
           )}
@@ -303,20 +304,20 @@ export function TemplatesPage() {
       {/* Panel 2: Việc lặp định kỳ */}
       <Panel>
         <div className="panel-h">
-          🔁 Việc lặp định kỳ{" "}
+          {tr("Recurring tasks")}{" "}
           <small className="muted" style={{ fontWeight: 400, fontSize: 13 }}>
-            (khi đánh dấu hoàn thành, hệ thống tự tạo lần kế tiếp với hạn dời theo chu kỳ)
+            {tr("(when a task is marked done, the next one is created automatically with its due date moved forward)")}
           </small>
         </div>
         <form onSubmit={handleAddRecurring} style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-end", marginBottom: 12 }}>
           <label style={{ flex: 2, minWidth: 220, fontSize: 12, display: "flex", flexDirection: "column", gap: 4 }}>
-            Chọn việc
+            {tr("Task")}
             <select
               value={recurTaskId}
               onChange={(e) => setRecurTaskId(e.target.value)}
               style={{ width: "100%", padding: "6px 8px", border: "1px solid var(--line)", borderRadius: 8, fontSize: 13 }}
             >
-              <option value="">— Việc —</option>
+              <option value="">{tr("— Task —")}</option>
               {tasks.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name}
@@ -325,20 +326,20 @@ export function TemplatesPage() {
             </select>
           </label>
           <label style={{ fontSize: 12, display: "flex", flexDirection: "column", gap: 4 }}>
-            Chu kỳ
+            {tr("Repeats")}
             <select
               value={recurCycle}
               onChange={(e) => setRecurCycle(e.target.value as any)}
               style={{ padding: "6px 8px", border: "1px solid var(--line)", borderRadius: 8, fontSize: 13 }}
             >
-              <option value="">Tắt lặp</option>
-              <option value="daily">Hằng ngày</option>
-              <option value="weekly">Hằng tuần</option>
-              <option value="monthly">Hằng tháng</option>
+              <option value="">{tr("Don't repeat")}</option>
+              <option value="daily">{tr("Daily")}</option>
+              <option value="weekly">{tr("Weekly")}</option>
+              <option value="monthly">{tr("Monthly")}</option>
             </select>
           </label>
           <label style={{ fontSize: 12, display: "flex", flexDirection: "column", gap: 4 }}>
-            Lặp đến (tuỳ chọn)
+            {tr("Until (optional)")}
             <input
               type="date"
               value={recurUntil}
@@ -347,13 +348,13 @@ export function TemplatesPage() {
             />
           </label>
           <Button variant="primary" size="sm" type="submit">
-            Đặt lặp
+            {tr("Set recurrence")}
           </Button>
         </form>
 
         {recurringList.length === 0 ? (
           <p className="muted" style={{ fontSize: 13 }}>
-            Chưa có việc lặp nào.
+            {tr("No recurring tasks yet.")}
           </p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
@@ -371,14 +372,14 @@ export function TemplatesPage() {
                 }}
               >
                 <div>
-                  <b>{item.task_title}</b> • Chu kỳ:{" "}
-                  <span className="text-indigo-600 font-medium">
-                    {item.recurrence === "daily" ? "Hằng ngày" : item.recurrence === "weekly" ? "Hằng tuần" : "Hằng tháng"}
+                  <b>{item.task_title}</b> {tr("• Repeats:")}{" "}
+                  <span style={{ color: "var(--green-700)", fontWeight: 600 }}>
+                    {item.recurrence === "daily" ? tr("Daily") : item.recurrence === "weekly" ? tr("Weekly") : tr("Monthly")}
                   </span>
-                  {item.recur_until ? ` (đến ${item.recur_until})` : ""}
+                  {item.recur_until ? tr(" (until {{p0}})", { p0: item.recur_until }) : ""}
                 </div>
                 <Button size="sm" variant="ghost" onClick={() => handleDeleteRecurring(item.id)}>
-                  Xóa
+                  {tr("Delete")}
                 </Button>
               </div>
             ))}
@@ -389,20 +390,20 @@ export function TemplatesPage() {
       {/* Panel 3: Phụ thuộc giữa các việc */}
       <Panel>
         <div className="panel-h">
-          🔗 Phụ thuộc giữa các việc{" "}
+          {tr("Task dependencies")}{" "}
           <small className="muted" style={{ fontWeight: 400, fontSize: 13 }}>
-            (việc bị chặn không thể chuyển sang "Đang làm"/"Xong" cho tới khi việc phụ thuộc hoàn thành)
+            {tr("(a blocked task can't move to \"In progress\" or \"Done\" until the task it depends on is finished)")}
           </small>
         </div>
         <form onSubmit={handleAddDependency} style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-end", marginBottom: 12 }}>
           <label style={{ flex: 1, minWidth: 220, fontSize: 12, display: "flex", flexDirection: "column", gap: 4 }}>
-            Việc
+            {tr("Task")}
             <select
               value={depTaskId}
               onChange={(e) => setDepTaskId(e.target.value)}
               style={{ width: "100%", padding: "6px 8px", border: "1px solid var(--line)", borderRadius: 8, fontSize: 13 }}
             >
-              <option value="">— Việc bị phụ thuộc —</option>
+              <option value="">{tr("— Blocked task —")}</option>
               {tasks.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name}
@@ -411,16 +412,16 @@ export function TemplatesPage() {
             </select>
           </label>
           <span className="muted" style={{ alignSelf: "center", fontSize: 13, marginBottom: 6 }}>
-            phụ thuộc vào →
+            {tr("depends on →")}
           </span>
           <label style={{ flex: 1, minWidth: 220, fontSize: 12, display: "flex", flexDirection: "column", gap: 4 }}>
-            Phải xong trước
+            {tr("Must finish first")}
             <select
               value={depDependsOnId}
               onChange={(e) => setDepDependsOnId(e.target.value)}
               style={{ width: "100%", padding: "6px 8px", border: "1px solid var(--line)", borderRadius: 8, fontSize: 13 }}
             >
-              <option value="">— Việc chặn —</option>
+              <option value="">{tr("— Blocking task —")}</option>
               {tasks.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name}
@@ -429,13 +430,13 @@ export function TemplatesPage() {
             </select>
           </label>
           <Button variant="primary" size="sm" type="submit">
-            🔗 Thêm phụ thuộc
+            {tr("Add dependency")}
           </Button>
         </form>
 
         {depList.length === 0 ? (
           <p className="muted" style={{ fontSize: 13 }}>
-            Chưa khai báo phụ thuộc nào.
+            {tr("No dependencies yet.")}
           </p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
@@ -453,10 +454,10 @@ export function TemplatesPage() {
                 }}
               >
                 <div>
-                  <b>{dep.task_title}</b> <span className="muted">phụ thuộc vào →</span> <b>{dep.depends_on_title}</b>
+                  <b>{dep.task_title}</b> <span className="muted">{tr("depends on →")}</span> <b>{dep.depends_on_title}</b>
                 </div>
                 <Button size="sm" variant="ghost" onClick={() => handleDeleteDependency(dep.id)}>
-                  Xóa
+                  {tr("Delete")}
                 </Button>
               </div>
             ))}

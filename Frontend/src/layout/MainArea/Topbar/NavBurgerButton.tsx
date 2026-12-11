@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 /**
  * NavBurgerButton
  * Nút ☰ mở sidebar trên mobile.
@@ -10,7 +11,7 @@ export interface NavBurgerButtonProps {
 
 export function NavBurgerButton({ onClick }: NavBurgerButtonProps) {
   return (
-    <button type="button" className="nav-burger" aria-label="Menu" onClick={onClick}>
+    <button type="button" className="nav-burger" aria-label={tr("Menu")} onClick={onClick}>
       ☰
     </button>
   );

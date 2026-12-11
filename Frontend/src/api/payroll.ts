@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { apiFetch } from "./client";
 
 export type PayslipStatus = "pending" | "approved" | "rejected";
@@ -76,8 +77,8 @@ export function formatVnd(amount: number): string {
   const trim = (n: number) => Number(n.toFixed(1)).toString().replace(".", ",");
   const sign = amount < 0 ? "-" : "";
   const abs = Math.abs(amount);
-  if (abs >= 1_000_000_000) return `${sign}${trim(abs / 1_000_000_000)} tỷ`;
-  if (abs >= 1_000_000) return `${sign}${trim(abs / 1_000_000)} triệu`;
-  if (abs >= 1_000) return `${sign}${trim(abs / 1_000)} nghìn`;
-  return `${sign}${abs.toLocaleString("vi-VN")} đ`;
+  if (abs >= 1_000_000_000) return tr("{{p0}}{{p1}}B VND", { p0: sign, p1: trim(abs / 1_000_000_000) });
+  if (abs >= 1_000_000) return tr("{{p0}}{{p1}}M VND", { p0: sign, p1: trim(abs / 1_000_000) });
+  if (abs >= 1_000) return tr("{{p0}}{{p1}}K VND", { p0: sign, p1: trim(abs / 1_000) });
+  return `${sign}${abs.toLocaleString("en-US")} VND`;
 }

@@ -42,14 +42,14 @@ def _serialize_objective(o):
 def objectives_view(request):
     company_id = request.query_params.get('company_id') or request.data.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     if request.method == 'POST':
         data = request.data
         title = (data.get('title') or '').strip()
         period = (data.get('period') or '').strip()
         if not title or not period:
-            return Response({'detail': 'Thiếu tên mục tiêu hoặc kỳ'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'Objective and period are required'}, status=status.HTTP_400_BAD_REQUEST)
 
         department = Department.objects.filter(id=data.get('department_id')).first() if data.get('department_id') else None
         owner = Employee.objects.filter(id=data.get('owner_id')).first() if data.get('owner_id') else None
@@ -79,7 +79,7 @@ def objective_detail_view(request, pk):
     try:
         objective = Objective.objects.select_related('department', 'owner').prefetch_related('key_results').get(id=pk)
     except Objective.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy mục tiêu'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Objective not found'}, status=status.HTTP_404_NOT_FOUND)
 
     if request.method == 'GET':
         return Response(_serialize_objective(objective))
@@ -110,11 +110,11 @@ def key_results_view(request, pk):
     try:
         objective = Objective.objects.get(id=pk)
     except Objective.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy mục tiêu'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Objective not found'}, status=status.HTTP_404_NOT_FOUND)
 
     title = (request.data.get('title') or '').strip()
     if not title:
-        return Response({'detail': 'Thiếu tên kết quả then chốt'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'Key result name is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     kr = KeyResult.objects.create(
         objective=objective,
@@ -132,7 +132,7 @@ def key_result_detail_view(request, pk):
     try:
         kr = KeyResult.objects.select_related('objective').get(id=pk)
     except KeyResult.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy kết quả then chốt'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Key result not found'}, status=status.HTTP_404_NOT_FOUND)
 
     objective = kr.objective
     if request.method == 'DELETE':

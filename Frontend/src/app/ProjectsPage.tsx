@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import { ViewMode } from "gantt-task-react";
 import { AppShellPage } from "../layout/AppShellPage";
@@ -42,7 +43,7 @@ export function ProjectsPage() {
         setCompanies(list);
         setCompanyId((prev) => prev || list[0]?.id || "");
       })
-      .catch(() => showToast("Không tải được danh sách công ty", "danger"));
+      .catch(() => showToast(tr("Couldn't load companies"), "danger"));
   }, [showToast]);
 
   function handleChangeCompany(id: string) {
@@ -63,7 +64,7 @@ export function ProjectsPage() {
         setEmployees(emps);
         setSelectedProjectId((prev) => (nodes.some((p) => p.id === prev) ? prev : (nodes[0]?.id ?? "")));
       })
-      .catch(() => showToast("Không tải được dữ liệu dự án", "danger"))
+      .catch(() => showToast(tr("Couldn't load projects"), "danger"))
       .finally(() => setLoading(false));
   }
 
@@ -72,10 +73,10 @@ export function ProjectsPage() {
   async function handleCreateProject(name: string) {
     try {
       await createProject({ company_id: companyId, name });
-      showToast("Đã tạo dự án", "success");
+      showToast(tr("Project created"), "success");
       refetch();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Không tạo được dự án", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't create the project"), "danger");
     }
   }
 
@@ -83,10 +84,10 @@ export function ProjectsPage() {
     try {
       if (parentId) await createTask({ parent_id: parentId, name });
       else await createTask({ project_id: projectId, name });
-      showToast("Đã tạo công việc", "success");
+      showToast(tr("Task created"), "success");
       refetch();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Không tạo được công việc", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't create the task"), "danger");
     }
   }
 
@@ -109,7 +110,7 @@ export function ProjectsPage() {
       setProjects((prev) => replaceTaskInProjects(prev, updated));
     } catch (err) {
       setProjects(snapshot);
-      showToast(err instanceof Error ? err.message : "Cập nhật thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't save the change"), "danger");
     }
   }
 
@@ -128,17 +129,17 @@ export function ProjectsPage() {
   return (
     <AppShellPage initialNavId="projects">
       <div className="page-head">
-        <h1>Dự án</h1>
+        <h1>{tr("Projects")}</h1>
         <ProjectViewTabs view={view} onChangeView={setView} />
       </div>
 
       <CompanySelector companies={companies} selectedId={companyId} onChange={handleChangeCompany} />
 
       {!companyId ? (
-        <Panel>Bạn chưa thuộc công ty nào.</Panel>
+        <Panel>{tr("You're not part of a company yet.")}</Panel>
       ) : loading ? (
         <div style={{ padding: 24, textAlign: "center", color: "var(--muted)", fontSize: 14 }}>
-          Đang tải dữ liệu từ máy chủ...
+          {tr("Loading…")}
         </div>
       ) : (
         <>
@@ -160,14 +161,14 @@ export function ProjectsPage() {
           {/* Mindmap/Timeline: toàn bộ dự án của công ty trong 1 sơ đồ/bảng, không cần chọn từng dự án. */}
           {view === "mindmap" &&
             (projects.length === 0 ? (
-              <Panel>Công ty chưa có dự án nào.</Panel>
+              <Panel>{tr("This company has no projects yet.")}</Panel>
             ) : (
               <ProjectMindmap companyName={selectedCompanyName} projects={projects} onSelectTask={handleSelectTask} />
             ))}
 
           {view === "timeline" &&
             (projects.length === 0 ? (
-              <Panel>Công ty chưa có dự án nào.</Panel>
+              <Panel>{tr("This company has no projects yet.")}</Panel>
             ) : (
               <ProjectTimeline projects={projects} onSelectTask={handleSelectTask} />
             ))}
@@ -175,7 +176,7 @@ export function ProjectsPage() {
           {(view === "kanban" || view === "roadmap" || view === "list") && (
             <>
               {projects.length === 0 ? (
-                <Panel>Công ty chưa có dự án nào.</Panel>
+                <Panel>{tr("This company has no projects yet.")}</Panel>
               ) : (
                 <>
                   <ProjectSelector projects={projects} selectedId={selectedProject?.id ?? ""} onChange={setSelectedProjectId} />

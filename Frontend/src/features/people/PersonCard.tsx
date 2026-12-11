@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { Person } from "../../types/people";
 import type { ReactionType } from "../../api/employees";
 import { Avatar } from "../../components/ui/Avatar";
@@ -42,7 +43,7 @@ export function PersonCard({ person, isSelf, onBookMeeting, onReact }: PersonCar
           </InfoRow>
         ) : null}
         {person.phone ? (
-          <InfoRow label="📞 SĐT">
+          <InfoRow label={tr("Phone")}>
             <a href={`tel:${person.phone}`}>{person.phone}</a>
           </InfoRow>
         ) : null}
@@ -53,7 +54,7 @@ export function PersonCard({ person, isSelf, onBookMeeting, onReact }: PersonCar
             </a>
           </InfoRow>
         ) : null}
-        <InfoRow label="👔 Cấp trên">
+        <InfoRow label={tr("Reports to")}>
           {person.managerName ? (
             <>
               {person.managerName} {person.managerTitle ? <small>({person.managerTitle})</small> : null}
@@ -62,12 +63,12 @@ export function PersonCard({ person, isSelf, onBookMeeting, onReact }: PersonCar
             "—"
           )}
         </InfoRow>
-        <InfoRow label="👥 Quản lý">{person.directReportsCount ? `${person.directReportsCount} người` : "—"}</InfoRow>
+        <InfoRow label={tr("Direct reports")}>{person.directReportsCount ? tr("{{p0}} people", { p0: person.directReportsCount }) : "—"}</InfoRow>
       </div>
 
       <div className="person-foot">
-        <span title="Đánh giá">★ {person.rating.toFixed(1)}</span>
-        <span title="Điểm">Lv{person.level}</span>
+        <span title={tr("Rating")}>★ {person.rating.toFixed(1)}</span>
+        <span title={tr("Points")}>Lv{person.level}</span>
       </div>
 
       {isSelf ? null : (
@@ -82,7 +83,7 @@ export function PersonCard({ person, isSelf, onBookMeeting, onReact }: PersonCar
           </div>
 
           <Button variant="ghost" size="sm" onClick={() => onBookMeeting(person)}>
-            📅 Đặt lịch họp
+            {tr("Book a meeting")}
           </Button>
         </>
       )}

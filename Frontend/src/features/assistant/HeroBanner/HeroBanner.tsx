@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useRef, useState } from "react";
 import { HeroBgPickerButton } from "./HeroBgPickerButton";
 import { HeroBgPicker, BG_PRESETS } from "./HeroBgPicker";
@@ -37,9 +38,9 @@ export function HeroBanner({ user, greeting, pendingTasksCount, quote, onChangeA
         anchorRef={bgBtnRef}
         onSelectPreset={(preset) => {
           setBackground(preset.background);
-          showToast(`Đã đổi nền: ${preset.label}`, "success");
+          showToast(tr("Background changed: {{p0}}", { p0: preset.label }), "success");
         }}
-        onUploadClick={() => showToast("Tính năng tải ảnh nền đang được phát triển", "default")}
+        onUploadClick={() => showToast(tr("Uploading a background is coming soon"), "default")}
       />
       <HeroInner
         avatar={{

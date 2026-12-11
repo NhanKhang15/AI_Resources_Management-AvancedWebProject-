@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Panel } from "../components/ui/Panel";
@@ -45,7 +46,7 @@ export function DocumentsPage() {
     setLoading(true);
     getEmployeeDocuments(companyId, selectedEmp)
       .then(setDocs)
-      .catch(() => showToast("Không tải được văn bản", "danger"))
+      .catch(() => showToast(tr("Couldn't load documents"), "danger"))
       .finally(() => setLoading(false));
   }, [companyId, selectedEmp, showToast]);
 
@@ -53,7 +54,7 @@ export function DocumentsPage() {
     e.preventDefault();
     if (!companyId || !targetEmp) return;
     if (!title.trim()) {
-      showToast("Vui lòng nhập tiêu đề văn bản.", "default");
+      showToast(tr("Enter a document title."), "default");
       return;
     }
     setUploading(true);
@@ -74,9 +75,9 @@ export function DocumentsPage() {
       setTitle("");
       setNote("");
       if (fileRef.current) fileRef.current.value = "";
-      showToast("Đã lưu và đính kèm văn bản thành công", "success");
+      showToast(tr("Document saved"), "success");
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Lưu văn bản thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't save the document"), "danger");
     } finally {
       setUploading(false);
     }
@@ -85,18 +86,18 @@ export function DocumentsPage() {
   return (
     <AppShellPage initialNavId="documents">
       <div className="page-head">
-        <h1>📂 Văn bản của tôi</h1>
+        <h1>{tr("My documents")}</h1>
         <p className="page-sub">
-          Tất cả văn bản liên quan đến bạn — hợp đồng, quyết định bổ nhiệm, khen thưởng, kỷ luật…
+          {tr("Every document about you: contracts, appointment decisions, awards, disciplinary records…")}
         </p>
       </div>
 
       {isManager && (
         <Panel>
-          <div className="panel-h">🔎 Xem hồ sơ nhân viên</div>
+          <div className="panel-h">{tr("View an employee's documents")}</div>
           <form className="settings-form" style={{ maxWidth: 420 }} onSubmit={(e) => e.preventDefault()}>
             <label>
-              Nhân viên
+              {tr("Employee")}
               <select value={selectedEmp} onChange={(e) => setSelectedEmp(e.target.value)}>
                 {employees.map((emp) => (
                   <option key={emp.id} value={emp.id}>{emp.full_name}</option>
@@ -108,11 +109,11 @@ export function DocumentsPage() {
       )}
 
       <Panel>
-        <div className="panel-h">📄 Văn bản ({docs.length})</div>
+        <div className="panel-h">{tr("Documents (")}{docs.length})</div>
         {loading ? (
-          <p className="muted">Đang tải...</p>
+          <p className="muted">{tr("Loading…")}</p>
         ) : docs.length === 0 ? (
-          <p className="muted" style={{ fontSize: 13, padding: "4px 0" }}>Chưa có văn bản nào.</p>
+          <p className="muted" style={{ fontSize: 13, padding: "4px 0" }}>{tr("No documents yet.")}</p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {docs.map((d) => (
@@ -122,10 +123,10 @@ export function DocumentsPage() {
                 </div>
                 {d.file_url ? (
                   <Button size="sm" variant="ghost" onClick={() => window.open(d.file_url!, "_blank")}>
-                    📄 Xem tệp
+                    {tr("View file")}
                   </Button>
                 ) : (
-                  <span className="muted" style={{ fontSize: 12 }}>Không có tệp</span>
+                  <span className="muted" style={{ fontSize: 12 }}>{tr("No file")}</span>
                 )}
               </div>
             ))}
@@ -134,12 +135,12 @@ export function DocumentsPage() {
       </Panel>
 
       <Panel>
-        <div className="panel-h">➕ Thêm văn bản{isManager ? " cho nhân viên" : ""}</div>
+        <div className="panel-h">{tr("Add a document")}{isManager ? tr(" for an employee") : ""}</div>
         <form onSubmit={handleAddDocument} className="settings-form" style={{ maxWidth: 640 }}>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             {isManager && (
               <label style={{ flex: 1, minWidth: 200 }}>
-                Nhân viên
+                {tr("Employee")}
                 <select value={targetEmp} onChange={(e) => setTargetEmp(e.target.value)}>
                   {employees.map((emp) => (
                     <option key={emp.id} value={emp.id}>{emp.full_name}</option>
@@ -148,39 +149,39 @@ export function DocumentsPage() {
               </label>
             )}
             <label style={{ flex: 1, minWidth: 200 }}>
-              Loại văn bản
+              {tr("Document type")}
               <select value={docType} onChange={(e) => setDocType(e.target.value as DocType)}>
-                <option value="contract">Hợp đồng lao động</option>
-                <option value="appointment">Quyết định bổ nhiệm</option>
-                <option value="reward">Khen thưởng</option>
-                <option value="discipline">Kỷ luật</option>
-                <option value="other">Khác</option>
+                <option value="contract">{tr("Employment contract")}</option>
+                <option value="appointment">{tr("Appointment decision")}</option>
+                <option value="reward">{tr("Award")}</option>
+                <option value="discipline">{tr("Disciplinary")}</option>
+                <option value="other">{tr("Other")}</option>
               </select>
             </label>
           </div>
 
           <label>
-            Tiêu đề
+            {tr("Title")}
             <input
               type="text"
-              placeholder="VD: HĐLĐ số 123/2026 — Nguyễn Văn A"
+              placeholder={tr("e.g. Employment contract no. 123/2026, Lan Nguyen")}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
           </label>
 
           <label>
-            Tệp (PDF khuyến nghị · doc/docx/ảnh)
+            {tr("File (PDF recommended · doc, docx or image)")}
             <input type="file" ref={fileRef} accept=".pdf,.doc,.docx,image/*" />
           </label>
 
           <label>
-            Ghi chú (tuỳ chọn)
-            <input type="text" placeholder="Ghi chú ngắn" value={note} onChange={(e) => setNote(e.target.value)} />
+            {tr("Note (optional)")}
+            <input type="text" placeholder={tr("Short note")} value={note} onChange={(e) => setNote(e.target.value)} />
           </label>
 
           <Button variant="primary" type="submit" disabled={uploading} style={{ alignSelf: "flex-start", marginTop: 8 }}>
-            {uploading ? "Đang lưu..." : "Lưu văn bản"}
+            {uploading ? tr("Saving…") : tr("Save document")}
           </Button>
         </form>
       </Panel>

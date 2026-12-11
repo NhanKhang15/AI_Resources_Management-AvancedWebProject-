@@ -27,11 +27,11 @@ def create_event(data, creator, invited_department_ids=None, invited_employee_id
 
     if event_type == 'meeting' and need_pickup_car:
         if not driver_id:
-            raise ValueError("Cuộc họp cần xe đưa đón bắt buộc phải chọn tài xế")
+            raise ValueError("A meeting that needs transport must have a driver")
         try:
             driver = Driver.objects.get(id=driver_id, is_active=True)
         except Driver.DoesNotExist:
-            raise ValueError("Tài xế được chọn không tồn tại hoặc đã ngưng hoạt động")
+            raise ValueError("The chosen driver doesn't exist or is inactive")
     else:
         driver = None
 
@@ -87,11 +87,11 @@ def update_event(event, data):
 
     if event_type == 'meeting' and need_pickup_car:
         if not driver_id:
-            raise ValueError("Cuộc họp cần xe đưa đón bắt buộc phải chọn tài xế")
+            raise ValueError("A meeting that needs transport must have a driver")
         try:
             driver = Driver.objects.get(id=driver_id, is_active=True)
         except Driver.DoesNotExist:
-            raise ValueError("Tài xế được chọn không tồn tại hoặc đã ngưng hoạt động")
+            raise ValueError("The chosen driver doesn't exist or is inactive")
     else:
         driver = None
 
@@ -170,8 +170,8 @@ def create_notifications_for_event(event):
                 recipient_id=emp_id,
                 type='meeting_invite',
                 icon_key='calendar',
-                title=f"Mời họp: {event.title}",
-                body=f"Thời gian: {event.event_date} {event.start_time or ''}. Địa điểm: {event.location or 'Trực tuyến'}",
+                title=f"Meeting invite: {event.title}",
+                body=f"When: {event.event_date} {event.start_time or ''}. Where: {event.location or 'Online'}",
                 link_url=f"/calendar?event_id={event.id}",
                 related_table='events',
                 related_id=str(event.id),

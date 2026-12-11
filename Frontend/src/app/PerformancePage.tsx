@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import { label } from "../utils/labels";
 import { useEffect, useState } from "react";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Panel } from "../components/ui/Panel";
@@ -12,11 +14,11 @@ import { ReviewScoreModal } from "../features/performance/ReviewScoreModal";
 const MANAGER_ROLES = ["Giám đốc", "Quản lý"];
 
 const DIMENSIONS = [
-  { key: "result_score" as const, label: "Kết quả", weightKey: "result" as const, tip: "Hoàn thành thêm việc khó (đánh dấu độ khó Lớn/Rất lớn) trong kỳ." },
-  { key: "ontime_score" as const, label: "Đúng hạn", weightKey: "ontime" as const, tip: "Hoàn thành việc trước hoặc đúng hạn chót." },
-  { key: "quality_score" as const, label: "Chất lượng", weightKey: "quality" as const, tip: "Được quản lý đánh giá cao hơn về chất lượng công việc." },
-  { key: "proactive_score" as const, label: "Chủ động", weightKey: "proactive" as const, tip: "Chủ động đề xuất, không chờ được giao việc." },
-  { key: "value_score" as const, label: "Đóng góp giá trị", weightKey: "value" as const, tip: "Tham gia dự án tạo doanh thu, đóng góp phần việc trọng yếu." },
+  { key: "result_score" as const, label: tr("Results"), weightKey: "result" as const, tip: tr("Finish more hard tasks (marked Large or Very large) this period.") },
+  { key: "ontime_score" as const, label: tr("On time"), weightKey: "ontime" as const, tip: tr("Finish tasks on or before their due date.") },
+  { key: "quality_score" as const, label: tr("Quality"), weightKey: "quality" as const, tip: tr("Get a higher quality rating from your manager.") },
+  { key: "proactive_score" as const, label: tr("Initiative"), weightKey: "proactive" as const, tip: tr("Propose work instead of waiting to be assigned.") },
+  { key: "value_score" as const, label: tr("Value"), weightKey: "value" as const, tip: tr("Work on revenue projects and take on key pieces of work.") },
 ];
 
 function currentPeriod(): string {
@@ -26,7 +28,7 @@ function currentPeriod(): string {
 
 const STATUS_COLORS: Record<string, { bg: string; fg: string }> = {
   "Tốt": { bg: "#BBF7D0", fg: "#166534" },
-  "Khá": { bg: "#BFDBFE", fg: "#1E40AF" },
+  "Khá": { bg: "var(--green-200)", fg: "var(--green-800)" },
   "Cần cải thiện": { bg: "#FEF08A", fg: "#854D0E" },
   "Thấp": { bg: "#FEE2E2", fg: "#991B1B" },
 };
@@ -47,7 +49,7 @@ export function PerformancePage() {
     setLoading(true);
     getTeamPerformance(companyId, period)
       .then(setData)
-      .catch(() => showToast("Không tải được dữ liệu hiệu suất", "danger"))
+      .catch(() => showToast(tr("Couldn't load performance data"), "danger"))
       .finally(() => setLoading(false));
   }, [companyId, period, showToast]);
 
@@ -78,9 +80,9 @@ export function PerformancePage() {
             }
           : prev
       );
-      showToast("Đã lưu chấm điểm", "success");
+      showToast(tr("Review saved"), "success");
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Lưu chấm điểm thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't save the review"), "danger");
     }
   }
 
@@ -100,17 +102,17 @@ export function PerformancePage() {
     <AppShellPage initialNavId="performance">
       <div className="page-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div>
-          <h1>Hiệu suất</h1>
-          <p className="page-sub">Đánh giá 5 chiều &amp; chỉ số đóng góp hiệu quả công việc</p>
+          <h1>{tr("Performance")}</h1>
+          <p className="page-sub">{tr("Five-dimension reviews and contribution scores")}</p>
         </div>
         <label style={{ fontSize: 13, display: "flex", alignItems: "center", gap: 8 }}>
-          Kỳ:
+          {tr("Period:")}
           <input type="month" value={period} onChange={(e) => setPeriod(e.target.value)} style={{ padding: "6px 10px", border: "1px solid var(--line)", borderRadius: 8, fontSize: 13 }} />
         </label>
       </div>
 
       {loading || !data ? (
-        <p className="muted">Đang tải...</p>
+        <p className="muted">{tr("Loading…")}</p>
       ) : (
         <>
           {me && (
@@ -122,14 +124,14 @@ export function PerformancePage() {
                   </div>
                   <div>
                     <div style={{ fontWeight: 700, fontSize: 16 }}>
-                      {me.full_name} <span className="alert-tag alert-soft" style={{ marginLeft: 6 }}>{me.status}</span>
+                      {me.full_name} <span className="alert-tag alert-soft" style={{ marginLeft: 6 }}>{label(me.status)}</span>
                     </div>
                     <div className="muted" style={{ fontSize: 12, margin: "4px 0" }}>
-                      {me.department || "Chung"} · Kỳ {period}
+                      {me.department || tr("General")} {tr("· Period")}{" "}{period}
                     </div>
                     <div style={{ fontSize: 12, display: "flex", flexDirection: "column", gap: 2 }}>
-                      <span>✅ {me.completed_count} việc xong ({me.effort_points} điểm nỗ lực)</span>
-                      <span>⏱ Đúng hạn {me.on_time_count}/{me.completed_count} ({me.ontime_score}%)</span>
+                      <span>{me.completed_count} {tr("tasks done (")}{me.effort_points} {tr("effort points)")}</span>
+                      <span>{tr("On time")}{" "}{me.on_time_count}/{me.completed_count} ({me.ontime_score}%)</span>
                     </div>
                   </div>
                 </div>
@@ -158,13 +160,13 @@ export function PerformancePage() {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 16, marginTop: 16 }}>
             {me && (
               <Panel>
-                <div className="panel-h">🎯 2 đòn bẩy cải thiện lớn nhất</div>
+                <div className="panel-h">{tr("Your two biggest levers")}</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                   {levers.map((l) => (
                     <div key={l.key} style={{ padding: "10px 12px", border: "1px solid var(--line)", borderRadius: 8 }}>
                       <div style={{ fontWeight: 600, fontSize: 13 }}>
                         <b>{l.label}</b> <span className="muted">({l.score}/100)</span>{" "}
-                        <span style={{ color: "var(--ok)", float: "right" }}>+{Math.round(l.potential)} điểm tiềm năng</span>
+                        <span style={{ color: "var(--ok)", float: "right" }}>+{Math.round(l.potential)} {tr("potential points")}</span>
                       </div>
                       <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>{l.tip}</div>
                     </div>
@@ -175,40 +177,40 @@ export function PerformancePage() {
 
             {me && (
               <Panel>
-                <div className="panel-h">💰 Chi phí / Đóng góp giá trị</div>
+                <div className="panel-h">{tr("Cost vs. value")}</div>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 10, textAlign: "center", marginBottom: 12 }}>
                   <div style={{ padding: 10, background: "var(--bg)", borderRadius: 8 }}>
-                    <span className="muted" style={{ fontSize: 11, display: "block" }}>Chi phí (lương/kỳ)</span>
+                    <span className="muted" style={{ fontSize: 11, display: "block" }}>{tr("Cost (pay per period)")}</span>
                     <b style={{ fontSize: 15 }}>{me.cost_net_pay != null ? formatVnd(me.cost_net_pay) : "—"}</b>
                   </div>
                   <div style={{ padding: 10, background: "var(--bg)", borderRadius: 8 }}>
-                    <span className="muted" style={{ fontSize: 11, display: "block" }}>Đóng góp giá trị</span>
+                    <span className="muted" style={{ fontSize: 11, display: "block" }}>{tr("Value contributed")}</span>
                     <b style={{ fontSize: 15 }}>{me.value_score ?? "—"}{me.value_score != null ? "/100" : ""}</b>
                   </div>
                 </div>
                 <p className="muted" style={{ fontSize: 12 }}>
                   {/* todo: chưa có mô hình quy đổi doanh thu theo đầu việc/dự án — chỉ hiển thị chi phí lương thật và điểm đóng góp giá trị do quản lý chấm. */}
-                  Chi phí lấy từ phiếu lương đã duyệt trong kỳ. Doanh thu quy đổi theo dự án chưa được theo dõi trong hệ thống.
+                  {tr("Cost comes from approved payslips this period. Project revenue isn't tracked yet.")}
                 </p>
               </Panel>
             )}
           </div>
 
           <Panel style={{ marginTop: 16 }}>
-            <div className="panel-h">👥 Hiệu suất toàn nhóm ({data.members.length} người) · Kỳ {period}</div>
+            <div className="panel-h">{tr("Team performance (")}{data.members.length} {tr("people) · Period")}{" "}{period}</div>
             <div className="table-wrap">
               <table className="task-table">
                 <thead>
                   <tr>
-                    <th>Nhân viên</th>
-                    <th>Phòng ban</th>
-                    <th>Điểm</th>
-                    <th>Kết quả</th>
-                    <th>Đúng hạn</th>
-                    <th>Chất lượng</th>
-                    <th>Chủ động</th>
-                    <th>Đóng góp GT</th>
-                    <th>Chi phí</th>
+                    <th>{tr("Employee")}</th>
+                    <th>{tr("Department")}</th>
+                    <th>{tr("Score")}</th>
+                    <th>{tr("Results")}</th>
+                    <th>{tr("On time")}</th>
+                    <th>{tr("Quality")}</th>
+                    <th>{tr("Initiative")}</th>
+                    <th>{tr("Value")}</th>
+                    <th>{tr("Cost")}</th>
                     {isManager && <th></th>}
                   </tr>
                 </thead>
@@ -230,7 +232,7 @@ export function PerformancePage() {
                         <td>
                           <b>{m.total_score}</b>{" "}
                           <span className="alert-tag" style={{ background: colors.bg, color: colors.fg, fontSize: 11 }}>
-                            {m.status}
+                            {label(m.status)}
                           </span>
                         </td>
                         <td>{m.result_score}</td>
@@ -242,7 +244,7 @@ export function PerformancePage() {
                         {isManager && (
                           <td>
                             <Button size="sm" onClick={() => setReviewing(m)}>
-                              {m.is_reviewed ? "Sửa chấm" : "📝 Chấm"}
+                              {m.is_reviewed ? tr("Edit review") : tr("Review")}
                             </Button>
                           </td>
                         )}

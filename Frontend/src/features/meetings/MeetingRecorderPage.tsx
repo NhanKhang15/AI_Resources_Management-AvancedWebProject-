@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useToast } from "../../components/ui/Toast";
@@ -60,7 +61,7 @@ export function MeetingRecorderPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eventId]);
 
-  const statusLabel = isListening ? "Đang ghi..." : saving ? "Đang lưu..." : summarizing ? "Đang tóm tắt..." : "Sẵn sàng";
+  const statusLabel = isListening ? tr("Recording…") : saving ? tr("Saving…") : summarizing ? tr("Summarising…") : tr("Ready");
 
   function handleToggleRecord() {
     if (isListening) {
@@ -76,11 +77,11 @@ export function MeetingRecorderPage() {
 
   async function handleSave() {
     if (!transcriptText.trim()) {
-      showToast("Chưa có nội dung bản ghi để lưu", "danger");
+      showToast(tr("There's no transcript to save yet"), "danger");
       return;
     }
     if (!companyId) {
-      showToast("Không xác định được công ty — vui lòng vào từ trang Lịch", "danger");
+      showToast(tr("Couldn't tell which company this is. Open the recorder from the Calendar page."), "danger");
       return;
     }
 
@@ -94,10 +95,10 @@ export function MeetingRecorderPage() {
         transcript_text: transcriptText,
       });
       setCurrentId(result.id);
-      showToast("Đã lưu biên bản", "success");
+      showToast(tr("Minutes saved"), "success");
       await loadSavedList();
     } catch (err: any) {
-      showToast(err.message || "Không thể lưu biên bản", "danger");
+      showToast(err.message || tr("Couldn't save the minutes"), "danger");
     } finally {
       setSaving(false);
     }
@@ -105,11 +106,11 @@ export function MeetingRecorderPage() {
 
   async function handleSummarize() {
     if (!transcriptText.trim()) {
-      showToast("Chưa có nội dung bản ghi để tóm tắt", "danger");
+      showToast(tr("There's no transcript to summarise yet"), "danger");
       return;
     }
     if (!companyId) {
-      showToast("Không xác định được công ty — vui lòng vào từ trang Lịch", "danger");
+      showToast(tr("Couldn't tell which company this is. Open the recorder from the Calendar page."), "danger");
       return;
     }
 
@@ -128,11 +129,11 @@ export function MeetingRecorderPage() {
       }
 
       const { summary_text } = await summarizeMeetingTranscript(id);
-      setTranscriptText((prev) => `${prev}\n\n--- Tóm tắt (AI) ---\n${summary_text}`);
-      showToast("Đã tóm tắt bằng AI", "success");
+      setTranscriptText((prev) => tr("{{p0}}\n\n--- Summary (AI) ---\n{{p1}}", { p0: prev, p1: summary_text }));
+      showToast(tr("Summarised with AI"), "success");
       await loadSavedList();
     } catch (err: any) {
-      showToast(err.message || "Không thể tóm tắt — kiểm tra lại cấu hình AI", "danger");
+      showToast(err.message || tr("Couldn't summarise. Check the AI settings."), "danger");
     } finally {
       setSummarizing(false);
     }
@@ -150,9 +151,9 @@ export function MeetingRecorderPage() {
       await deleteMeetingTranscript(item.id);
       setSavedList((prev) => prev.filter((t) => t.id !== item.id));
       if (currentId === item.id) setCurrentId(null);
-      showToast("Đã xoá biên bản", "success");
+      showToast(tr("Minutes deleted"), "success");
     } catch (err: any) {
-      showToast(err.message || "Không thể xoá biên bản", "danger");
+      showToast(err.message || tr("Couldn't delete the minutes"), "danger");
     }
   }
 
@@ -160,12 +161,12 @@ export function MeetingRecorderPage() {
     <div style={{ maxWidth: 760, margin: "0 auto", padding: "32px 20px 60px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
         <span style={{ fontSize: 22 }}>🎙️</span>
-        <h1 style={{ fontSize: 22, fontWeight: 800, margin: 0 }}>Ghi âm &amp; Tóm tắt cuộc họp</h1>
+        <h1 style={{ fontSize: 22, fontWeight: 800, margin: 0 }}>{tr("Meeting recorder & summary")}</h1>
       </div>
       <p style={{ color: "var(--muted)", fontSize: 13.5, marginTop: 4, marginBottom: 20 }}>
-        Chép lời ngay trong trình duyệt (không cần cài gì), tóm tắt tự động sau khi họp.{" "}
+        {tr("Transcribe right in the browser (nothing to install) and get a summary after the meeting.")}{" "}
         <Link to="/calendar" style={{ color: "var(--brand)", fontWeight: 600 }}>
-          ← Về Lịch
+          {tr("← Back to Calendar")}
         </Link>
       </p>
 
@@ -181,7 +182,7 @@ export function MeetingRecorderPage() {
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
           <input
             type="text"
-            placeholder="Tên cuộc họp... (VD: Review dự án CRM 08/07)"
+            placeholder={tr("Meeting name… (e.g. CRM project review 08/07)")}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             style={{
@@ -205,26 +206,26 @@ export function MeetingRecorderPage() {
             className="btn btn-primary"
             style={{ opacity: isSupported ? 1 : 0.5 }}
           >
-            {isListening ? "⏹ Dừng ghi" : "🔴 Bắt đầu ghi"}
+            {isListening ? tr("Stop recording") : tr("Start recording")}
           </button>
           <button type="button" onClick={handleClear} className="btn">
-            🗑️ Xoá
+            {tr("Clear")}
           </button>
           <button type="button" onClick={handleSummarize} disabled={summarizing} className="btn">
-            ✨ Tóm tắt (AI)
+            {tr("Summarise (AI)")}
           </button>
           <button type="button" onClick={handleSave} disabled={saving} className="btn">
-            💾 Lưu lại
+            {tr("Save")}
           </button>
         </div>
 
         <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--muted)", marginBottom: 6 }}>
-          📋 Bản ghi (chỉnh tay được)
+          {tr("Transcript (editable)")}
         </div>
         <textarea
           value={displayedTranscript}
           onChange={(e) => setTranscriptText(e.target.value)}
-          placeholder="Bấm 'Bắt đầu ghi' rồi nói — lời sẽ hiện ở đây... (Chrome/Edge/Android hỗ trợ tốt nhất)"
+          placeholder={tr("Click 'Start recording' and speak; the words appear here… (works best in Chrome, Edge and Android)")}
           rows={9}
           style={{
             width: "100%",
@@ -239,8 +240,7 @@ export function MeetingRecorderPage() {
         />
 
         <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 10, marginBottom: 0 }}>
-          🎤 Dùng micro của trình duyệt để chép lời trực tiếp (miễn phí). Tóm tắt bằng AI (cần bật khoá AI ở Thiết
-          lập). Google Meet/NotebookLM sẽ tích hợp khi có khóa API của công ty.
+          {tr("Uses your browser's microphone to transcribe live (free). AI summaries need an AI key in Settings. Google Meet and NotebookLM can be connected once the company has an API key.")}
         </p>
       </div>
 
@@ -252,10 +252,10 @@ export function MeetingRecorderPage() {
           padding: 18,
         }}
       >
-        <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 10 }}>Biên bản đã lưu ({savedList.length})</div>
+        <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 10 }}>{tr("Saved minutes (")}{savedList.length})</div>
 
         {savedList.length === 0 ? (
-          <div style={{ fontSize: 13, color: "var(--muted)" }}>Chưa có biên bản nào được lưu</div>
+          <div style={{ fontSize: 13, color: "var(--muted)" }}>{tr("No saved minutes yet")}</div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
             {savedList.map((item) => (
@@ -273,14 +273,14 @@ export function MeetingRecorderPage() {
                 }}
               >
                 <span style={{ fontSize: 15 }}>🎙️</span>
-                <span style={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: "var(--text)" }}>{item.title || "(Không có tên)"}</span>
+                <span style={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: "var(--text)" }}>{item.title || tr("(Untitled)")}</span>
                 <span style={{ fontSize: 12, color: "var(--muted)", whiteSpace: "nowrap" }}>
-                  {formatSavedAt(item.created_at)} · {item.char_count} ký tự
+                  {formatSavedAt(item.created_at)} · {item.char_count} characters
                 </span>
                 <button
                   type="button"
                   onClick={(e) => handleDeleteSaved(item, e)}
-                  aria-label="Xoá biên bản"
+                  aria-label={tr("Delete minutes")}
                   style={{ border: "none", background: "none", cursor: "pointer", fontSize: 13, color: "var(--muted)" }}
                 >
                   🗑️

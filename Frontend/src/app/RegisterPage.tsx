@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import BlurText from "../components/bits/BlurText";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { AuthLayout } from "../components/ui/AuthLayout";
@@ -10,10 +12,9 @@ const EMPTY_VALUES: RegisterFormValues = { name: "", email: "", password: "" };
 
 /**
  * RegisterPage
- * Trang Đăng ký tài khoản mới — không dùng Sidebar/Topbar.
- * Tài khoản đăng ký xong ở trạng thái chờ duyệt (xem employees.auth_views.register_view),
- * nên không tự đăng nhập vào app được — chỉ báo thành công rồi quay lại trang đăng nhập.
- * Thẻ HTML gốc: <body class=login-body>
+ * New account sign-up (no sidebar/topbar). New accounts wait for a manager's
+ * approval (see employees.auth_views.register_view), so on success we only
+ * confirm and return to sign-in.
  */
 export function RegisterPage() {
   const navigate = useNavigate();
@@ -30,7 +31,7 @@ export function RegisterPage() {
       setValues(EMPTY_VALUES);
       navigate("/login");
     } catch (err: any) {
-      showToast(err.message || "Đăng ký thất bại", "danger");
+      showToast(err.message || tr("Sign-up failed. Please try again."), "danger");
     } finally {
       setSubmitting(false);
     }
@@ -39,11 +40,11 @@ export function RegisterPage() {
   return (
     <AuthLayout>
       <AuthBrand />
-      <p className="login-tag">Đăng ký tài khoản nhân viên</p>
-      <RegisterForm values={values} onChange={setValues} onSubmit={handleSubmit} />
+      <h1 className="login-title"><BlurText text={tr("Create your account")} animateBy="words" delay={60} direction="bottom" trigger="load" /></h1>
+      <p className="login-tag">{tr("A manager approves new accounts before the first sign-in.")}</p>
+      <RegisterForm values={values} submitting={submitting} onChange={setValues} onSubmit={handleSubmit} />
       <div className="login-alt">
-        Đã có tài khoản?{" "}
-        <Link to="/login">Đăng nhập</Link>
+        {tr("Already have an account?")}{" "}<Link to="/login">{tr("Sign in")}</Link>
       </div>
     </AuthLayout>
   );

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState, useEffect, type FormEvent } from "react";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Panel } from "../components/ui/Panel";
@@ -37,7 +38,7 @@ export function LevelsPage() {
         setAutoApplySalary(formula.auto_apply_salary);
         setLevels(lvl);
       })
-      .catch(() => showToast("Không tải được cấu hình cấp bậc", "danger"))
+      .catch(() => showToast(tr("Couldn't load levels"), "danger"))
       .finally(() => setLoading(false));
   }, [companyId, showToast]);
 
@@ -49,25 +50,25 @@ export function LevelsPage() {
       on_time_bonus: onTimeBonus,
       auto_apply_salary: autoApplySalary,
     })
-      .then(() => showToast("Đã lưu công thức tính điểm", "success"))
-      .catch((err) => showToast(err instanceof Error ? err.message : "Lưu công thức thất bại", "danger"));
+      .then(() => showToast(tr("Scoring formula saved"), "success"))
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't save the formula"), "danger"));
   }
 
   function handleRecalculate() {
     if (!companyId) return;
     setRecalculating(true);
     recalculateScores(companyId)
-      .then((res) => showToast(`Đã tính lại điểm cho ${res.updated} nhân viên và áp bậc lương`, "success"))
-      .catch((err) => showToast(err instanceof Error ? err.message : "Tính lại điểm thất bại", "danger"))
+      .then((res) => showToast(tr("Recalculated points for {{p0}} employees and applied pay grades", { p0: res.updated }), "success"))
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't recalculate points"), "danger"))
       .finally(() => setRecalculating(false));
   }
 
   function handleAddLevel() {
     if (!companyId) return;
     const nextLevel = (levels[levels.length - 1]?.level ?? 0) + 1;
-    createLevel(companyId, { level: nextLevel, name: `Bậc ${nextLevel}`, min_points: 0, base_salary: 0, allowance: 0 })
+    createLevel(companyId, { level: nextLevel, name: tr("Level {{p0}}", { p0: nextLevel }), min_points: 0, base_salary: 0, allowance: 0 })
       .then((tier) => setLevels((prev) => [...prev, tier]))
-      .catch((err) => showToast(err instanceof Error ? err.message : "Thêm Level thất bại", "danger"));
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't add the level"), "danger"));
   }
 
   function patchLevel(id: string, patch: Partial<LevelTierItem>) {
@@ -82,83 +83,83 @@ export function LevelsPage() {
       allowance: lvl.allowance,
       benefits: lvl.benefits,
     })
-      .then(() => showToast(`Đã lưu Lv ${lvl.level}`, "success"))
-      .catch((err) => showToast(err instanceof Error ? err.message : "Lưu thất bại", "danger"));
+      .then(() => showToast(tr("Saved Lv {{p0}}", { p0: lvl.level }), "success"))
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't save"), "danger"));
   }
 
   function handleDeleteLevel(lvl: LevelTierItem) {
     deleteLevel(lvl.id)
       .then(() => {
         setLevels((prev) => prev.filter((l) => l.id !== lvl.id));
-        showToast(`Đã xoá Lv ${lvl.level}`, "default");
+        showToast(tr("Deleted Lv {{p0}}", { p0: lvl.level }), "default");
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : "Xoá thất bại", "danger"));
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't delete"), "danger"));
   }
 
   return (
     <AppShellPage initialNavId="levels">
       <div className="page-head">
-        <h1>⚙️ Cấp bậc &amp; công thức điểm</h1>
+        <h1>{tr("Levels & scoring")}</h1>
         <p className="page-sub">
-          CEO đặt cách tính điểm và thang Level — bậc lương + phúc lợi. Lên Level tự áp bậc lương mới cho kỳ lương kế tiếp.
+          {tr("Set how points are scored and the level ladder with pay grades and benefits. Reaching a new level applies its pay grade from the next payroll.")}
         </p>
       </div>
 
       {loading ? (
-        <div style={{ padding: 24, textAlign: "center", color: "var(--muted)", fontSize: 14 }}>Đang tải dữ liệu từ máy chủ...</div>
+        <div style={{ padding: 24, textAlign: "center", color: "var(--muted)", fontSize: 14 }}>{tr("Loading…")}</div>
       ) : (
         <>
           {/* 1. Formula Panel */}
           <Panel>
-            <div className="panel-h">1️⃣ Công thức tính điểm</div>
+            <div className="panel-h">{tr("Scoring formula")}</div>
             <p className="muted" style={{ fontSize: 13, marginBottom: 12 }}>
-              Điểm mỗi người = Σ (việc hoàn thành × độ khó × điểm/đơn-vị) + (mỗi việc đúng hạn × thưởng đúng hạn). Độ khó: Nhỏ=1 · Vừa=3 · Lớn=5 · Rất lớn=8 đơn vị.
+              {tr("Points per person = Σ (completed task × difficulty × points per unit) + (each on-time task × on-time bonus). Difficulty: Small=1 · Medium=3 · Large=5 · Very large=8 units.")}
             </p>
             <form onSubmit={handleSaveFormula} className="settings-form" style={{ maxWidth: 640 }}>
               <label>
-                Điểm cho mỗi đơn vị độ khó
+                {tr("Points per difficulty unit")}
                 <input type="number" value={diffPoints} onChange={(e) => setDiffPoints(Number(e.target.value))} />
               </label>
               <label>
-                Thưởng điểm mỗi việc đúng hạn
+                {tr("Bonus points per on-time task")}
                 <input type="number" value={onTimeBonus} onChange={(e) => setOnTimeBonus(Number(e.target.value))} />
               </label>
 
               <label style={{ flexDirection: "row", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 13 }}>
                 <input type="checkbox" checked={autoApplySalary} onChange={(e) => setAutoApplySalary(e.target.checked)} />
                 <span>
-                  Tự động áp <b>lương cứng + phụ cấp</b> theo Level khi tính lương
+                  {tr("Apply")}{" "}<b>{tr("base salary + allowance")}</b> {tr("by level automatically when running payroll")}
                 </span>
               </label>
 
               <Button variant="primary" type="submit" style={{ alignSelf: "flex-start", marginTop: 8 }}>
-                Lưu công thức
+                {tr("Save formula")}
               </Button>
 
               <p className="setting-note" style={{ marginTop: 10 }}>
-                Ví dụ: 1 việc <b>Lớn</b> (5 đơn vị) đúng hạn, điểm/đơn vị = {diffPoints} → {5 * diffPoints} + {onTimeBonus} ={" "}
-                <b>{5 * diffPoints + onTimeBonus} điểm</b>.
+                {tr("Example: one")}{" "}<b>{tr("Large")}</b> {tr("task (5 units) on time, points per unit =")}{" "}{diffPoints} → {5 * diffPoints} + {onTimeBonus} ={" "}
+                <b>{5 * diffPoints + onTimeBonus} {tr("points")}</b>.
               </p>
             </form>
           </Panel>
 
           {/* 2. Level Matrix Panel */}
           <Panel>
-            <div className="panel-h">2️⃣ Thang cấp bậc → bậc lương &amp; phúc lợi</div>
+            <div className="panel-h">{tr("Level ladder → pay grades & benefits")}</div>
             <p className="muted" style={{ fontSize: 13, marginBottom: 12 }}>
-              Mỗi Level: mốc điểm để đạt, lương cứng/tháng, phụ cấp, phúc lợi kèm theo. Đạt đủ mốc điểm → tự lên Level.
+              {tr("Each level has a points threshold, monthly base salary, allowance and benefits. Reach the threshold and you move up automatically.")}
             </p>
 
             <div className="table-wrap">
               <table className="task-table">
                 <thead>
                   <tr>
-                    <th>Level</th>
-                    <th>Tên bậc</th>
-                    <th>Mốc điểm</th>
-                    <th>Lương cứng/tháng (đ)</th>
-                    <th>Phụ cấp (đ)</th>
-                    <th>Phúc lợi</th>
+                    <th>{tr("Level")}</th>
+                    <th>{tr("Level name")}</th>
+                    <th>{tr("Points threshold")}</th>
+                    <th>{tr("Base salary / month (VND)")}</th>
+                    <th>{tr("Allowance (VND)")}</th>
+                    <th>{tr("Benefits")}</th>
                     <th />
                   </tr>
                 </thead>
@@ -210,11 +211,11 @@ export function LevelsPage() {
                       </td>
                       <td style={{ display: "flex", gap: 6 }}>
                         <Button size="sm" variant="ghost" onClick={() => handleSaveLevel(lvl)}>
-                          Lưu
+                          {tr("Save")}
                         </Button>
                         {index > 0 ? (
                           <Button size="sm" variant="ghost" onClick={() => handleDeleteLevel(lvl)}>
-                            Xoá
+                            {tr("Delete")}
                           </Button>
                         ) : null}
                       </td>
@@ -226,10 +227,10 @@ export function LevelsPage() {
 
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 16 }}>
               <Button variant="ghost" size="sm" onClick={handleAddLevel}>
-                ＋ Thêm Level {(levels[levels.length - 1]?.level ?? 0) + 1}
+                {tr("+ Add level")}{" "}{(levels[levels.length - 1]?.level ?? 0) + 1}
               </Button>
               <Button variant="primary" size="sm" onClick={handleRecalculate} disabled={recalculating}>
-                ⚙️ {recalculating ? "Đang tính..." : "Tính lại điểm & áp bậc lương cho toàn công ty"}
+                {recalculating ? tr("Recalculating…") : tr("Recalculate points and apply pay grades company-wide")}
               </Button>
             </div>
           </Panel>

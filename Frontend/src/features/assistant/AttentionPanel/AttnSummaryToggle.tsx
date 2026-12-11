@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 /**
  * AttnSummaryToggle
  * Dòng "9 việc cần để ý hôm nay ▾" để mở/đóng.
@@ -13,7 +14,7 @@ export interface AttnSummaryToggleProps {
 export function AttnSummaryToggle({ count, expanded, onToggle }: AttnSummaryToggleProps) {
   return (
     <button type="button" className="attn-summary" id="attnSummary" onClick={onToggle}>
-      {count} việc cần để ý hôm nay <span className={`caret${expanded ? " open" : ""}`}>▾</span>
+      {count} {tr("things need your attention today")}{" "}<span className={`caret${expanded ? " open" : ""}`}>▾</span>
     </button>
   );
 }

@@ -1,11 +1,11 @@
-import { LanguageSwitcher } from "./LanguageSwitcher";
 import { NotificationBell } from "./NotificationBell";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { GamificationBadge } from "./GamificationBadge";
 import type { UserProfile } from "../../../types/assistant";
 
 /**
  * TopbarRight
- * Cụm: ngôn ngữ, chuông thông báo, badge gamification.
+ * Notification bell and gamification badge (the UI is English-only).
  * Thẻ HTML gốc: <div class=topbar-right>
  * CSS gốc tham chiếu: .topbar-right
  */
@@ -16,10 +16,10 @@ export interface TopbarRightProps {
   online?: boolean;
 }
 
-export function TopbarRight({ currentLang, onChangeLang, user, online = true }: TopbarRightProps) {
+export function TopbarRight({ user, online = true }: TopbarRightProps) {
   return (
     <div className="topbar-right">
-      <LanguageSwitcher currentLang={currentLang} onChange={onChangeLang} />
+      <LanguageSwitcher />
       <NotificationBell />
       <GamificationBadge
         rating={user.rating}

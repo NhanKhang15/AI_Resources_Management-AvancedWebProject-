@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import { Icon } from "../../components/ui/Icon";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { createTask } from "../../api/tasks";
 import { getEmployees, type EmployeeListItem } from "../../api/employees";
@@ -89,7 +91,7 @@ export function CreateSubtaskModal({
     if (loading || !parentTask) return;
     const trimmedName = name.trim();
     if (!trimmedName) {
-      setError("Vui lòng nhập tên việc con trước khi lưu.");
+      setError(tr("Enter a subtask name before saving."));
       nameInputRef.current?.focus();
       return;
     }
@@ -113,7 +115,7 @@ export function CreateSubtaskModal({
       onSuccess(newSubtask);
       onClose();
     } catch (err: any) {
-      setError(err.message || "Không thể tạo việc con. Vui lòng kiểm tra lại kết nối.");
+      setError(err.message || tr("Couldn't create the subtask. Check your connection and try again."));
     } finally {
       setLoading(false);
     }
@@ -126,7 +128,7 @@ export function CreateSubtaskModal({
         display: "grid",
         position: "fixed",
         inset: 0,
-        backgroundColor: "rgba(15, 23, 42, 0.55)",
+        backgroundColor: "rgba(20, 21, 19, 0.55)",
         backdropFilter: "blur(6px)",
         WebkitBackdropFilter: "blur(6px)",
         placeItems: "center",
@@ -149,8 +151,8 @@ export function CreateSubtaskModal({
           flexDirection: "column",
           background: "var(--panel, #FFFFFF)",
           borderRadius: "18px",
-          border: "1px solid var(--line, #ECEEF3)",
-          boxShadow: "0 25px 50px -12px rgba(15, 23, 42, 0.25)",
+          border: "1px solid var(--line, #E1E1D9)",
+          boxShadow: "0 25px 50px -12px rgba(20, 21, 19, 0.25)",
           padding: "24px 26px",
           overflow: "hidden",
           position: "relative",
@@ -166,8 +168,8 @@ export function CreateSubtaskModal({
                 width: "44px",
                 height: "44px",
                 borderRadius: "12px",
-                background: "linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)",
-                color: "#D97706",
+                background: "var(--brand-soft)",
+                color: "var(--on-tint-amber)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -177,7 +179,7 @@ export function CreateSubtaskModal({
                 boxShadow: "0 2px 6px rgba(217, 119, 6, 0.12)",
               }}
             >
-              🌿
+              <Icon name="tasks" size={20} />
             </div>
             <div>
               <h2
@@ -185,21 +187,21 @@ export function CreateSubtaskModal({
                   margin: 0,
                   fontSize: "17px",
                   fontWeight: "700",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   letterSpacing: "-0.01em",
                 }}
               >
-                Tạo việc con mới (Subtask)
+                {tr("New subtask")}
               </h2>
               <p
                 style={{
                   margin: "3px 0 0 0",
                   fontSize: "12.5px",
-                  color: "var(--muted, #8A93A6)",
+                  color: "var(--muted, #676A62)",
                   lineHeight: "1.4",
                 }}
               >
-                Chia nhỏ công việc để quản lý chi tiết và dễ bàn giao
+                {tr("Break the work down so it's easier to track and hand over")}
               </p>
             </div>
           </div>
@@ -209,7 +211,7 @@ export function CreateSubtaskModal({
             className="modal-close"
             disabled={loading}
             onClick={onClose}
-            aria-label="Đóng"
+            aria-label={tr("Close")}
             style={{
               width: "32px",
               height: "32px",
@@ -219,12 +221,12 @@ export function CreateSubtaskModal({
               borderRadius: "8px",
               border: "none",
               background: "transparent",
-              color: "var(--muted, #8A93A6)",
+              color: "var(--muted, #676A62)",
               cursor: loading ? "not-allowed" : "pointer",
               fontSize: "16px",
             }}
           >
-            ✕
+            <Icon name="x" size={18} />
           </button>
         </div>
 
@@ -247,18 +249,18 @@ export function CreateSubtaskModal({
               alignItems: "center",
               gap: "10px",
               padding: "10px 14px",
-              background: "var(--bg, #F8FAFC)",
-              border: "1px solid var(--line, #E2E8F0)",
+              background: "var(--bg, #F7F7F3)",
+              border: "1px solid var(--line, #E1E1D9)",
               borderRadius: "12px",
               fontSize: "13px",
             }}
           >
-            <span style={{ fontSize: "16px" }}>📋</span>
+            <span style={{ display: "inline-flex" }}><Icon name="tasks" size={16} /></span>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ color: "var(--muted, #8A93A6)", fontSize: "11px", fontWeight: "600", display: "block", textTransform: "uppercase", letterSpacing: "0.03em" }}>
-                Việc cha
+              <span style={{ color: "var(--muted, #676A62)", fontSize: "11px", fontWeight: "600", display: "block", textTransform: "uppercase", letterSpacing: "0.03em" }}>
+                {tr("Parent task")}
               </span>
-              <span style={{ fontWeight: "600", color: "var(--text, #1E2632)" }}>
+              <span style={{ fontWeight: "600", color: "var(--text, #141513)" }}>
                 {parentTask.name}
               </span>
             </div>
@@ -266,13 +268,13 @@ export function CreateSubtaskModal({
               <span
                 style={{
                   fontSize: "11.5px",
-                  color: "var(--muted, #64748B)",
+                  color: "var(--muted, #676A62)",
                   padding: "2px 8px",
                   borderRadius: "6px",
-                  background: "#F1F5F9",
+                  background: "var(--line-2)",
                 }}
               >
-                Hạn cha: {parentTask.dueDate}
+                {tr("Parent due:")}{" "}{parentTask.dueDate}
               </span>
             )}
           </div>
@@ -284,11 +286,11 @@ export function CreateSubtaskModal({
                 display: "block",
                 fontSize: "13px",
                 fontWeight: "600",
-                color: "var(--text, #1E2632)",
+                color: "var(--text, #141513)",
                 marginBottom: "6px",
               }}
             >
-              Tên việc con <span style={{ color: "var(--danger, #EF4444)" }}>*</span>
+              {tr("Subtask name")}{" "}<span style={{ color: "var(--danger, #EF4444)" }}>*</span>
             </label>
             <input
               ref={nameInputRef}
@@ -299,14 +301,14 @@ export function CreateSubtaskModal({
                 setName(e.target.value);
                 if (error) setError(null);
               }}
-              placeholder="VD: Thu thập số liệu kế toán, Rà soát điều khoản phụ lục..."
+              placeholder={tr("e.g. Collect accounting figures, Review the appendix terms…")}
               style={{
                 width: "100%",
                 padding: "10px 12px",
                 borderRadius: "10px",
-                border: `1px solid ${error ? "var(--danger, #EF4444)" : "var(--line, #CBD5E1)"}`,
+                border: `1px solid ${error ? "var(--danger, #EF4444)" : "var(--line, #D3D3CA)"}`,
                 background: "var(--panel, #FFFFFF)",
-                color: "var(--text, #1E2632)",
+                color: "var(--text, #141513)",
                 fontSize: "13.5px",
                 outline: "none",
                 boxSizing: "border-box",
@@ -322,11 +324,11 @@ export function CreateSubtaskModal({
                   display: "block",
                   fontSize: "12.5px",
                   fontWeight: "600",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   marginBottom: "6px",
                 }}
               >
-                Người phụ trách việc con (PIC)
+                {tr("Owner")}
               </label>
               <select
                 value={picId}
@@ -336,18 +338,18 @@ export function CreateSubtaskModal({
                   width: "100%",
                   padding: "9px 12px",
                   borderRadius: "10px",
-                  border: "1px solid var(--line, #CBD5E1)",
+                  border: "1px solid var(--line, #D3D3CA)",
                   background: "var(--panel, #FFFFFF)",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   fontSize: "13px",
                   outline: "none",
                   boxSizing: "border-box",
                 }}
               >
-                <option value="">— Chưa gán người làm —</option>
+                <option value="">{tr("— Unassigned —")}</option>
                 {employees.map((emp) => (
                   <option key={emp.id} value={emp.id}>
-                    👤 {emp.full_name} {emp.position_title ? `(${emp.position_title})` : ""}
+                    {emp.full_name} {emp.position_title ? `(${emp.position_title})` : ""}
                   </option>
                 ))}
               </select>
@@ -359,11 +361,11 @@ export function CreateSubtaskModal({
                   display: "block",
                   fontSize: "12.5px",
                   fontWeight: "600",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   marginBottom: "6px",
                 }}
               >
-                Hạn hoàn thành
+                {tr("Due date")}
               </label>
               <input
                 type="date"
@@ -374,9 +376,9 @@ export function CreateSubtaskModal({
                   width: "100%",
                   padding: "8px 12px",
                   borderRadius: "10px",
-                  border: "1px solid var(--line, #CBD5E1)",
+                  border: "1px solid var(--line, #D3D3CA)",
                   background: "var(--panel, #FFFFFF)",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   fontSize: "13px",
                   outline: "none",
                   boxSizing: "border-box",
@@ -393,11 +395,11 @@ export function CreateSubtaskModal({
                   display: "block",
                   fontSize: "12.5px",
                   fontWeight: "600",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   marginBottom: "6px",
                 }}
               >
-                Trạng thái việc con
+                {tr("Status")}
               </label>
               <select
                 value={status}
@@ -407,18 +409,18 @@ export function CreateSubtaskModal({
                   width: "100%",
                   padding: "9px 12px",
                   borderRadius: "10px",
-                  border: "1px solid var(--line, #CBD5E1)",
+                  border: "1px solid var(--line, #D3D3CA)",
                   background: "var(--panel, #FFFFFF)",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   fontSize: "13px",
                   outline: "none",
                   boxSizing: "border-box",
                 }}
               >
-                <option value="Cần làm">📌 Cần làm</option>
-                <option value="Đang làm">⚡ Đang làm</option>
-                <option value="Ý tưởng">💡 Ý tưởng</option>
-                <option value="Hoàn thành">✅ Hoàn thành</option>
+                <option value="Cần làm">{tr("To do")}</option>
+                <option value="Đang làm">{tr("In progress")}</option>
+                <option value="Ý tưởng">{tr("Idea")}</option>
+                <option value="Hoàn thành">{tr("Done")}</option>
               </select>
             </div>
 
@@ -428,18 +430,18 @@ export function CreateSubtaskModal({
                   display: "block",
                   fontSize: "12.5px",
                   fontWeight: "600",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   marginBottom: "6px",
                 }}
               >
-                Độ phức tạp
+                {tr("Effort")}
               </label>
               <div style={{ display: "flex", gap: "6px" }}>
                 {[
-                  { val: 1, label: "1 (Nhỏ)" },
-                  { val: 3, label: "3 (Vừa)" },
-                  { val: 5, label: "5 (Lớn)" },
-                  { val: 8, label: "8 (Rất lớn)" },
+                  { val: 1, label: tr("Small") },
+                  { val: 3, label: tr("Medium") },
+                  { val: 5, label: tr("Large") },
+                  { val: 8, label: tr("Very large") },
                 ].map((item) => {
                   const isSelected = effortPoints === item.val;
                   return (
@@ -447,20 +449,11 @@ export function CreateSubtaskModal({
                       key={item.val}
                       type="button"
                       onClick={() => setEffortPoints(isSelected ? null : item.val)}
-                      style={{
-                        flex: 1,
-                        padding: "6px 2px",
-                        borderRadius: "8px",
-                        fontSize: "11.5px",
-                        fontWeight: "600",
-                        border: `1.5px solid ${isSelected ? "#D97706" : "var(--line, #CBD5E1)"}`,
-                        background: isSelected ? "#FEF3C7" : "var(--panel, #FFFFFF)",
-                        color: isSelected ? "#B45309" : "var(--text, #1E2632)",
-                        cursor: "pointer",
-                        transition: "all 0.15s ease",
-                      }}
+                      className={`effort-chip${isSelected ? " is-on" : ""}`}
+                      aria-pressed={isSelected}
                     >
-                      {item.label}
+                      <b>{item.val}</b>
+                      <small>{item.label}</small>
                     </button>
                   );
                 })}
@@ -475,11 +468,11 @@ export function CreateSubtaskModal({
                 display: "block",
                 fontSize: "12.5px",
                 fontWeight: "600",
-                color: "var(--text, #1E2632)",
+                color: "var(--text, #141513)",
                 marginBottom: "8px",
               }}
             >
-              Đặc tính & Cờ theo dõi
+              {tr("Flags")}
             </label>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px" }}>
               <label
@@ -489,8 +482,8 @@ export function CreateSubtaskModal({
                   gap: "6px",
                   padding: "8px 8px",
                   borderRadius: "8px",
-                  background: isFlagged ? "#FFFBEB" : "var(--bg, #F8FAFC)",
-                  border: `1px solid ${isFlagged ? "#FCD34D" : "var(--line, #E2E8F0)"}`,
+                  background: isFlagged ? "#FFFBEB" : "var(--bg, #F7F7F3)",
+                  border: `1px solid ${isFlagged ? "#FCD34D" : "var(--line, #E1E1D9)"}`,
                   cursor: "pointer",
                   fontSize: "12px",
                   fontWeight: "500",
@@ -502,7 +495,7 @@ export function CreateSubtaskModal({
                   onChange={(e) => setIsFlagged(e.target.checked)}
                   style={{ width: "14px", height: "14px" }}
                 />
-                <span>🚩 Gắn cờ</span>
+                <span>{tr("Flagged")}</span>
               </label>
 
               <label
@@ -512,8 +505,8 @@ export function CreateSubtaskModal({
                   gap: "6px",
                   padding: "8px 8px",
                   borderRadius: "8px",
-                  background: isProblem ? "#FEF2F2" : "var(--bg, #F8FAFC)",
-                  border: `1px solid ${isProblem ? "#FCA5A5" : "var(--line, #E2E8F0)"}`,
+                  background: isProblem ? "#FEF2F2" : "var(--bg, #F7F7F3)",
+                  border: `1px solid ${isProblem ? "#FCA5A5" : "var(--line, #E1E1D9)"}`,
                   cursor: "pointer",
                   fontSize: "12px",
                   fontWeight: "500",
@@ -525,7 +518,7 @@ export function CreateSubtaskModal({
                   onChange={(e) => setIsProblem(e.target.checked)}
                   style={{ width: "14px", height: "14px" }}
                 />
-                <span>⚠️ Vấn đề</span>
+                <span>{tr("Issue")}</span>
               </label>
 
               <label
@@ -535,8 +528,8 @@ export function CreateSubtaskModal({
                   gap: "6px",
                   padding: "8px 8px",
                   borderRadius: "8px",
-                  background: canAutomate ? "#F0FDF4" : "var(--bg, #F8FAFC)",
-                  border: `1px solid ${canAutomate ? "#86EFAC" : "var(--line, #E2E8F0)"}`,
+                  background: canAutomate ? "#F0FDF4" : "var(--bg, #F7F7F3)",
+                  border: `1px solid ${canAutomate ? "#86EFAC" : "var(--line, #E1E1D9)"}`,
                   cursor: "pointer",
                   fontSize: "12px",
                   fontWeight: "500",
@@ -548,7 +541,7 @@ export function CreateSubtaskModal({
                   onChange={(e) => setCanAutomate(e.target.checked)}
                   style={{ width: "14px", height: "14px" }}
                 />
-                <span>🤖 AI Auto</span>
+                <span>{tr("AI automation")}</span>
               </label>
             </div>
           </div>
@@ -560,25 +553,25 @@ export function CreateSubtaskModal({
                 display: "block",
                 fontSize: "12.5px",
                 fontWeight: "600",
-                color: "var(--text, #1E2632)",
+                color: "var(--text, #141513)",
                 marginBottom: "6px",
               }}
             >
-              Yêu cầu thực hiện việc con
+              {tr("What needs to be done")}
             </label>
             <textarea
               rows={3}
               disabled={loading}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Nhập tiêu chí hoàn thành, các bước thực hiện việc con..."
+              placeholder={tr("Done criteria, steps…")}
               style={{
                 width: "100%",
                 padding: "8px 12px",
                 borderRadius: "10px",
-                border: "1px solid var(--line, #CBD5E1)",
+                border: "1px solid var(--line, #D3D3CA)",
                 background: "var(--panel, #FFFFFF)",
-                color: "var(--text, #1E2632)",
+                color: "var(--text, #141513)",
                 fontSize: "13px",
                 outline: "none",
                 resize: "vertical",
@@ -594,16 +587,16 @@ export function CreateSubtaskModal({
               style={{
                 padding: "10px 12px",
                 borderRadius: "10px",
-                background: "#FEF2F2",
+                background: "var(--tint-red)",
                 border: "1px solid #FCA5A5",
-                color: "#B91C1C",
+                color: "var(--on-tint-red)",
                 fontSize: "13px",
                 display: "flex",
                 alignItems: "center",
                 gap: "8px",
               }}
             >
-              <span>⚠️</span>
+              <span><Icon name="alert" size={16} /></span>
               <span style={{ flex: 1 }}>{error}</span>
             </div>
           )}
@@ -617,24 +610,24 @@ export function CreateSubtaskModal({
               gap: "10px",
               marginTop: "6px",
               paddingTop: "14px",
-              borderTop: "1px solid var(--line, #ECEEF3)",
+              borderTop: "1px solid var(--line, #E1E1D9)",
               flexShrink: 0,
             }}
           >
             <Button type="button" variant="default" onClick={onClose} disabled={loading}>
-              Huỷ
+              {tr("Cancel")}
             </Button>
             <Button
               type="submit"
               variant="primary"
               disabled={loading}
               style={{
-                background: "linear-gradient(135deg, #D97706 0%, #B45309 100%)",
+                background: "var(--brand)",
                 borderColor: "#B45309",
                 minWidth: "120px",
               }}
             >
-              {loading ? "Đang tạo..." : "Tạo việc con"}
+              {loading ? tr("Creating…") : tr("Create subtask")}
             </Button>
           </div>
         </form>

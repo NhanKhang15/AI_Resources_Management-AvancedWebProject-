@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { UserProfile } from "../types/assistant";
 
 /**
@@ -5,8 +6,8 @@ import type { UserProfile } from "../types/assistant";
  */
 export const currentUser: UserProfile = {
   employeeId: "1",
-  name: "Lê Xuân Huy",
-  role: "BOD / Giám đốc",
+  name: tr("Huy Le"),
+  role: tr("Board / Director"),
   avatarUrl: "/avatar-placeholder.svg",
   rating: 4.6,
   level: 1,

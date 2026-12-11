@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Button } from "../../components/ui/Button";
 import type { PendingEmployee } from "../../api/employees";
 
@@ -10,7 +11,7 @@ interface PendingAccountsPanelProps {
 
 export function PendingAccountsPanel({ items, canManage, onApprove, onReject }: PendingAccountsPanelProps) {
   if (items.length === 0) {
-    return <div className="mini-empty">Không có tài khoản nào đang chờ duyệt 👍</div>;
+    return <div className="mini-empty">{tr("No accounts waiting for approval")}</div>;
   }
 
   return (
@@ -18,9 +19,9 @@ export function PendingAccountsPanel({ items, canManage, onApprove, onReject }: 
       <table className="people-table task-table">
         <thead>
           <tr>
-            <th>Họ tên</th>
+            <th>{tr("Name")}</th>
             <th>Email</th>
-            <th>Đăng ký lúc</th>
+            <th>{tr("Signed up")}</th>
             {canManage ? <th /> : null}
           </tr>
         </thead>
@@ -33,14 +34,14 @@ export function PendingAccountsPanel({ items, canManage, onApprove, onReject }: 
               <td>
                 <a href={`mailto:${item.email}`}>{item.email}</a>
               </td>
-              <td>{new Date(item.created_at).toLocaleString("vi-VN")}</td>
+              <td>{new Date(item.created_at).toLocaleString("en-GB")}</td>
               {canManage ? (
                 <td style={{ display: "flex", gap: 8 }}>
                   <Button variant="primary" size="sm" onClick={() => onApprove(item)}>
-                    Duyệt
+                    {tr("Approve")}
                   </Button>
                   <Button variant="ghost" size="sm" onClick={() => onReject(item)}>
-                    Từ chối
+                    {tr("Reject")}
                   </Button>
                 </td>
               ) : null}

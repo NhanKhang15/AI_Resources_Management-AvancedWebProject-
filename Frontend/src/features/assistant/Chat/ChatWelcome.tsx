@@ -1,14 +1,16 @@
+import { tr } from "@/i18n";
+import { GlyphIcon } from "../../../components/ui/GlyphIcon";
 const SUGGESTIONS = [
-  "Việc trễ hạn",
-  "Việc hôm nay",
-  "Họp sắp tới",
-  "Tiến độ dự án",
-  "Doanh thu tháng này?",
-  "Khách hàng mới tháng này?",
-  "Tuyển dụng đang mở?",
-  "Ai chưa hoàn tất nhập việc?",
-  "Đề xuất nào chờ duyệt?",
-  "Giao việc cho … làm …",
+  tr("Overdue tasks"),
+  tr("Today's tasks"),
+  tr("Upcoming meetings"),
+  tr("Project progress"),
+  tr("Revenue this month?"),
+  tr("New clients this month?"),
+  tr("Open job posts?"),
+  tr("Who hasn't finished onboarding?"),
+  tr("Which proposals need approval?"),
+  tr("Assign … to …"),
 ];
 
 /**
@@ -24,11 +26,10 @@ export interface ChatWelcomeProps {
 export function ChatWelcome({ onSuggestion }: ChatWelcomeProps) {
   return (
     <div className="chat-row assistant">
-      <div className="chat-avatar chat-avatar-bot" aria-hidden="true">🤖</div>
+      <div className="chat-avatar chat-avatar-bot" aria-hidden="true"><GlyphIcon glyph="🤖" size={16} /></div>
       <div className="chat-bubble assistant chat-welcome">
         <div className="chat-welcome-text">
-          Em là trợ lý AI — hỏi em <b>bất cứ điều gì về công ty</b> (số liệu, việc, người) hoặc nhờ
-          soạn thảo/phân tích. Ví dụ:
+          {tr("I'm your AI assistant. Ask me")}{" "}<b>{tr("anything about the company")}</b> {tr("(numbers, tasks, people) or ask me to draft or analyse something. For example:")}
         </div>
         <div className="chat-suggestions">
           {SUGGESTIONS.map((s) => (

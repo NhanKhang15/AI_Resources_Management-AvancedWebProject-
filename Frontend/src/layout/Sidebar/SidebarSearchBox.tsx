@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Icon } from "../../components/ui/Icon";
 
 /**
@@ -14,7 +15,7 @@ export function SidebarSearchBox({ onClick }: SidebarSearchBoxProps) {
   return (
     <button type="button" className="search-box" onClick={onClick}>
       <Icon name="search" size={16} />
-      <span className="search-ph">Tìm nhanh…</span>
+      <span className="search-ph">{tr("Quick search…")}</span>
       <kbd>⌘K</kbd>
     </button>
   );

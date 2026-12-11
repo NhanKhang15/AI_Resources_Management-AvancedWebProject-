@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import { Icon } from "../../components/ui/Icon";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "../../components/ui/Button";
 import {
@@ -24,7 +26,7 @@ function extractFolderId(input: string): string {
 }
 
 function labelStyle(): React.CSSProperties {
-  return { display: "block", fontSize: 13, fontWeight: 600, color: "var(--text, #1E2632)", marginBottom: 6 };
+  return { display: "block", fontSize: 13, fontWeight: 600, color: "var(--text, #141513)", marginBottom: 6 };
 }
 
 function inputStyle(): React.CSSProperties {
@@ -32,9 +34,9 @@ function inputStyle(): React.CSSProperties {
     width: "100%",
     padding: "10px 12px",
     borderRadius: 10,
-    border: "1px solid var(--line, #CBD5E1)",
+    border: "1px solid var(--line, #D3D3CA)",
     background: "var(--panel, #FFFFFF)",
-    color: "var(--text, #1E2632)",
+    color: "var(--text, #141513)",
     fontSize: 13.5,
     outline: "none",
     boxSizing: "border-box",
@@ -76,7 +78,7 @@ export function GoogleDriveSetupModal({ isOpen, companyId, companyName, onClose,
       if (e.data.success) {
         loadStatus();
       } else {
-        setError(e.data.message || "Đăng nhập Google thất bại, vui lòng thử lại.");
+        setError(e.data.message || tr("Google sign-in failed. Please try again."));
       }
     }
     window.addEventListener("message", handleMessage);
@@ -102,11 +104,11 @@ export function GoogleDriveSetupModal({ isOpen, companyId, companyName, onClose,
       popupRef.current = window.open(auth_url, "google-drive-oauth", "width=520,height=650");
       if (!popupRef.current) {
         setConnecting(false);
-        setError("Trình duyệt đã chặn cửa sổ đăng nhập — vui lòng cho phép popup rồi thử lại.");
+        setError(tr("Your browser blocked the sign-in window. Allow pop-ups and try again."));
       }
     } catch (err: any) {
       setConnecting(false);
-      setError(err.message || "Không mở được cửa sổ đăng nhập Google.");
+      setError(err.message || tr("Couldn't open the Google sign-in window."));
     }
   }
 
@@ -116,11 +118,11 @@ export function GoogleDriveSetupModal({ isOpen, companyId, companyName, onClose,
 
     const folderId = extractFolderId(folderInput);
     if (!folderId) {
-      setError("Vui lòng nhập link hoặc ID thư mục lưu trữ trên Google Drive.");
+      setError(tr("Enter the link or ID of the Google Drive folder."));
       return;
     }
     if (!status?.is_connected) {
-      setError('Vui lòng bấm "Đăng nhập bằng Google" và hoàn tất trước.');
+      setError(tr("Click \"Sign in with Google\" and finish signing in first."));
       return;
     }
 
@@ -137,7 +139,7 @@ export function GoogleDriveSetupModal({ isOpen, companyId, companyName, onClose,
       setStatus(res);
       onSaved?.(res);
     } catch (err: any) {
-      setError(err.message || "Không thể lưu cấu hình Google Drive. Vui lòng thử lại.");
+      setError(err.message || tr("Couldn't save the Google Drive settings. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -152,7 +154,7 @@ export function GoogleDriveSetupModal({ isOpen, companyId, companyName, onClose,
         display: "grid",
         position: "fixed",
         inset: 0,
-        backgroundColor: "rgba(15, 23, 42, 0.5)",
+        backgroundColor: "rgba(20, 21, 19, 0.5)",
         backdropFilter: "blur(6px)",
         WebkitBackdropFilter: "blur(6px)",
         placeItems: "center",
@@ -173,8 +175,8 @@ export function GoogleDriveSetupModal({ isOpen, companyId, companyName, onClose,
           overflowY: "auto",
           background: "var(--panel, #FFFFFF)",
           borderRadius: 18,
-          border: "1px solid var(--line, #ECEEF3)",
-          boxShadow: "0 20px 45px -10px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.04)",
+          border: "1px solid var(--line, #E1E1D9)",
+          boxShadow: "0 20px 45px -10px rgba(20, 21, 19, 0.18), 0 0 0 1px rgba(20, 21, 19, 0.04)",
           padding: 26,
           position: "relative",
           animation: "slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1)",
@@ -188,24 +190,24 @@ export function GoogleDriveSetupModal({ isOpen, companyId, companyName, onClose,
                 width: 44,
                 height: 44,
                 borderRadius: 12,
-                background: "linear-gradient(135deg, #DBEAFE 0%, #BFDBFE 100%)",
-                color: "#1D4ED8",
+                background: "var(--brand-soft)",
+                color: "var(--green-800)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 flexShrink: 0,
                 fontSize: 22,
-                border: "1px solid rgba(29, 78, 216, 0.15)",
+                border: "1px solid rgba(94, 140, 14, 0.15)",
               }}
             >
-              ☁️
+              <Icon name="cloud" size={20} />
             </div>
             <div>
-              <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "var(--text, #1E2632)" }}>
-                {status?.is_connected ? "Đổi tài khoản Google Drive" : "Kết nối Google Drive"}
+              <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "var(--text, #141513)" }}>
+                {status?.is_connected ? tr("Change Google Drive account") : tr("Connect Google Drive")}
               </h2>
-              <p style={{ margin: "3px 0 0 0", fontSize: 12.5, color: "var(--muted, #8A93A6)", lineHeight: 1.4 }}>
-                {companyName ? `Riêng cho công ty "${companyName}"` : "Đăng nhập bằng tài khoản Gmail của bạn"}
+              <p style={{ margin: "3px 0 0 0", fontSize: 12.5, color: "var(--muted, #676A62)", lineHeight: 1.4 }}>
+                {companyName ? tr("For \"{{p0}}\" only", { p0: companyName }) : tr("Sign in with your Gmail account")}
               </p>
             </div>
           </div>
@@ -213,20 +215,20 @@ export function GoogleDriveSetupModal({ isOpen, companyId, companyName, onClose,
             type="button"
             disabled={loading}
             onClick={onClose}
-            aria-label="Đóng"
+            aria-label={tr("Close")}
             style={{
               width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center",
-              borderRadius: 8, border: "none", background: "transparent", color: "var(--muted, #8A93A6)",
+              borderRadius: 8, border: "none", background: "transparent", color: "var(--muted, #676A62)",
               cursor: loading ? "not-allowed" : "pointer", fontSize: 16,
             }}
           >
-            ✕
+            <Icon name="x" size={18} />
           </button>
         </div>
 
         {/* Bước 1: đăng nhập Google */}
         <div style={{ marginBottom: 18 }}>
-          <label style={labelStyle()}>Bước 1 · Tài khoản Google</label>
+          <label style={labelStyle()}>{tr("Step 1 · Google account")}</label>
           {status?.is_connected ? (
             <div
               style={{
@@ -235,18 +237,18 @@ export function GoogleDriveSetupModal({ isOpen, companyId, companyName, onClose,
                 borderRadius: 12, fontSize: 13,
               }}
             >
-              <span>✅ Đã đăng nhập: <b>{status.connected_email}</b></span>
+              <span>{tr("Signed in as")}{" "}<b>{status.connected_email}</b></span>
               <Button type="button" variant="default" size="sm" onClick={handleConnectGoogle} disabled={connecting || loading}>
-                {connecting ? "Đang mở..." : "Đổi tài khoản khác"}
+                {connecting ? tr("Opening…") : tr("Use another account")}
               </Button>
             </div>
           ) : (
             <Button type="button" variant="primary" onClick={handleConnectGoogle} disabled={connecting} style={{ width: "100%" }}>
-              {connecting ? "Đang mở cửa sổ đăng nhập..." : "🔵 Đăng nhập bằng Google"}
+              {connecting ? tr("Opening sign-in window…") : tr("Sign in with Google")}
             </Button>
           )}
-          <p style={{ margin: "8px 0 0 0", fontSize: 12, color: "var(--muted, #8A93A6)" }}>
-            Một cửa sổ Google sẽ mở ra để bạn chọn tài khoản và bấm Cho phép. Dùng tài khoản Gmail nào thì dữ liệu công ty này sẽ lưu trên Drive của Gmail đó.
+          <p style={{ margin: "8px 0 0 0", fontSize: 12, color: "var(--muted, #676A62)" }}>
+            {tr("A Google window opens so you can choose an account and click Allow. This company's data is stored in that account's Drive.")}
           </p>
         </div>
 
@@ -254,10 +256,10 @@ export function GoogleDriveSetupModal({ isOpen, companyId, companyName, onClose,
           {/* Bước 2: thư mục lưu trữ */}
           <div>
             <label style={labelStyle()}>
-              Bước 2 · Thư mục lưu trữ trên Drive <span style={{ color: "var(--danger, #EF4444)" }}>*</span>
+              {tr("Step 2 · Drive folder")}{" "}<span style={{ color: "var(--danger, #EF4444)" }}>*</span>
             </label>
-            <p style={{ margin: "0 0 8px 0", fontSize: 12, color: "var(--muted, #8A93A6)" }}>
-              Mở Google Drive của tài khoản vừa đăng nhập, tạo (hoặc chọn) 1 thư mục để lưu toàn bộ dữ liệu công ty, rồi dán link thư mục đó vào đây.
+            <p style={{ margin: "0 0 8px 0", fontSize: 12, color: "var(--muted, #676A62)" }}>
+              {tr("Open that account's Google Drive, create or choose a folder for all company data, and paste its link here.")}
             </p>
             <input
               type="text"
@@ -270,7 +272,7 @@ export function GoogleDriveSetupModal({ isOpen, companyId, companyName, onClose,
           </div>
 
           {status?.is_connected && (
-            <label style={{ display: "flex", alignItems: "flex-start", gap: 8, fontSize: 12.5, color: "var(--text, #1E2632)" }}>
+            <label style={{ display: "flex", alignItems: "flex-start", gap: 8, fontSize: 12.5, color: "var(--text, #141513)" }}>
               <input
                 type="checkbox"
                 checked={resetExistingLinks}
@@ -279,41 +281,41 @@ export function GoogleDriveSetupModal({ isOpen, companyId, companyName, onClose,
                 style={{ marginTop: 2 }}
               />
               <span>
-                <b>Xoá liên kết Drive cũ và tạo lại toàn bộ dưới tài khoản này.</b>{" "}
-                Chỉ áp dụng cho công ty này. Chọn khi vừa đổi hẳn sang tài khoản khác — folder/file cũ vẫn còn trên Drive tài khoản trước, chỉ là hệ thống không còn liên kết tới nữa.
+                <b>{tr("Remove the old Drive links and recreate everything under this account.")}</b>{" "}
+                {tr("Applies to this company only. Use it after switching to a different account; old folders and files stay in the previous Drive, Ledgerly just stops linking to them.")}
               </span>
             </label>
           )}
 
           {error && (
-            <div style={{ padding: "10px 12px", borderRadius: 10, background: "#FEF2F2", border: "1px solid #FCA5A5", color: "#B91C1C", fontSize: 13 }}>
-              ⚠️ {error}
+            <div style={{ padding: "10px 12px", borderRadius: 10, background: "var(--tint-red)", border: "1px solid #FCA5A5", color: "var(--on-tint-red)", fontSize: 13 }}>
+              {error}
             </div>
           )}
 
           {saveResult?.verify_error && (
-            <div style={{ padding: "10px 12px", borderRadius: 10, background: "#FFFBEB", border: "1px solid #FDE68A", color: "#92400E", fontSize: 13 }}>
-              ⚠️ Đã lưu cấu hình, nhưng chưa kiểm tra được kết nối: {saveResult.verify_error}
+            <div style={{ padding: "10px 12px", borderRadius: 10, background: "var(--tint-amber)", border: "1px solid #FDE68A", color: "var(--on-tint-amber)", fontSize: 13 }}>
+              {tr("Settings saved, but the connection couldn't be verified:")}{" "}{saveResult.verify_error}
             </div>
           )}
 
           {resync && (
-            <div style={{ padding: "10px 12px", borderRadius: 10, background: "rgba(16, 185, 129, 0.08)", border: "1px solid rgba(16, 185, 129, 0.25)", color: "#065F46", fontSize: 13 }}>
-              ✅ {resync.message}
+            <div style={{ padding: "10px 12px", borderRadius: 10, background: "rgba(16, 185, 129, 0.08)", border: "1px solid rgba(16, 185, 129, 0.25)", color: "var(--on-tint-green)", fontSize: 13 }}>
+              {resync.message}
               {resync.errors.length > 0 && (
-                <div style={{ marginTop: 4, color: "#92400E" }}>
-                  {resync.errors.length} mục lỗi khi đồng bộ (xem log server để biết chi tiết).
+                <div style={{ marginTop: 4, color: "var(--on-tint-amber)" }}>
+                  {resync.errors.length} {tr("items failed to sync (see the server log for details).")}
                 </div>
               )}
             </div>
           )}
 
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 10, marginTop: 8, paddingTop: 14, borderTop: "1px solid var(--line, #ECEEF3)" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 10, marginTop: 8, paddingTop: 14, borderTop: "1px solid var(--line, #E1E1D9)" }}>
             <Button type="button" variant="default" onClick={onClose} disabled={loading}>
-              {saveResult ? "Đóng" : "Huỷ"}
+              {saveResult ? tr("Close") : tr("Cancel")}
             </Button>
             <Button type="submit" variant="primary" disabled={loading || !status?.is_connected} style={{ minWidth: 160 }}>
-              {loading ? "Đang lưu & đồng bộ..." : "Lưu & đồng bộ ngay"}
+              {loading ? tr("Saving and syncing…") : tr("Save and sync now")}
             </Button>
           </div>
         </form>

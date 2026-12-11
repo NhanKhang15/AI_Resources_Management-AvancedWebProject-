@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import { Panel } from "../../components/ui/Panel";
 import { Button } from "../../components/ui/Button";
@@ -46,7 +47,7 @@ export function TimerPanel({ tasks, onStop }: TimerPanelProps) {
   }
 
   return (
-    <Panel title="⏱️ Đồng hồ bấm giờ" style={{ border: "2px solid var(--line)" }}>
+    <Panel title={tr("Timer")} style={{ border: "2px solid var(--line)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         <select
           value={taskId}
@@ -54,7 +55,7 @@ export function TimerPanel({ tasks, onStop }: TimerPanelProps) {
           disabled={running}
           style={{ padding: "8px 10px", border: "1px solid var(--line)", borderRadius: 8, minWidth: 260 }}
         >
-          <option value="">— Chọn task đang làm —</option>
+          <option value="">{tr("— Choose what you're working on —")}</option>
           {tasks.map((t) => (
             <option key={t.id} value={t.id}>
               {t.name}
@@ -70,17 +71,17 @@ export function TimerPanel({ tasks, onStop }: TimerPanelProps) {
 
         {running ? (
           <Button variant="reject" onClick={handleStop}>
-            ⏹ Dừng &amp; lưu công
+            {tr("Stop & log time")}
           </Button>
         ) : (
           <Button variant="primary" onClick={handleStart} disabled={!taskId}>
-            ▶ Bắt đầu bấm giờ
+            {tr("Start timer")}
           </Button>
         )}
       </div>
       {tasks.length === 0 && (
         <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>
-          Bạn chưa có task nào đang mở. Tạo/nhận task ở mục Công việc.
+          {tr("You don't have any open tasks. Create or pick one up on the Tasks page.")}
         </p>
       )}
     </Panel>

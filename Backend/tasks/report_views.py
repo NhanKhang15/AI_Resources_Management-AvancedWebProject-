@@ -66,16 +66,16 @@ def _compute_work_report(employee, company_id, period):
 def work_report_view(request):
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
 
     company_id = request.query_params.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
     period = request.query_params.get('period', 'week')
     return Response(_compute_work_report(employee, company_id, period))
 
 
-PERIOD_LABEL = {'today': 'hôm nay', 'week': 'tuần này', 'month': 'tháng này'}
+PERIOD_LABEL = {'today': 'today', 'week': 'this week', 'month': 'this month'}
 
 
 @api_view(['GET'])
@@ -85,11 +85,11 @@ def work_report_export_view(request):
     requirements.txt, dùng để đọc file đính kèm cho AI Trợ lý)."""
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
 
     company_id = request.query_params.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
     period = request.query_params.get('period', 'week')
     s = _compute_work_report(employee, company_id, period)
 
@@ -98,34 +98,34 @@ def work_report_export_view(request):
     from docx import Document
 
     doc = Document()
-    doc.add_heading('Báo cáo công việc', level=1)
-    doc.add_paragraph(f"Người lập: {employee.full_name}")
-    doc.add_paragraph(f"Kỳ: {PERIOD_LABEL.get(period, period)} ({s['start_date']} → {s['end_date']})")
+    doc.add_heading('Work report', level=1)
+    doc.add_paragraph(f"Prepared by: {employee.full_name}")
+    doc.add_paragraph(f"Period: {PERIOD_LABEL.get(period, period)} ({s['start_date']} → {s['end_date']})")
 
-    doc.add_heading('Tổng quan', level=2)
+    doc.add_heading('Overview', level=2)
     table = doc.add_table(rows=1, cols=2)
     table.style = 'Light Grid Accent 1'
-    table.rows[0].cells[0].text = 'Chỉ số'
-    table.rows[0].cells[1].text = 'Giá trị'
+    table.rows[0].cells[0].text = 'Metric'
+    table.rows[0].cells[1].text = 'Value'
     for label, value in [
-        ('Hoàn thành / Tổng trong kỳ', f"{s['completed_in_period']}/{s['total_in_period']}"),
-        ('Đang làm', str(s['in_progress'])),
-        ('Trễ hạn', str(s['overdue_count'])),
-        ('Dự án đang theo dõi', str(s['project_count'])),
+        ('Done / total in period', f"{s['completed_in_period']}/{s['total_in_period']}"),
+        ('In progress', str(s['in_progress'])),
+        ('Overdue', str(s['overdue_count'])),
+        ('Projects tracked', str(s['project_count'])),
     ]:
         cells = table.add_row().cells
         cells[0].text = label
         cells[1].text = value
 
-    doc.add_heading(f"Công việc trễ hạn ({s['overdue_count']})", level=2)
+    doc.add_heading(f"Overdue tasks ({s['overdue_count']})", level=2)
     if not s['overdue_tasks']:
-        doc.add_paragraph('Không có việc nào trễ hạn.')
+        doc.add_paragraph('Nothing is overdue.')
     else:
         t2 = doc.add_table(rows=1, cols=3)
         t2.style = 'Light Grid Accent 1'
-        t2.rows[0].cells[0].text = 'Công việc'
-        t2.rows[0].cells[1].text = 'Dự án'
-        t2.rows[0].cells[2].text = 'Hạn'
+        t2.rows[0].cells[0].text = 'Task'
+        t2.rows[0].cells[1].text = 'Project'
+        t2.rows[0].cells[2].text = 'Due'
         for task in s['overdue_tasks']:
             cells = t2.add_row().cells
             cells[0].text = task['name']
@@ -149,14 +149,14 @@ def send_work_report_view(request):
     thống — không phải email, khớp đúng nút 'Gửi Sếp trong hệ thống'."""
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
     if employee.manager_id is None:
-        return Response({'detail': 'Bạn chưa có cấp trên được gán để gửi báo cáo'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'You don\'t have a manager assigned to send the report to'}, status=status.HTTP_400_BAD_REQUEST)
 
     company_id = request.data.get('company_id')
     period = request.data.get('period', 'week')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     s = _compute_work_report(employee, company_id, period)
 
@@ -165,9 +165,9 @@ def send_work_report_view(request):
         recipient_id=employee.manager_id,
         type='work_report',
         icon_key='dashboard',
-        title=f"Báo cáo công việc {PERIOD_LABEL.get(period, period)} từ {employee.full_name}",
-        body=f"Hoàn thành {s['completed_in_period']}/{s['total_in_period']} · Đang làm {s['in_progress']} · Trễ hạn {s['overdue_count']} · {s['project_count']} dự án.",
+        title=f"Work report for {PERIOD_LABEL.get(period, period)} from {employee.full_name}",
+        body=f"Done {s['completed_in_period']}/{s['total_in_period']} · In progress {s['in_progress']} · Overdue {s['overdue_count']} · {s['project_count']} projects.",
         link_url='/reports',
         triggered_by=employee,
     )
-    return Response({'detail': 'Đã gửi báo cáo cho cấp trên'})
+    return Response({'detail': 'Report sent to your manager'})

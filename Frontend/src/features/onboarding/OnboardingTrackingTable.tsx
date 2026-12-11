@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Panel } from "../../components/ui/Panel";
 import { Avatar } from "../../components/ui/Avatar";
 import type { EmployeeListItem } from "../../api/employees";
@@ -10,18 +11,18 @@ export function OnboardingTrackingTable({ employees }: OnboardingTrackingTablePr
   return (
     <Panel>
       <div className="panel-h">
-        📋 Theo dõi nhập việc (HR) <small className="muted">({employees.length} nhân sự)</small>
+        {tr("Onboarding tracker (HR)")}{" "}<small className="muted">({employees.length} {tr("people)")}</small>
       </div>
       <div className="table-wrap">
         <table className="task-table">
           <thead>
             <tr>
-              <th>Nhân viên</th>
-              <th>Bộ phận</th>
-              <th>HĐLĐ</th>
+              <th>{tr("Employee")}</th>
+              <th>{tr("Department")}</th>
+              <th>{tr("Contract")}</th>
               <th>NDA</th>
-              <th>Văn hóa</th>
-              <th>Team</th>
+              <th>{tr("Culture")}</th>
+              <th>{tr("Team")}</th>
               <th>MST/BHXH</th>
             </tr>
           </thead>

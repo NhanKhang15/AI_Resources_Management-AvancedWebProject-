@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 // Web Speech API chưa có type chuẩn trong lib.dom.d.ts — khai báo tối thiểu
@@ -44,7 +45,7 @@ export interface UseSpeechRecognitionResult {
 /** Logic Web Speech API (chép lời giọng nói client-side) tách khỏi UI, để
  * tái sử dụng cho cả module Ghi âm cuộc họp lẫn input giọng nói của Trợ lý sau này. */
 export function useSpeechRecognition(options: UseSpeechRecognitionOptions = {}): UseSpeechRecognitionResult {
-  const { lang = "vi-VN", onFinalResult } = options;
+  const { lang = "en-US", onFinalResult } = options;
 
   const [isListening, setIsListening] = useState(false);
   const [interimText, setInterimText] = useState("");
@@ -67,7 +68,7 @@ export function useSpeechRecognition(options: UseSpeechRecognitionOptions = {}):
 
     const Ctor = getSpeechRecognitionCtor();
     if (!Ctor) {
-      setError("Trình duyệt này không hỗ trợ chép lời giọng nói (dùng Chrome/Edge để có trải nghiệm tốt nhất)");
+      setError(tr("This browser doesn't support speech transcription. Use Chrome or Edge."));
       return;
     }
 
@@ -91,7 +92,7 @@ export function useSpeechRecognition(options: UseSpeechRecognitionOptions = {}):
     };
 
     recognition.onerror = (event) => {
-      setError((event as any).error || "Lỗi chép lời không xác định");
+      setError((event as any).error || tr("Unknown transcription error"));
     };
 
     recognition.onend = () => {

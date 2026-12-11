@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { AppShellPage } from "../layout/AppShellPage";
@@ -34,7 +35,7 @@ export function EventManagePage() {
       setEvent(ev);
       setRegistrations(regs);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Không tải được sự kiện", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't load the event"), "danger");
     } finally {
       setLoading(false);
     }
@@ -49,7 +50,7 @@ export function EventManagePage() {
       const updated = await checkInRegistration(regId);
       setRegistrations((prev) => prev.map((r) => (r.id === regId ? updated : r)));
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Check-in thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Check-in failed"), "danger");
     }
   }
 
@@ -58,7 +59,7 @@ export function EventManagePage() {
       const updated = await decideRegistration(regId, decision);
       setRegistrations((prev) => prev.map((r) => (r.id === regId ? updated : r)));
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Cập nhật thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't save the change"), "danger");
     }
   }
 
@@ -67,9 +68,9 @@ export function EventManagePage() {
     try {
       const updated = await updateCommunityEvent(event.id, { status: "cancelled" });
       setEvent(updated);
-      showToast("Đã huỷ sự kiện", "default");
+      showToast(tr("Event cancelled"), "default");
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Huỷ sự kiện thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't cancel the event"), "danger");
     }
   }
 
@@ -78,21 +79,21 @@ export function EventManagePage() {
     try {
       const updated = await updateCommunityEvent(event.id, { status: "active" });
       setEvent(updated);
-      showToast("Đã kích hoạt lại sự kiện", "success");
+      showToast(tr("Event reactivated"), "success");
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Kích hoạt lại thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't reactivate the event"), "danger");
     }
   }
 
   async function handleDeleteEvent() {
     if (!event) return;
-    if (!window.confirm(`Xóa vĩnh viễn sự kiện "${event.title}"? Hành động này không thể hoàn tác.`)) return;
+    if (!window.confirm(tr("Permanently delete \"{{p0}}\"? This can't be undone.", { p0: event.title }))) return;
     try {
       await deleteCommunityEvent(event.id);
-      showToast("Đã xóa sự kiện", "success");
+      showToast(tr("Event deleted"), "success");
       navigate("/events");
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Xóa sự kiện thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't delete the event"), "danger");
     }
   }
 
@@ -100,15 +101,15 @@ export function EventManagePage() {
     if (!event) return;
     const updated = await updateCommunityEvent(event.id, data);
     setEvent(updated);
-    showToast("Đã lưu thay đổi", "success");
+    showToast(tr("Changes saved"), "success");
   }
 
   function handleCopyLink() {
     if (!event) return;
     const url = `${window.location.origin}/e/${event.public_slug}`;
     navigator.clipboard.writeText(url).then(
-      () => showToast("Đã copy link đăng ký", "success"),
-      () => showToast("Không copy được link", "danger")
+      () => showToast(tr("Registration link copied"), "success"),
+      () => showToast(tr("Couldn't copy the link"), "danger")
     );
   }
 
@@ -117,61 +118,61 @@ export function EventManagePage() {
   return (
     <AppShellPage initialNavId="events">
       <div className="page-head">
-        <h1>🎫 {event ? `Quản lý: ${event.title}` : "Quản lý sự kiện"}</h1>
+        <h1>{event ? tr("Manage: {{p0}}", { p0: event.title }) : tr("Manage event")}</h1>
       </div>
 
       {loading ? (
-        <p className="muted">Đang tải...</p>
+        <p className="muted">{tr("Loading…")}</p>
       ) : !event ? (
-        <Panel>Không tìm thấy sự kiện.</Panel>
+        <Panel>{tr("Event not found.")}</Panel>
       ) : (
         <>
           <Panel>
             <p className="muted" style={{ margin: "0 0 12px" }}>
-              {formatEventDateTime(event.start_at)} · {event.visibility === "public" ? "Công khai" : "Nội bộ"}
+              {formatEventDateTime(event.start_at)} · {event.visibility === "public" ? tr("Public") : tr("Internal")}
             </p>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <Button onClick={() => setEditOpen(true)}>✏️ Sửa</Button>
-              <Button variant="reject" onClick={handleDeleteEvent}>🗑️ Xóa</Button>
+              <Button onClick={() => setEditOpen(true)}>{tr("Edit")}</Button>
+              <Button variant="reject" onClick={handleDeleteEvent}>{tr("Delete")}</Button>
               {event.visibility === "public" && (
                 <>
-                  <Button onClick={() => window.open(`/e/${event.public_slug}`, "_blank")}>🔗 Xem trang công khai</Button>
-                  <Button onClick={handleCopyLink}>📋 Copy link đăng ký</Button>
+                  <Button onClick={() => window.open(`/e/${event.public_slug}`, "_blank")}>{tr("View public page")}</Button>
+                  <Button onClick={handleCopyLink}>{tr("Copy registration link")}</Button>
                 </>
               )}
               {event.status !== "cancelled" ? (
-                <Button variant="reject" onClick={handleCancelEvent}>🚫 Huỷ sự kiện</Button>
+                <Button variant="reject" onClick={handleCancelEvent}>{tr("Cancel event")}</Button>
               ) : (
-                <Button variant="primary" onClick={handleReactivateEvent}>▶️ Kích hoạt lại</Button>
+                <Button variant="primary" onClick={handleReactivateEvent}>{tr("Reactivate")}</Button>
               )}
-              <Button onClick={() => navigate(`/events/${event.id}`)}>← Về trang sự kiện</Button>
+              <Button onClick={() => navigate(`/events/${event.id}`)}>{tr("← Back to event")}</Button>
             </div>
           </Panel>
 
           <div style={{ display: "flex", gap: 16, flexWrap: "wrap", margin: "16px 0" }}>
             <Panel style={{ flex: 1, minWidth: 160 }}>
-              <div className="muted" style={{ fontSize: 13 }}>Đăng ký</div>
+              <div className="muted" style={{ fontSize: 13 }}>{tr("Registered")}</div>
               <div style={{ fontSize: 28, fontWeight: 700 }}>{registrations.length}</div>
             </Panel>
             <Panel style={{ flex: 1, minWidth: 160 }}>
-              <div className="muted" style={{ fontSize: 13 }}>Đã check-in</div>
+              <div className="muted" style={{ fontSize: 13 }}>{tr("Checked in")}</div>
               <div style={{ fontSize: 28, fontWeight: 700, color: "#16A34A" }}>{checkedInCount}</div>
             </Panel>
           </div>
 
           <Panel>
-            <div className="panel-h">👥 Danh sách khách ({registrations.length})</div>
+            <div className="panel-h">{tr("Guest list (")}{registrations.length})</div>
             {registrations.length === 0 ? (
-              <p className="muted">Chưa có ai đăng ký.</p>
+              <p className="muted">{tr("No one has registered yet.")}</p>
             ) : (
               <div style={{ overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse" }}>
                   <thead>
                     <tr style={{ textAlign: "left", fontSize: 13 }} className="muted">
-                      <th style={{ padding: "6px 8px" }}>Khách</th>
-                      <th style={{ padding: "6px 8px" }}>Liên hệ</th>
-                      <th style={{ padding: "6px 8px" }}>Trạng thái</th>
-                      <th style={{ padding: "6px 8px" }}>Mã</th>
+                      <th style={{ padding: "6px 8px" }}>{tr("Guest")}</th>
+                      <th style={{ padding: "6px 8px" }}>{tr("Contact")}</th>
+                      <th style={{ padding: "6px 8px" }}>{tr("Status")}</th>
+                      <th style={{ padding: "6px 8px" }}>{tr("Code")}</th>
                       <th style={{ padding: "6px 8px" }} />
                     </tr>
                   </thead>
@@ -180,11 +181,11 @@ export function EventManagePage() {
                       <tr key={r.id} style={{ borderTop: "1px solid var(--line)" }}>
                         <td style={{ padding: "8px" }}>
                           {r.full_name}
-                          {r.is_employee && <span className="muted" style={{ fontSize: 12 }}> (nội bộ)</span>}
+                          {r.is_employee && <span className="muted" style={{ fontSize: 12 }}> {tr("(internal)")}</span>}
                         </td>
                         <td style={{ padding: "8px" }}>{r.email || r.phone || "—"}</td>
                         <td style={{ padding: "8px" }}>
-                          {r.status === "pending" ? "⏳ Chờ duyệt" : r.checked_in_at ? "✅ Đã check-in" : "🎟️ Sẽ tham gia"}
+                          {r.status === "pending" ? tr("Pending") : r.checked_in_at ? tr("Checked in") : tr("Going")}
                           {r.ticket_type_name && <div className="muted" style={{ fontSize: 11 }}>{r.ticket_type_name}</div>}
                         </td>
                         <td style={{ padding: "8px" }}>
@@ -193,11 +194,11 @@ export function EventManagePage() {
                         <td style={{ padding: "8px", display: "flex", gap: 6 }}>
                           {r.status === "pending" ? (
                             <>
-                              <Button onClick={() => handleDecide(r.id, "registered")}>Duyệt</Button>
-                              <Button variant="reject" onClick={() => handleDecide(r.id, "cancelled")}>Từ chối</Button>
+                              <Button onClick={() => handleDecide(r.id, "registered")}>{tr("Approve")}</Button>
+                              <Button variant="reject" onClick={() => handleDecide(r.id, "cancelled")}>{tr("Reject")}</Button>
                             </>
                           ) : (
-                            !r.checked_in_at && <Button onClick={() => handleCheckIn(r.id)}>Check-in</Button>
+                            !r.checked_in_at && <Button onClick={() => handleCheckIn(r.id)}>{tr("Check-in")}</Button>
                           )}
                         </td>
                       </tr>
@@ -212,8 +213,8 @@ export function EventManagePage() {
             isOpen={editOpen}
             onClose={() => setEditOpen(false)}
             onCreate={handleEdit}
-            modalTitle="✏️ Sửa sự kiện"
-            submitLabel="Lưu thay đổi"
+            modalTitle={tr("Edit event")}
+            submitLabel={tr("Save changes")}
             initial={{
               title: event.title,
               location: event.location,

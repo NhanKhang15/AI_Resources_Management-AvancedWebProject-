@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { Modal } from "../../components/ui/Modal";
 import { Button } from "../../components/ui/Button";
@@ -159,7 +160,7 @@ export function EventFormModal({
         setAttachments((prev) => [...prev, res]);
       }
     } catch (err: any) {
-      setError(err.message || "Tải file thất bại");
+      setError(err.message || tr("Upload failed"));
     } finally {
       setUploadingFile(false);
     }
@@ -168,16 +169,16 @@ export function EventFormModal({
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!title.trim()) {
-      setError("Vui lòng nhập tiêu đề (bắt buộc).");
+      setError(tr("Enter a title."));
       titleInputRef.current?.focus();
       return;
     }
     if (!date) {
-      setError("Vui lòng chọn ngày.");
+      setError(tr("Choose a date."));
       return;
     }
     if (tabType === "meeting" && needPickupCar && !driverId) {
-      setError("Vui lòng chọn tài xế đưa đón.");
+      setError(tr("Choose a driver."));
       return;
     }
     if (loading) return;
@@ -217,14 +218,14 @@ export function EventFormModal({
       onSubmitSuccess?.();
       onClose();
     } catch (err: any) {
-      setError(err.message || "Không thể lưu lịch. Vui lòng kiểm tra lại.");
+      setError(err.message || tr("Couldn't save the event. Check the details and try again."));
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <Modal isOpen={isOpen} title={isEditing ? "Sửa lịch" : "Thêm lịch"} onClose={onClose}>
+    <Modal isOpen={isOpen} title={isEditing ? tr("Edit event") : tr("New event")} onClose={onClose}>
       <form className="login-form space-y-4" onSubmit={handleSubmit}>
         {/* Tabs: Cuộc họp / Lịch cá nhân */}
         <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
@@ -235,7 +236,7 @@ export function EventFormModal({
               checked={tabType === "meeting"}
               onChange={() => setTabType("meeting")}
             />
-            <span style={{ fontWeight: 600 }}>🤝 Cuộc họp</span>
+            <span style={{ fontWeight: 600 }}>{tr("Meeting")}</span>
           </label>
           <label className="kind-opt" style={{ flex: 1, cursor: "pointer" }}>
             <input
@@ -244,22 +245,22 @@ export function EventFormModal({
               checked={tabType === "personal"}
               onChange={() => setTabType("personal")}
             />
-            <span style={{ fontWeight: 600 }}>🏠 Lịch cá nhân</span>
+            <span style={{ fontWeight: 600 }}>{tr("Personal")}</span>
           </label>
         </div>
 
         <div style={{ display: "flex", gap: 8 }}>
           <label style={{ flex: tabType === "meeting" ? 2 : 1 }}>
-            <span>Tiêu đề <span className="text-red-500" title="Bắt buộc">*</span></span>
+            <span>{tr("Title")}{" "}<span className="text-red-500" title={tr("Required")}>*</span></span>
             <input
               ref={titleInputRef}
               type="text"
               disabled={loading}
-              placeholder="Họp giao ban, demo khách hàng…"
+              placeholder={tr("Weekly sync, client demo…")}
               value={title}
               onChange={(e) => {
                 setTitle(e.target.value);
-                if (e.target.value.trim() && error === "Vui lòng nhập tiêu đề (bắt buộc).") {
+                if (e.target.value.trim() && error === tr("Enter a title.")) {
                   setError(null);
                 }
               }}
@@ -270,9 +271,9 @@ export function EventFormModal({
           </label>
           {tabType === "meeting" && (
             <label style={{ flex: 1 }}>
-              <span>Người chủ trì</span>
+              <span>{tr("Host")}</span>
               <select value={hostId} onChange={(e) => setHostId(e.target.value)} disabled={loading}>
-                <option value="">— Chọn người chủ trì —</option>
+                <option value="">{tr("— Choose a host —")}</option>
                 {employees.map((emp) => (
                   <option key={emp.id} value={emp.id}>
                     {emp.full_name}
@@ -285,7 +286,7 @@ export function EventFormModal({
 
         <div style={{ display: "flex", gap: 8 }}>
           <label style={{ flex: 1 }}>
-            Ngày
+            {tr("Date")}
             <input
               type="date"
               disabled={loading}
@@ -298,21 +299,21 @@ export function EventFormModal({
             />
           </label>
           <label style={{ flex: 1 }}>
-            Bắt đầu
+            {tr("Start")}
             <input type="time" disabled={loading} value={startTime} onChange={(e) => setStartTime(e.target.value)} />
           </label>
           <label style={{ flex: 1 }}>
-            Kết thúc
+            {tr("End")}
             <input type="time" disabled={loading} value={endTime} onChange={(e) => setEndTime(e.target.value)} />
           </label>
         </div>
 
         <label>
-          Địa điểm
+          {tr("Location")}
           <input
             type="text"
             disabled={loading}
-            placeholder="Phòng họp 1 / Trực tuyến…"
+            placeholder={tr("Meeting room 1 / Online…")}
             value={location}
             onChange={(e) => setLocation(e.target.value)}
           />
@@ -320,7 +321,7 @@ export function EventFormModal({
 
         {tabType === "meeting" && (
           <label>
-            Link họp trực tuyến
+            {tr("Online meeting link")}
             <input
               type="url"
               disabled={loading}
@@ -332,11 +333,11 @@ export function EventFormModal({
         )}
 
         <label>
-          Nội dung / Ghi chú
+          {tr("Agenda / notes")}
           <textarea
             rows={2}
             disabled={loading}
-            placeholder="Chi tiết chương trình họp…"
+            placeholder={tr("Meeting agenda…")}
             value={content}
             onChange={(e) => setContent(e.target.value)}
             style={{ width: "100%", padding: "8px 10px", borderRadius: 9, border: "1px solid var(--line)", background: "var(--bg)", fontSize: 13.5 }}
@@ -353,13 +354,13 @@ export function EventFormModal({
                   checked={needPickupCar}
                   onChange={(e) => setNeedPickupCar(e.target.checked)}
                 />
-                🚗 Cần xe đưa đón
+                {tr("Needs transport")}
               </label>
 
               {needPickupCar && (
                 <div style={{ marginTop: 8, paddingLeft: 24 }}>
                   <label style={{ fontSize: 13 }}>
-                    Chọn tài xế <span className="text-red-500">*</span>
+                    {tr("Driver")}{" "}<span className="text-red-500">*</span>
                     <select
                       value={driverId}
                       onChange={(e) => {
@@ -368,10 +369,10 @@ export function EventFormModal({
                       }}
                       style={{ width: "100%", padding: "6px 8px", borderRadius: 8, border: `1px solid ${error && needPickupCar && !driverId ? "var(--red, #ef4444)" : "var(--line)"}`, marginTop: 4 }}
                     >
-                      <option value="">-- Chọn tài xế --</option>
+                      <option value="">{tr("— Choose a driver —")}</option>
                       {drivers.map((d) => (
                         <option key={d.id} value={d.id}>
-                          {d.full_name} ({d.phone || "Chưa có SĐT"})
+                          {d.full_name} ({d.phone || tr("No phone")})
                         </option>
                       ))}
                     </select>
@@ -387,14 +388,14 @@ export function EventFormModal({
                   checked={hasGift}
                   onChange={(e) => setHasGift(e.target.checked)}
                 />
-                🎁 Có quà tặng
+                {tr("Includes gifts")}
               </label>
 
               {hasGift && (
                 <div style={{ marginTop: 8, paddingLeft: 24 }}>
                   <textarea
                     rows={2}
-                    placeholder="Ghi chú quà tặng (loại quà, số lượng)..."
+                    placeholder={tr("Gift notes (type, quantity)…")}
                     value={giftNote}
                     onChange={(e) => setGiftNote(e.target.value)}
                     style={{ width: "100%", padding: "6px 8px", borderRadius: 8, border: "1px solid var(--line)", fontSize: 13 }}
@@ -405,8 +406,8 @@ export function EventFormModal({
 
             {/* 1. Section Mời tham gia */}
             <div style={{ borderTop: "1px solid var(--line)", paddingTop: 14, marginTop: 12 }}>
-              <div style={{ fontSize: 14, fontWeight: 500, color: "#374151", marginBottom: 8 }}>
-                Mời tham gia
+              <div style={{ fontSize: 14, fontWeight: 500, color: "var(--text-2)", marginBottom: 8 }}>
+                {tr("Invite")}
               </div>
 
               {/* 2. Checkbox "Cả công ty" — full width, nổi bật */}
@@ -418,11 +419,11 @@ export function EventFormModal({
                   gap: 8,
                   width: "100%",
                   borderRadius: 8,
-                  background: inviteAllCompany ? "rgba(99,102,241,0.08)" : "#f9fafb",
+                  background: inviteAllCompany ? "rgba(94, 140, 14,0.08)" : "#F7F7F3",
                   padding: "10px 12px",
                   marginBottom: 10,
                   cursor: "pointer",
-                  border: inviteAllCompany ? "1px solid var(--brand)" : "1px solid #f3f4f6",
+                  border: inviteAllCompany ? "1px solid var(--brand)" : "1px solid #EDEDE6",
                   transition: "all 0.15s",
                 }}
               >
@@ -432,7 +433,7 @@ export function EventFormModal({
                   onChange={(e) => setInviteAllCompany(e.target.checked)}
                   style={{ width: 16, height: 16, margin: 0, flexShrink: 0, cursor: "pointer", accentColor: "var(--brand)" }}
                 />
-                <span style={{ fontSize: 14, fontWeight: 500, color: "#1f2937" }}>🏢 Cả công ty</span>
+                <span style={{ fontSize: 14, fontWeight: 500, color: "var(--text)" }}>{tr("Whole company")}</span>
               </label>
 
               {/* Dưới "Cả công ty": mờ đi & disable khi inviteAllCompany = true */}
@@ -458,7 +459,7 @@ export function EventFormModal({
                             gap: 8,
                             padding: "5px 6px",
                             fontSize: 13.5,
-                            color: "#374151",
+                            color: "var(--text-2)",
                             cursor: "pointer",
                             borderRadius: 6,
                           }}
@@ -491,7 +492,7 @@ export function EventFormModal({
                             gap: 8,
                             padding: "5px 6px",
                             fontSize: 13.5,
-                            color: "#374151",
+                            color: "var(--text-2)",
                             cursor: "pointer",
                             borderRadius: 6,
                           }}
@@ -515,17 +516,17 @@ export function EventFormModal({
 
                 {/* 4. Tiêu đề phụ + ô tìm kiếm cùng 1 hàng */}
                 <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 14, marginBottom: 8 }}>
-                  <span style={{ fontSize: 13.5, color: "#6b7280", fontWeight: 500 }}>Hoặc chọn từng người</span>
+                  <span style={{ fontSize: 13.5, color: "var(--muted)", fontWeight: 500 }}>{tr("Or choose people")}</span>
                   <input
                     type="text"
-                    placeholder="Tìm tên..."
+                    placeholder={tr("Search names…")}
                     value={empQuery}
                     onChange={(e) => setEmpQuery(e.target.value)}
                     style={{
                       width: 180,
                       padding: "5px 12px",
                       borderRadius: 10,
-                      border: "1px solid #d1d5db",
+                      border: "1px solid #D3D3CA",
                       fontSize: 13,
                       outline: "none",
                     }}
@@ -535,16 +536,16 @@ export function EventFormModal({
                 {/* 5. Danh sách nhân viên — scrollable box, avatar 2 chữ cái */}
                 <div
                   style={{
-                    border: "1px solid #e5e7eb",
+                    border: "1px solid #E1E1D9",
                     borderRadius: 10,
                     maxHeight: 200,
                     overflowY: "auto",
-                    background: "#fff",
+                    background: "var(--panel)",
                   }}
                 >
                   {filteredEmployees.length === 0 ? (
-                    <div style={{ padding: 12, fontSize: 12.5, color: "#9ca3af", textAlign: "center" }}>
-                      Không tìm thấy nhân viên nào
+                    <div style={{ padding: 12, fontSize: 12.5, color: "var(--muted-2)", textAlign: "center" }}>
+                      {tr("No employees found")}
                     </div>
                   ) : (
                     filteredEmployees.map((emp) => {
@@ -560,7 +561,7 @@ export function EventFormModal({
                             gap: 10,
                             padding: "8px 12px",
                             cursor: "pointer",
-                            borderBottom: "1px solid #f3f4f6",
+                            borderBottom: "1px solid #EDEDE6",
                             transition: "background 0.15s",
                           }}
                         >
@@ -592,11 +593,11 @@ export function EventFormModal({
                             {initials}
                           </div>
                           <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ fontSize: 13.5, fontWeight: 500, color: "#1f2937", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                            <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--text)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                               {emp.full_name}
                             </div>
                             {emp.primary_department_name ? (
-                              <div style={{ fontSize: 11.5, color: "#9ca3af", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                              <div style={{ fontSize: 11.5, color: "var(--muted-2)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                                 {emp.primary_department_name}
                               </div>
                             ) : null}
@@ -609,9 +610,9 @@ export function EventFormModal({
               </div>
 
               {/* 6. Text hướng dẫn cuối */}
-              <p style={{ fontSize: 12, color: "#9ca3af", marginTop: 12, lineHeight: 1.4 }}>
-                Mời theo <b>bộ phận</b>, chọn <b>từng người</b>, hoặc gõ lệnh ở Trợ lý:{" "}
-                <i>"Đặt lịch họp ... với phòng Kinh doanh 10h mai"</i>.
+              <p style={{ fontSize: 12, color: "var(--muted-2)", marginTop: 12, lineHeight: 1.4 }}>
+                {tr("Invite a")}{" "}<b>department</b>{tr(", pick")}{" "}<b>{tr("individual people")}</b>{tr(", or ask the assistant:")}{" "}
+                <i>{tr("\"Book a meeting with Sales at 10 am tomorrow\"")}</i>.
               </p>
             </div>
           </>
@@ -619,13 +620,13 @@ export function EventFormModal({
 
         {/* File Attachments */}
         <div style={{ borderTop: "1px solid var(--line)", paddingTop: 10 }}>
-          <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 4 }}>📎 File đính kèm</div>
+          <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 4 }}>{tr("Attachments")}</div>
           <input type="file" multiple onChange={handleFileUpload} disabled={uploadingFile || loading} style={{ fontSize: 13 }} />
-          {uploadingFile && <span style={{ fontSize: 12, color: "var(--muted)" }}> Đang tải file lên...</span>}
+          {uploadingFile && <span style={{ fontSize: 12, color: "var(--muted)" }}> {tr("Uploading…")}</span>}
           {attachments.length > 0 && (
             <ul style={{ marginTop: 6, fontSize: 12, paddingLeft: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 4 }}>
               {attachments.map((att, idx) => (
-                <li key={idx} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--card-bg, #f9fafb)", padding: "4px 8px", borderRadius: 6 }}>
+                <li key={idx} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--card-bg, #F7F7F3)", padding: "4px 8px", borderRadius: 6 }}>
                   <a href={att.url} target="_blank" rel="noreferrer" style={{ color: "var(--brand)", textDecoration: "underline", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "85%" }}>
                     📄 {att.name}
                   </a>
@@ -642,7 +643,7 @@ export function EventFormModal({
                       lineHeight: 1,
                       padding: "2px 6px",
                     }}
-                    title="Xóa tệp đính kèm này"
+                    title={tr("Remove this attachment")}
                   >
                     ✕
                   </button>
@@ -656,10 +657,10 @@ export function EventFormModal({
 
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, paddingTop: 10 }}>
           <Button type="button" variant="ghost" disabled={loading} onClick={onClose}>
-            Hủy
+            {tr("Cancel")}
           </Button>
           <Button variant="primary" type="submit" disabled={loading}>
-            {loading ? "Đang lưu..." : "Lưu lịch"}
+            {loading ? tr("Saving…") : tr("Save event")}
           </Button>
         </div>
       </form>

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import { Modal } from "../../components/ui/Modal";
 import { Button } from "../../components/ui/Button";
@@ -34,12 +35,12 @@ export function ReviewScoreModal({ isOpen, onClose, member, onSave }: ReviewScor
   }
 
   return (
-    <Modal isOpen={isOpen} title={`📝 Chấm hiệu suất — ${member?.full_name ?? ""}`} onClose={onClose}>
+    <Modal isOpen={isOpen} title={tr("Performance review · {{p0}}", { p0: member?.full_name ?? "" })} onClose={onClose}>
       <form className="settings-form" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
         {[
-          { label: "Chất lượng", value: quality, setValue: setQuality },
-          { label: "Chủ động", value: proactive, setValue: setProactive },
-          { label: "Đóng góp giá trị", value: value, setValue: setValue },
+          { label: tr("Quality"), value: quality, setValue: setQuality },
+          { label: tr("Initiative"), value: proactive, setValue: setProactive },
+          { label: tr("Value"), value: value, setValue: setValue },
         ].map((f) => (
           <label key={f.label}>
             {f.label}: <b>{f.value}</b>
@@ -47,7 +48,7 @@ export function ReviewScoreModal({ isOpen, onClose, member, onSave }: ReviewScor
           </label>
         ))}
         <Button variant="primary" type="submit" disabled={saving}>
-          {saving ? "Đang lưu..." : "💾 Lưu chấm điểm"}
+          {saving ? tr("Saving…") : tr("Save review")}
         </Button>
       </form>
     </Modal>

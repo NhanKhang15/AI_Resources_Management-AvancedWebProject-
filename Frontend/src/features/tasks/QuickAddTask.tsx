@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { Panel } from "../../components/ui/Panel";
 import type { ProjectOption } from "./types";
@@ -25,19 +26,19 @@ export function QuickAddTask({ projects, onCreate }: QuickAddTaskProps) {
 
   return (
     <Panel>
-      <div className="panel-h">➕ Thêm công việc nhanh</div>
+      <div className="panel-h">{tr("Quick add")}</div>
       <div className="qt-form">
         <input
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Nhập tên công việc mới…"
+          placeholder={tr("New task name…")}
           onKeyDown={(e) => {
             if (e.key === "Enter") handleCreate();
           }}
         />
         <select value={projectId} onChange={(e) => setProjectId(e.target.value)}>
-          <option value="">— Chọn dự án —</option>
+          <option value="">{tr("— Choose a project —")}</option>
           {projects.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
@@ -50,7 +51,7 @@ export function QuickAddTask({ projects, onCreate }: QuickAddTaskProps) {
           disabled={!title.trim() || !projectId || submitting}
           onClick={handleCreate}
         >
-          {submitting ? "Đang tạo…" : "+ Tạo công việc"}
+          {submitting ? tr("Creating…") : tr("+ Add task")}
         </button>
       </div>
     </Panel>

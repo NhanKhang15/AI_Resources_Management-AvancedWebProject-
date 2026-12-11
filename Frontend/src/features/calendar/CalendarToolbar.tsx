@@ -1,11 +1,12 @@
+import { tr } from "@/i18n";
 import { Icon } from "../../components/ui/Icon";
 import { Button } from "../../components/ui/Button";
 import type { CalendarViewMode } from "../../types/calendar";
 
 const VIEW_TABS: { key: CalendarViewMode; label: string }[] = [
-  { key: "month", label: "Tháng" },
-  { key: "week", label: "Tuần" },
-  { key: "day", label: "Ngày" },
+  { key: "month", label: tr("Month") },
+  { key: "week", label: tr("Week") },
+  { key: "day", label: tr("Day") },
 ];
 
 /**
@@ -38,18 +39,18 @@ export function CalendarToolbar({
   return (
     <div className="page-head cal-head">
       <div>
-        <h1>Lịch</h1>
+        <h1>{tr("Calendar")}</h1>
         <p className="page-sub">{monthLabel}</p>
       </div>
       <div className="cal-controls">
         <div className="cal-nav">
-          <button type="button" className="cal-arrow" onClick={onPrev} aria-label="Trước">
+          <button type="button" className="cal-arrow" onClick={onPrev} aria-label={tr("Previous")}>
             <Icon name="chevron-left" size={18} />
           </button>
           <Button variant="ghost" size="sm" onClick={onToday}>
-            Hôm nay
+            {tr("Today")}
           </Button>
-          <button type="button" className="cal-arrow" onClick={onNext} aria-label="Sau">
+          <button type="button" className="cal-arrow" onClick={onNext} aria-label={tr("Next")}>
             <Icon name="chevron-right" size={18} />
           </button>
         </div>
@@ -66,10 +67,10 @@ export function CalendarToolbar({
           ))}
         </div>
         <Button variant="ghost" onClick={() => onRecordMeeting?.()}>
-          🎙️ Ghi âm họp
+          {tr("Record a meeting")}
         </Button>
         <Button variant="primary" onClick={onAddEvent}>
-          <Icon name="plus" size={16} /> Thêm lịch
+          <Icon name="plus" size={16} /> {tr("New event")}
         </Button>
       </div>
     </div>

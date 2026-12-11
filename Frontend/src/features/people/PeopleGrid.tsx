@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { Person } from "../../types/people";
 import type { ReactionType } from "../../api/employees";
 import { Avatar } from "../../components/ui/Avatar";
@@ -21,14 +22,14 @@ export function PeopleGrid({ people, viewMode, currentPersonId, onBookMeeting, o
         <table className="people-table task-table">
           <thead>
             <tr>
-              <th>Nhân viên</th>
-              <th>Chức danh</th>
-              <th>Phòng ban</th>
+              <th>{tr("Employee")}</th>
+              <th>{tr("Title")}</th>
+              <th>{tr("Department")}</th>
               <th>Email</th>
-              <th>SĐT</th>
+              <th>{tr("Phone")}</th>
               <th>Zalo</th>
-              <th>Cấp trên</th>
-              <th>Quản lý</th>
+              <th>{tr("Reports to")}</th>
+              <th>{tr("Direct reports")}</th>
             </tr>
           </thead>
           <tbody>
@@ -56,7 +57,7 @@ export function PeopleGrid({ people, viewMode, currentPersonId, onBookMeeting, o
                   )}
                 </td>
                 <td>{person.managerName || "—"}</td>
-                <td>{person.directReportsCount ? `${person.directReportsCount} người` : "—"}</td>
+                <td>{person.directReportsCount ? tr("{{p0}} people", { p0: person.directReportsCount }) : "—"}</td>
               </tr>
             ))}
           </tbody>

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import type { ClientItem, ClientStatus, StageStatus, ClientStages } from "../../api/clients";
 import type { EmployeeListItem } from "../../api/employees";
@@ -24,9 +25,9 @@ interface ClientDetailProps {
 
 const STAGES_CONFIG: { key: keyof ClientStages; label: string }[] = [
   { key: "rnd", label: "R&D" },
-  { key: "define", label: "Define" },
-  { key: "suggest", label: "Suggest & Select" },
-  { key: "solution", label: "Solution" },
+  { key: "define", label: tr("Define") },
+  { key: "suggest", label: tr("Suggest & Select") },
+  { key: "solution", label: tr("Solution") },
 ];
 
 export function ClientDetail({ client, employees, projects, onPatch, onAddComment }: ClientDetailProps) {
@@ -64,23 +65,23 @@ export function ClientDetail({ client, employees, projects, onPatch, onAddCommen
             {client.contact_name} ({client.contact_role}) · {client.phone}
           </div>
         </div>
-        <div className="cl-d-src muted">{client.source || "✍️ Nhập tay"}</div>
+        <div className="cl-d-src muted">{client.source || tr("Added manually")}</div>
       </div>
 
       <div className="cl-d-row3">
         <label className="cl-fld">
-          Trạng thái
+          {tr("Status")}
           <select value={client.status} onChange={(e) => onPatch({ status: e.target.value as ClientStatus })}>
-            <option value="lead">Tiềm năng</option>
-            <option value="active">Đang làm việc</option>
-            <option value="closed">Đã chốt</option>
-            <option value="lost">Ngừng</option>
+            <option value="lead">{tr("Lead")}</option>
+            <option value="active">{tr("Active")}</option>
+            <option value="closed">{tr("Won")}</option>
+            <option value="lost">{tr("Lost")}</option>
           </select>
         </label>
         <label className="cl-fld">
-          Người follow
+          {tr("Account owner")}
           <select value={client.owner_id ?? ""} onChange={(e) => onPatch({ owner_id: e.target.value || null })}>
-            <option value="">— Chưa gán —</option>
+            <option value="">{tr("— Unassigned —")}</option>
             {employees.map((emp) => (
               <option key={emp.id} value={emp.id}>
                 {emp.full_name}
@@ -89,10 +90,10 @@ export function ClientDetail({ client, employees, projects, onPatch, onAddCommen
           </select>
         </label>
         <label className="cl-fld">
-          Hợp đồng
+          {tr("Contract")}
           <input
             value={contractInfo}
-            placeholder="VD: Đã ký 15/07, giá trị..."
+            placeholder={tr("e.g. Signed Jul 15, value…")}
             onChange={(e) => setContractInfo(e.target.value)}
             onBlur={() => onPatch({ contract_info: contractInfo })}
           />
@@ -100,20 +101,20 @@ export function ClientDetail({ client, employees, projects, onPatch, onAddCommen
       </div>
 
       <div className="cl-sec">
-        <div className="cl-sec-h">🚦 Quy trình triển khai - bước nào đã chốt / đang làm</div>
+        <div className="cl-sec-h">{tr("Delivery process: which steps are done or in progress")}</div>
         <div className="cl-stages">
           {STAGES_CONFIG.map(({ key, label }) => (
             <div key={key} className="cl-stage">
               <div className="cl-stage-name">{label}</div>
               <div className="cl-stage-btns">
                 <button type="button" className={`cl-stbtn ${client.stages[key] === "pending" ? "on cl-sp" : ""}`} onClick={() => handleStageChange(key, "pending")}>
-                  Chưa
+                  {tr("Not started")}
                 </button>
                 <button type="button" className={`cl-stbtn ${client.stages[key] === "doing" ? "on cl-sd" : ""}`} onClick={() => handleStageChange(key, "doing")}>
-                  Đang làm
+                  {tr("In progress")}
                 </button>
                 <button type="button" className={`cl-stbtn ${client.stages[key] === "done" ? "on cl-sx" : ""}`} onClick={() => handleStageChange(key, "done")}>
-                  Đã chốt
+                  {tr("Done")}
                 </button>
               </div>
             </div>
@@ -122,11 +123,11 @@ export function ClientDetail({ client, employees, projects, onPatch, onAddCommen
       </div>
 
       <div className="cl-sec">
-        <div className="cl-sec-h">📁 Dự án tương ứng</div>
-        <p className="muted">{client.linked_project_name ? `Đã gắn dự án: ${client.linked_project_name}` : "Chưa gắn dự án nào."}</p>
+        <div className="cl-sec-h">{tr("Linked project")}</div>
+        <p className="muted">{client.linked_project_name ? tr("Linked project: {{p0}}", { p0: client.linked_project_name }) : tr("No project linked yet.")}</p>
         <div className="cl-link-row">
           <select value={linkProjectId} onChange={(e) => setLinkProjectId(e.target.value)}>
-            <option value="0">+ Gắn dự án có sẵn...</option>
+            <option value="0">{tr("+ Link an existing project…")}</option>
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -139,17 +140,17 @@ export function ClientDetail({ client, employees, projects, onPatch, onAddCommen
             onClick={() => {
               if (linkProjectId === "0") return;
               onPatch({ linked_project_id: linkProjectId });
-              showToast("Đã liên kết dự án", "success");
+              showToast(tr("Project linked"), "success");
             }}
           >
-            Gắn
+            {tr("Link")}
           </Button>
         </div>
       </div>
 
       <div className="cl-sec">
-        <div className="cl-sec-h">🔗 Chia sẻ cho khách hàng (verify qua email)</div>
-        <div className="cl-share-note">Khách nhận email, bấm xác nhận để verify đúng email của họ, sau đó vào cổng cùng trao đổi và xem thông tin cần thiết.</div>
+        <div className="cl-sec-h">{tr("Share with the client (email verification)")}</div>
+        <div className="cl-share-note">{tr("The client gets an email, confirms their address, then uses the portal to message you and see what they need.")}</div>
         <div className="cl-link-row">
           <input type="email" placeholder="email@khachhang.com" value={shareEmail} onChange={(e) => setShareEmail(e.target.value)} />
           <Button
@@ -157,28 +158,28 @@ export function ClientDetail({ client, employees, projects, onPatch, onAddCommen
             size="sm"
             onClick={() => {
               if (!shareEmail.trim()) {
-                showToast("Vui lòng nhập email khách hàng", "danger");
+                showToast(tr("Enter the client's email"), "danger");
                 return;
               }
               // TODO: gửi email verify thật — cần cấu hình SMTP + cổng khách hàng công khai
               // (chưa có hạ tầng email trong hệ thống). Hiện chỉ là demo UI.
-              showToast(`Đã gửi lời mời verify đến ${shareEmail}`, "success");
+              showToast(tr("Verification invite sent to {{p0}}", { p0: shareEmail }), "success");
               setShareEmail("");
             }}
           >
-            Gửi lời mời
+            {tr("Send invite")}
           </Button>
         </div>
       </div>
 
       <div className="cl-sec">
-        <div className="cl-sec-h">📝 Ghi chú nội bộ</div>
-        <textarea className="cl-note" placeholder="Ghi chú nội bộ (khách hàng không thấy)..." value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={() => onPatch({ notes })} />
+        <div className="cl-sec-h">{tr("Internal notes")}</div>
+        <textarea className="cl-note" placeholder={tr("Internal notes (the client can't see these)…")} value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={() => onPatch({ notes })} />
       </div>
 
       <div className="cl-sec">
         <div className="cl-sec-h">
-          💬 Trao đổi <small className="muted">(nội bộ + khách hàng đã verify)</small>
+          {tr("Conversation")}{" "}<small className="muted">{tr("(team + verified client)")}</small>
         </div>
         <div className="cl-comments">
           {client.comments && client.comments.length ? (
@@ -186,19 +187,19 @@ export function ClientDetail({ client, employees, projects, onPatch, onAddCommen
               <div key={comment.id} className="cl-comment">
                 <Avatar name={comment.author_name} size={24} />
                 <div>
-                  <b>{comment.author_name}</b> <small className="muted">· {new Date(comment.created_at).toLocaleString("vi-VN")}</small>
+                  <b>{comment.author_name}</b> <small className="muted">· {new Date(comment.created_at).toLocaleString("en-GB")}</small>
                   <p>{comment.content}</p>
                 </div>
               </div>
             ))
           ) : (
-            <div className="muted">Chưa có trao đổi nào.</div>
+            <div className="muted">{tr("No messages yet.")}</div>
           )}
         </div>
         <div className="cl-cmt-form">
           <textarea
             rows={2}
-            placeholder="Nhập trao đổi... (Ctrl+Enter để gửi)"
+            placeholder={tr("Write a message… (Ctrl+Enter to send)")}
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
             onKeyDown={(e) => {
@@ -209,7 +210,7 @@ export function ClientDetail({ client, employees, projects, onPatch, onAddCommen
             }}
           />
           <Button variant="primary" size="sm" onClick={handleAddComment}>
-            Gửi
+            {tr("Send")}
           </Button>
         </div>
       </div>

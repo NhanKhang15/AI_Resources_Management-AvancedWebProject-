@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { getNotifications, markNotificationRead, markAllNotificationsRead, type NotificationItem } from "../../api/notifications";
@@ -78,7 +79,7 @@ export function NotificationBell() {
         type="button"
         className="bell"
         onClick={() => setOpen((prev) => !prev)}
-        aria-label="Thông báo"
+        aria-label={tr("Notifications")}
       >
         <span style={{ fontSize: 20 }}>🔔</span>
         {unreadCount > 0 && <span className="badge">{unreadCount}</span>}
@@ -87,21 +88,21 @@ export function NotificationBell() {
       {open && (
         <div className="notif-menu" style={{ position: "absolute", top: "calc(100% + 10px)", right: 0, width: 340, maxHeight: "70vh", overflowY: "auto", background: "var(--panel)", border: "1px solid var(--line)", borderRadius: 14, boxShadow: "var(--shadow)", padding: 8, zIndex: 60 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "6px 8px", borderBottom: "1px solid var(--line)", marginBottom: 6 }}>
-            <span style={{ fontWeight: 700, fontSize: 13.5 }}>Thông báo</span>
+            <span style={{ fontWeight: 700, fontSize: 13.5 }}>{tr("Notifications")}</span>
             {unreadCount > 0 && (
               <button
                 type="button"
                 onClick={handleMarkAllRead}
                 style={{ border: "none", background: "none", color: "var(--brand)", fontSize: 12, fontWeight: 600, cursor: "pointer" }}
               >
-                Đánh dấu đã đọc tất cả
+                {tr("Mark all as read")}
               </button>
             )}
           </div>
 
           {notifications.length === 0 ? (
             <div style={{ padding: "16px 8px", textAlign: "center", color: "var(--muted)", fontSize: 13 }}>
-              Không có thông báo mới
+              {tr("No new notifications")}
             </div>
           ) : (
             notifications.map((n) => {

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState, type FormEvent } from "react";
 import { Panel } from "../../components/ui/Panel";
 import { useToast } from "../../components/ui/Toast";
@@ -12,29 +13,29 @@ export function IdentityDocsForm() {
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    showToast("Đã lưu hồ sơ BHXH/Thuế/Định danh", "success");
+    showToast(tr("Insurance, tax and ID details saved"), "success");
   }
 
   return (
     <Panel>
-      <div className="panel-h">🪪 Hồ sơ BHXH / Thuế / Định danh</div>
+      <div className="panel-h">{tr("Social insurance, tax & ID")}</div>
       <p className="setting-note" style={{ margin: "0 6px 10px" }}>
-        Khai mã số &amp; tải minh chứng để công ty đăng ký <b>bảo hiểm xã hội</b> và <b>thuế TNCN</b>. Liên kết trực tiếp
-        tới cổng nhà nước: <a href="https://vneid.gov.vn/" target="_blank" rel="noreferrer">VNeID</a> ·{" "}
-        <a href="https://dichvucong.baohiemxahoi.gov.vn/" target="_blank" rel="noreferrer">Cổng BHXH (VssID)</a> ·{" "}
-        <a href="https://canhan.gdt.gov.vn/" target="_blank" rel="noreferrer">Thuế điện tử (eTax)</a>.
+        {tr("Enter your numbers and upload proof so the company can register your")}{" "}<b>{tr("social insurance")}</b> {tr("and")}{" "}<b>{tr("personal income tax")}</b>{tr(". Government portals:")}
+        <a href="https://vneid.gov.vn/" target="_blank" rel="noreferrer">VNeID</a> ·{" "}
+        <a href="https://dichvucong.baohiemxahoi.gov.vn/" target="_blank" rel="noreferrer">{tr("Social insurance portal (VssID)")}</a> ·{" "}
+        <a href="https://canhan.gdt.gov.vn/" target="_blank" rel="noreferrer">{tr("e-Tax")}</a>.
       </p>
       <form onSubmit={handleSubmit} className="settings-form" style={{ maxWidth: 640 }}>
         <div className="fld-2col">
-          <label>Mã số thuế (MST) <input type="text" value={mst} onChange={(e) => setMst(e.target.value)} placeholder="10 số" /></label>
-          <label>Số sổ BHXH <input type="text" value={bhxh} onChange={(e) => setBhxh(e.target.value)} placeholder="Nếu đã có" /></label>
-          <label>Số CCCD <input type="text" value={cccd} onChange={(e) => setCccd(e.target.value)} placeholder="12 số" /></label>
-          <label>Tài khoản VNeID (mức 2) <input type="text" value={vneid} onChange={(e) => setVneid(e.target.value)} placeholder="Số định danh / SĐT VNeID" /></label>
+          <label>{tr("Tax ID")}{" "}<input type="text" value={mst} onChange={(e) => setMst(e.target.value)} placeholder={tr("10 digits")} /></label>
+          <label>{tr("Social insurance number")}{" "}<input type="text" value={bhxh} onChange={(e) => setBhxh(e.target.value)} placeholder={tr("If you have one")} /></label>
+          <label>{tr("National ID number")}{" "}<input type="text" value={cccd} onChange={(e) => setCccd(e.target.value)} placeholder={tr("12 digits")} /></label>
+          <label>{tr("VNeID account (level 2)")}{" "}<input type="text" value={vneid} onChange={(e) => setVneid(e.target.value)} placeholder={tr("ID number or VNeID phone")} /></label>
         </div>
-        <label>Minh chứng BHXH (ảnh/PDF) <input type="file" accept=".pdf,image/*" /></label>
-        <label>Minh chứng thuế/CCCD (ảnh/PDF) <input type="file" accept=".pdf,image/*" /></label>
-        <label>Ghi chú (tuỳ chọn) <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="VD: đã có sổ BHXH ở công ty cũ…" /></label>
-        <button type="submit" className="btn btn-primary" style={{ alignSelf: "flex-start" }}>💾 Lưu hồ sơ</button>
+        <label>{tr("Social insurance proof (image or PDF)")}{" "}<input type="file" accept=".pdf,image/*" /></label>
+        <label>{tr("Tax or ID proof (image or PDF)")}{" "}<input type="file" accept=".pdf,image/*" /></label>
+        <label>{tr("Note (optional)")}{" "}<input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder={tr("e.g. already have a social insurance book from my last job…")} /></label>
+        <button type="submit" className="btn btn-primary" style={{ alignSelf: "flex-start" }}>{tr("Save details")}</button>
       </form>
     </Panel>
   );

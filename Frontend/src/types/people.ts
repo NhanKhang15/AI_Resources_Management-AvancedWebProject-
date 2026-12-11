@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import { label } from "../utils/labels";
 export interface Person {
   id: string;
   name: string;
@@ -24,11 +26,11 @@ export interface Person {
 /** role_in_company là dữ liệu seed thô (vd "employee"/"manager") — chuẩn hoá
  * sang nhãn tiếng Việt để hiển thị; giá trị đã là tiếng Việt thì giữ nguyên. */
 const ROLE_LABELS: Record<string, string> = {
-  manager: "Quản lý",
-  employee: "Nhân viên",
+  manager: tr("Manager"),
+  employee: tr("Employee"),
 };
 
 export function normalizeRoleLabel(raw: string | null | undefined): string | null {
   if (!raw || !raw.trim()) return null;
-  return ROLE_LABELS[raw.toLowerCase()] ?? raw;
+  return ROLE_LABELS[raw.toLowerCase()] ?? label(raw);
 }

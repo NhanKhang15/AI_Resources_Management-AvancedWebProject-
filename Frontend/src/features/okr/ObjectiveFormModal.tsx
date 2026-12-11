@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import { Modal } from "../../components/ui/Modal";
 import { Button } from "../../components/ui/Button";
@@ -47,11 +48,11 @@ export function ObjectiveFormModal({ isOpen, onClose, onSave, defaultPeriod, dep
 
   async function handleSubmit() {
     if (!title.trim()) {
-      setError("Vui lòng nhập tên mục tiêu.");
+      setError(tr("Enter an objective."));
       return;
     }
     if (!period.trim()) {
-      setError("Vui lòng nhập kỳ (VD: Q3/2026).");
+      setError(tr("Enter a period (e.g. Q3/2026)."));
       return;
     }
     setError(null);
@@ -72,10 +73,10 @@ export function ObjectiveFormModal({ isOpen, onClose, onSave, defaultPeriod, dep
   }
 
   return (
-    <Modal isOpen={isOpen} title={editing ? "✏️ Sửa mục tiêu" : "✨ Mục tiêu mới"} onClose={onClose}>
+    <Modal isOpen={isOpen} title={editing ? tr("Edit objective") : tr("New objective")} onClose={onClose}>
       <form className="settings-form" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
         <label>
-          Objective — Mục tiêu
+          {tr("Objective")}
           <input
             type="text"
             value={title}
@@ -83,17 +84,17 @@ export function ObjectiveFormModal({ isOpen, onClose, onSave, defaultPeriod, dep
               setTitle(e.target.value);
               if (error) setError(null);
             }}
-            placeholder="VD: Tăng trưởng doanh thu quý 3"
+            placeholder={tr("e.g. Grow Q3 revenue")}
             style={{ borderColor: error && !title.trim() ? "var(--red, #ef4444)" : undefined }}
           />
         </label>
         <label>
-          Mô tả (tuỳ chọn)
-          <input type="text" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Vì sao mục tiêu này quan trọng…" />
+          {tr("Description (optional)")}
+          <input type="text" value={description} onChange={(e) => setDescription(e.target.value)} placeholder={tr("Why this objective matters…")} />
         </label>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <label style={{ flex: 1, minWidth: 100 }}>
-            Kỳ
+            {tr("Period")}
             <input
               type="text"
               value={period}
@@ -106,7 +107,7 @@ export function ObjectiveFormModal({ isOpen, onClose, onSave, defaultPeriod, dep
             />
           </label>
           <label style={{ flex: 1, minWidth: 160 }}>
-            Người phụ trách
+            {tr("Owner")}
             <select value={ownerId} onChange={(e) => setOwnerId(e.target.value)}>
               <option value="">—</option>
               {employees.map((e) => (
@@ -117,7 +118,7 @@ export function ObjectiveFormModal({ isOpen, onClose, onSave, defaultPeriod, dep
             </select>
           </label>
           <label style={{ flex: 1, minWidth: 140 }}>
-            Phòng ban
+            {tr("Department")}
             <select value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
               <option value="">—</option>
               {departments.map((d) => (
@@ -129,18 +130,18 @@ export function ObjectiveFormModal({ isOpen, onClose, onSave, defaultPeriod, dep
           </label>
           {editing && (
             <label style={{ flex: 1, minWidth: 120 }}>
-              Trạng thái
+              {tr("Status")}
               <select value={okrStatus} onChange={(e) => setOkrStatus(e.target.value as ObjectiveStatus)}>
-                <option value="active">Đang chạy</option>
-                <option value="completed">Hoàn thành</option>
-                <option value="archived">Lưu trữ</option>
+                <option value="active">{tr("Active")}</option>
+                <option value="completed">{tr("Completed")}</option>
+                <option value="archived">{tr("Archived")}</option>
               </select>
             </label>
           )}
         </div>
         {error && <p style={{ color: "#EF4444", fontSize: 13, margin: 0 }}>{error}</p>}
         <Button variant="primary" type="submit" disabled={saving}>
-          💾 {saving ? "Đang lưu..." : editing ? "Lưu mục tiêu" : "Tạo mục tiêu"}
+          {saving ? tr("Saving…") : editing ? tr("Save objective") : tr("Create objective")}
         </Button>
       </form>
     </Modal>

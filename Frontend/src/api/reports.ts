@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { apiFetch, BASE_URL } from "./client";
 import { getAccessToken } from "../auth/tokenStorage";
 
@@ -41,7 +42,7 @@ export async function downloadWorkReportDocx(companyId: string, period: ReportPe
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
   if (!res.ok) {
-    throw new Error("Không tải được file Word");
+    throw new Error(tr("Couldn't download the Word file"));
   }
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);

@@ -49,22 +49,22 @@ def _serialize(p):
 def payslips_view(request):
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
 
     company_id = request.query_params.get('company_id') or request.data.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     if request.method == 'POST':
         if not _can_manage(employee, company_id):
-            return Response({'detail': 'Chỉ Giám đốc/Quản lý mới được đề xuất bảng lương'}, status=status.HTTP_403_FORBIDDEN)
+            return Response({'detail': 'Only directors and managers can propose payroll'}, status=status.HTTP_403_FORBIDDEN)
         data = request.data
         target_employee_id = data.get('employee_id')
         period = (data.get('period') or '').strip()
         if not target_employee_id or not period:
-            return Response({'detail': 'Thiếu nhân viên hoặc kỳ lương'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'Employee and period are required'}, status=status.HTTP_400_BAD_REQUEST)
         if Payslip.objects.filter(employee_id=target_employee_id, period=period).exists():
-            return Response({'detail': 'Nhân viên này đã có phiếu lương cho kỳ này'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'This employee already has a payslip for this period'}, status=status.HTTP_400_BAD_REQUEST)
 
         payslip = Payslip.objects.create(
             company_id=company_id,
@@ -97,20 +97,20 @@ def payslips_view(request):
 def payslip_decide_view(request, pk):
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
     try:
         payslip = Payslip.objects.select_related('employee').get(id=pk)
     except Payslip.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy phiếu lương'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Payslip not found'}, status=status.HTTP_404_NOT_FOUND)
 
     if not _can_manage(employee, payslip.company_id):
-        return Response({'detail': 'Bạn không có quyền duyệt bảng lương'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'You can\'t approve payroll'}, status=status.HTTP_403_FORBIDDEN)
 
     decision = request.data.get('status')
     if decision not in ('approved', 'rejected'):
-        return Response({'detail': 'status phải là approved hoặc rejected'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'status must be approved or rejected'}, status=status.HTTP_400_BAD_REQUEST)
     if payslip.status != 'pending':
-        return Response({'detail': 'Phiếu lương này đã được xử lý'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'This payslip has already been handled'}, status=status.HTTP_400_BAD_REQUEST)
 
     payslip.status = decision
     payslip.decided_by = employee
@@ -124,13 +124,13 @@ def payroll_summary_view(request):
     """Báo cáo tài chính quỹ lương — tổng hợp thật từ Payslip đã duyệt, không phải KPI giả."""
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
     company_id = request.query_params.get('company_id')
     period = request.query_params.get('period')
     if not company_id or not period:
-        return Response({'detail': 'Thiếu company_id hoặc period'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id and period are required'}, status=status.HTTP_400_BAD_REQUEST)
     if not _can_manage(employee, company_id):
-        return Response({'detail': 'Bạn không có quyền xem báo cáo tài chính'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'You can\'t view the financial report'}, status=status.HTTP_403_FORBIDDEN)
 
     year, month = period.split('-')
     prev_month = int(month) - 1 or 12

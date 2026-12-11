@@ -32,12 +32,12 @@ def wiki_pages_view(request):
     employee = get_employee_from_request(request)
     company_id = request.query_params.get('company_id') or request.data.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     if request.method == 'POST':
         title = (request.data.get('title') or '').strip()
         if not title:
-            return Response({'detail': 'Tiêu đề không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'The title can\'t be empty'}, status=status.HTTP_400_BAD_REQUEST)
 
         page = WikiPage.objects.create(
             company_id=company_id,
@@ -61,10 +61,10 @@ def wiki_page_detail_view(request, pk):
     try:
         page = WikiPage.objects.select_related('author').get(id=pk)
     except WikiPage.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy trang'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Page not found'}, status=status.HTTP_404_NOT_FOUND)
 
     if not page.is_public and page.author_id != (employee.id if employee else None):
-        return Response({'detail': 'Bạn không có quyền xem trang này'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'You can\'t view this page'}, status=status.HTTP_403_FORBIDDEN)
 
     if request.method == 'GET':
         return Response(_serialize(page))
@@ -98,16 +98,16 @@ def wiki_ai_assist_view(request):
     title = (request.data.get('title') or '').strip()
     existing_content = request.data.get('existing_content') or ''
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
     if not instruction:
-        return Response({'detail': 'Vui lòng nhập yêu cầu cho AI'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'Tell the AI what to write'}, status=status.HTTP_400_BAD_REQUEST)
 
     prompt = (
-        f"Bạn đang giúp viết một trang tài liệu nội bộ (wiki) tiêu đề \"{title or 'chưa đặt tên'}\" "
-        f"bằng markdown tiếng Việt.\n\n"
-        + (f"Nội dung hiện có:\n{existing_content}\n\n" if existing_content.strip() else "Trang hiện đang trống.\n\n")
-        + f"Yêu cầu: {instruction}\n\n"
-        f"Trả về TOÀN BỘ nội dung markdown hoàn chỉnh cho trang (không thêm lời dẫn ngoài nội dung)."
+        f"You are helping write an internal wiki page titled \"{title or 'untitled'}\" "
+        f"in English markdown.\n\n"
+        + (f"Current content:\n{existing_content}\n\n" if existing_content.strip() else "The page is currently empty.\n\n")
+        + f"Request: {instruction}\n\n"
+        f"Return the COMPLETE markdown content for the page (no text outside the content)."
     )
 
     try:
@@ -116,4 +116,4 @@ def wiki_ai_assist_view(request):
     except AIConfigError as exc:
         return Response({'detail': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
     except Exception as e:
-        return Response({'detail': f'AI viết nội dung thất bại: {e}'}, status=status.HTTP_502_BAD_GATEWAY)
+        return Response({'detail': f'The AI couldn\'t write the content: {e}'}, status=status.HTTP_502_BAD_GATEWAY)

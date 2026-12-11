@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { apiFetch } from "./client";
 import type { TreeNode } from "./companies";
 
@@ -24,7 +25,7 @@ export async function updateProject(id: string, data: { name?: string; status?: 
 
 export async function deleteProject(id: string): Promise<void> {
   return apiFetch<void>(`/projects/${id}/`, {
-    method: "DELETE",
+    method: tr("DELETE"),
   });
 }
 

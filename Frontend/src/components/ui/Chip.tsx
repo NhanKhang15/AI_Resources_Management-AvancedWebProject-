@@ -10,12 +10,12 @@ export interface ChipProps {
 }
 
 const VARIANT_STYLE: Record<NonNullable<ChipProps["variant"]>, { background: string; color: string }> = {
-  default: { background: "var(--line-2)", color: "#5A6478" },
-  todo: { background: "#E0E7FF", color: "#4338CA" },
-  in_progress: { background: "#FEF3C7", color: "#B45309" },
-  done: { background: "#D1FAE5", color: "#047857" },
-  late: { background: "#FEE2E2", color: "#B91C1C" },
-  soon: { background: "#FFFBEB", color: "#D97706" },
+  default: { background: "var(--line-2)", color: "var(--text-2)" },
+  todo: { background: "var(--green-100)", color: "var(--green-800)" },
+  in_progress: { background: "var(--tint-amber)", color: "var(--on-tint-amber)" },
+  done: { background: "var(--tint-green)", color: "var(--on-tint-green)" },
+  late: { background: "var(--tint-red)", color: "var(--on-tint-red)" },
+  soon: { background: "var(--tint-amber)", color: "var(--on-tint-amber)" },
 };
 
 export function Chip({ label, variant = "default", color }: ChipProps) {

@@ -3,6 +3,7 @@ hàm thực thi tương ứng. Mỗi hàm nhận (employee, company_id, args) v�
 dict JSON-serializable — luôn có khoá "ok"; khi ok=False, "error" giải thích
 lý do (LLM đọc để hỏi lại người dùng) hoặc "candidates" khi tên bị mơ hồ.
 """
+import ast
 from datetime import timedelta
 
 from django.db.models import Q
@@ -28,10 +29,25 @@ def _resolve_project(company_id, name_or_id):
     return None, matches
 
 
+def _normalize_names(names):
+    """Model nhỏ (vd Llama 8B local) hay trả mảng dạng chuỗi ("['Nam']" hoặc
+    "Nam, Lan") thay vì mảng JSON — nếu lặp thẳng qua chuỗi sẽ thành từng ký tự
+    và icontains khớp nhầm nhân viên bất kỳ."""
+    if not names:
+        return []
+    if isinstance(names, str):
+        try:
+            parsed = ast.literal_eval(names)
+        except (ValueError, SyntaxError):
+            parsed = names.split(',')
+        names = parsed if isinstance(parsed, (list, tuple)) else [parsed]
+    return [str(n).strip() for n in names if str(n).strip()]
+
+
 def _resolve_employees(company_id, names):
     resolved, unresolved = [], []
     emp_ids = EmployeeCompany.objects.filter(company_id=company_id).values_list('employee_id', flat=True)
-    for name in names or []:
+    for name in _normalize_names(names):
         match = Employee.objects.filter(id__in=emp_ids, full_name__icontains=name).first()
         (resolved if match else unresolved).append(match or name)
     return resolved, unresolved
@@ -40,7 +56,7 @@ def _resolve_employees(company_id, names):
 def tool_search_employees(employee, company_id, args):
     query = (args.get('query') or '').strip()
     if not query:
-        return {"ok": False, "error": "Thiếu từ khoá tìm kiếm"}
+        return {"ok": False, "error": "Missing search term"}
     emp_ids = EmployeeCompany.objects.filter(company_id=company_id).values_list('employee_id', flat=True)
     matches = Employee.objects.filter(id__in=emp_ids, full_name__icontains=query)[:10]
     return {"ok": True, "data": [
@@ -68,9 +84,9 @@ def tool_project_summary(employee, company_id, args):
     project, candidates = _resolve_project(company_id, args.get('project'))
     if project is None:
         if candidates:
-            return {"ok": False, "error": "Tên dự án không rõ ràng, có nhiều kết quả khớp",
+            return {"ok": False, "error": "The project name is ambiguous; several projects match",
                      "candidates": [c.name for c in candidates]}
-        return {"ok": False, "error": "Không tìm thấy dự án phù hợp"}
+        return {"ok": False, "error": "No matching project found"}
 
     tasks = project.tasks.all()
     total = tasks.count()
@@ -145,9 +161,9 @@ def tool_create_meeting(employee, company_id, args):
     title = args.get('title')
     event_date = args.get('event_date')
     if event_type not in ('meeting', 'personal'):
-        return {"ok": False, "error": "Cần xác định loại lịch: 'meeting' (họp công ty) hay 'personal' (cá nhân)"}
+        return {"ok": False, "error": "Specify the event type: 'meeting' (company meeting) or 'personal'"}
     if not title or not event_date:
-        return {"ok": False, "error": "Thiếu tiêu đề hoặc ngày diễn ra"}
+        return {"ok": False, "error": "Missing title or date"}
 
     resolved, unresolved = _resolve_employees(company_id, args.get('invited_employee_names'))
 
@@ -173,7 +189,7 @@ def tool_create_meeting(employee, company_id, args):
 
     result = {"ok": True, "data": {"id": event.id, "title": event.title, "type": event.type, "date": str(event.event_date)}}
     if unresolved:
-        result["warning"] = f"Không tìm thấy nhân viên: {', '.join(unresolved)}"
+        result["warning"] = f"Employees not found: {', '.join(unresolved)}"
     return result
 
 
@@ -181,12 +197,12 @@ def tool_create_task(employee, company_id, args):
     project, candidates = _resolve_project(company_id, args.get('project'))
     if project is None:
         if candidates:
-            return {"ok": False, "error": "Tên dự án không rõ ràng", "candidates": [c.name for c in candidates]}
-        return {"ok": False, "error": "Không tìm thấy dự án phù hợp"}
+            return {"ok": False, "error": "The project name is ambiguous", "candidates": [c.name for c in candidates]}
+        return {"ok": False, "error": "No matching project found"}
 
     name = (args.get('name') or '').strip()
     if not name:
-        return {"ok": False, "error": "Thiếu tên công việc"}
+        return {"ok": False, "error": "Missing task name"}
 
     task = Task.objects.create(project=project, name=name, due_date=args.get('due_date'))
 
@@ -196,7 +212,7 @@ def tool_create_task(employee, company_id, args):
 
     result = {"ok": True, "data": {"id": task.id, "name": task.name, "project": project.name}}
     if unresolved:
-        result["warning"] = f"Không tìm thấy nhân viên: {', '.join(unresolved)}"
+        result["warning"] = f"Employees not found: {', '.join(unresolved)}"
     return result
 
 
@@ -214,72 +230,72 @@ TOOL_DISPATCH = {
 def dispatch_tool(name, employee, company_id, args):
     fn = TOOL_DISPATCH.get(name)
     if fn is None:
-        return {"ok": False, "error": f"Công cụ không tồn tại: {name}"}
+        return {"ok": False, "error": f"Unknown tool: {name}"}
     return fn(employee, company_id, args)
 
 
 TOOL_SCHEMAS = [
     {"type": "function", "function": {
         "name": "search_employees",
-        "description": "Tìm nhân viên theo tên trong công ty hiện tại — dùng để xác định đúng người trước khi mời họp/giao việc.",
+        "description": "Find employees by name in the current company. Use it to identify the right person before inviting them or assigning work.",
         "parameters": {"type": "object", "properties": {
-            "query": {"type": "string", "description": "Tên hoặc một phần tên nhân viên"},
+            "query": {"type": "string", "description": "Full or partial employee name"},
         }, "required": ["query"]},
     }},
     {"type": "function", "function": {
         "name": "list_projects",
-        "description": "Liệt kê các dự án của công ty kèm tiến độ (% hoàn thành).",
+        "description": "List the company's projects with progress (% complete).",
         "parameters": {"type": "object", "properties": {
-            "status": {"type": "string", "description": "Lọc theo trạng thái dự án (tuỳ chọn)"},
+            "status": {"type": "string", "description": "Filter by project status (optional)"},
         }},
     }},
     {"type": "function", "function": {
         "name": "project_summary",
-        "description": "Tóm tắt tiến độ 1 dự án: số công việc, hoàn thành, quá hạn, dự báo ngày hoàn thành.",
+        "description": "Summarise one project's progress: task count, completed, overdue and forecast finish date.",
         "parameters": {"type": "object", "properties": {
-            "project": {"type": "string", "description": "Tên (hoặc ID) dự án"},
+            "project": {"type": "string", "description": "Project name or ID"},
         }, "required": ["project"]},
     }},
     {"type": "function", "function": {
         "name": "list_my_tasks",
-        "description": "Liệt kê công việc được giao cho nhân viên đang hỏi.",
+        "description": "List the tasks assigned to the employee who is asking.",
         "parameters": {"type": "object", "properties": {
             "status": {"type": "string", "enum": ["all", "pending", "completed", "overdue"]},
-            "project": {"type": "string", "description": "Lọc theo tên dự án (tuỳ chọn)"},
+            "project": {"type": "string", "description": "Filter by project name (optional)"},
         }},
     }},
     {"type": "function", "function": {
         "name": "list_events",
-        "description": "Liệt kê lịch họp/lịch cá nhân trong khoảng thời gian.",
+        "description": "List meetings and personal events in a date range.",
         "parameters": {"type": "object", "properties": {
-            "date_from": {"type": "string", "description": "YYYY-MM-DD, mặc định hôm nay"},
-            "date_to": {"type": "string", "description": "YYYY-MM-DD, mặc định +14 ngày"},
+            "date_from": {"type": "string", "description": "YYYY-MM-DD, defaults to today"},
+            "date_to": {"type": "string", "description": "YYYY-MM-DD, defaults to 14 days from today"},
         }},
     }},
     {"type": "function", "function": {
         "name": "create_meeting",
-        "description": "Tạo lịch mới. BẮT BUỘC hỏi rõ 'type' là 'meeting' (họp công ty, có thể mời người) hay 'personal' (lịch cá nhân riêng tư) nếu người dùng chưa nói rõ.",
+        "description": "Create an event. You MUST ask whether 'type' is 'meeting' (company meeting, can invite people) or 'personal' (private) if the user hasn't said.",
         "parameters": {"type": "object", "properties": {
             "type": {"type": "string", "enum": ["meeting", "personal"]},
             "title": {"type": "string"},
             "event_date": {"type": "string", "description": "YYYY-MM-DD"},
-            "start_time": {"type": "string", "description": "HH:MM (tuỳ chọn)"},
-            "end_time": {"type": "string", "description": "HH:MM (tuỳ chọn)"},
+            "start_time": {"type": "string", "description": "HH:MM (optional)"},
+            "end_time": {"type": "string", "description": "HH:MM (optional)"},
             "location": {"type": "string"},
             "online_meeting_link": {"type": "string"},
-            "content": {"type": "string", "description": "Nội dung/ghi chú (tuỳ chọn)"},
-            "invite_all_company": {"type": "boolean", "description": "Mời toàn công ty (chỉ áp dụng type=meeting)"},
-            "invited_employee_names": {"type": "array", "items": {"type": "string"}, "description": "Tên nhân viên muốn mời (chỉ áp dụng type=meeting)"},
+            "content": {"type": "string", "description": "Description or notes (optional)"},
+            "invite_all_company": {"type": "boolean", "description": "Invite the whole company (type=meeting only)"},
+            "invited_employee_names": {"type": "array", "items": {"type": "string"}, "description": "Names of employees to invite (type=meeting only)"},
         }, "required": ["type", "title", "event_date"]},
     }},
     {"type": "function", "function": {
         "name": "create_task",
-        "description": "Tạo công việc mới trong 1 dự án, có thể giao ngay cho người phụ trách.",
+        "description": "Create a task in a project and optionally assign it to an owner.",
         "parameters": {"type": "object", "properties": {
-            "project": {"type": "string", "description": "Tên (hoặc ID) dự án"},
+            "project": {"type": "string", "description": "Project name or ID"},
             "name": {"type": "string"},
-            "due_date": {"type": "string", "description": "YYYY-MM-DD (tuỳ chọn)"},
-            "assignee_names": {"type": "array", "items": {"type": "string"}, "description": "Tên người phụ trách (tuỳ chọn)"},
+            "due_date": {"type": "string", "description": "YYYY-MM-DD (optional)"},
+            "assignee_names": {"type": "array", "items": {"type": "string"}, "description": "Owner's name (optional)"},
         }, "required": ["project", "name"]},
     }},
 ]

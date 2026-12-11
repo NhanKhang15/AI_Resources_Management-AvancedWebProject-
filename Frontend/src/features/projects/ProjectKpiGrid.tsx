@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { KpiCard } from "../../components/ui/KpiCard";
 
 export interface ProjectKpiGridProps {
@@ -12,27 +13,27 @@ export function ProjectKpiGrid({ runningCount, completedCount, delayedCount }: P
       <KpiCard
         metric={{
           id: "kpi-running",
-          title: "Dự án đang chạy",
+          title: tr("Active projects"),
           value: String(runningCount),
-          unit: "dự án",
+          unit: "projects",
           icon: "projects",
         }}
       />
       <KpiCard
         metric={{
           id: "kpi-completed",
-          title: "Đã hoàn thành",
+          title: tr("Completed"),
           value: String(completedCount),
-          unit: "dự án",
+          unit: "projects",
           icon: "okr",
         }}
       />
       <KpiCard
         metric={{
           id: "kpi-delayed",
-          title: "Chậm tiến độ",
+          title: tr("Behind schedule"),
           value: String(delayedCount),
-          unit: "dự án",
+          unit: "projects",
           icon: "time",
         }}
       />

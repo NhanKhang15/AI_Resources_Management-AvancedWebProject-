@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { TreeNode, TaskChecklistItemDto } from "../../api/companies";
 import { colorFromName } from "../../utils/color";
 
@@ -6,13 +7,13 @@ export type TaskStatus = "Ý tưởng" | "Cần làm" | "Đang làm" | "Hoàn th
 export const TASK_STATUSES: TaskStatus[] = ["Ý tưởng", "Cần làm", "Đang làm", "Hoàn thành"];
 
 export const STATUS_COLOR: Record<TaskStatus, string> = {
-  "Ý tưởng": "#8B5CF6",
-  "Cần làm": "#AEB6C4",
-  "Đang làm": "#F59E0B",
+  "Ý tưởng": "#9A9D94",
+  "Cần làm": "#C9C9C0",
+  "Đang làm": "#5E8C0E",
   "Hoàn thành": "#10B981",
 };
 
-export const EFFORT_LABEL: Record<number, string> = { 1: "Nhỏ", 3: "Vừa", 5: "Lớn", 8: "Rất lớn" };
+export const EFFORT_LABEL: Record<number, string> = { 1: tr("Small"), 3: tr("Medium"), 5: tr("Large"), 8: tr("Very large") };
 
 export interface ProjectTaskNode {
   id: string;

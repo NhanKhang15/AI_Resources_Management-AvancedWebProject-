@@ -55,7 +55,7 @@ def company_tree(request):
         )
         if company_id:
             if company_id not in user_comp_ids:
-                return Response({'detail': 'Bạn không có quyền truy cập công ty này'}, status=status.HTTP_403_FORBIDDEN)
+                return Response({'detail': 'You don\'t have access to this company'}, status=status.HTTP_403_FORBIDDEN)
             qs = qs.filter(id=company_id)
         else:
             qs = qs.filter(id__in=user_comp_ids, parent__isnull=True).order_by('order_index')
@@ -83,7 +83,7 @@ def create_company_with_folder(request):
     parent_id = request.data.get('parent_id')
 
     if not name or not name.strip():
-        return Response({'detail': 'Tên công ty không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'The company name can\'t be empty'}, status=status.HTTP_400_BAD_REQUEST)
 
     parent_company = None
     parent_folder_id = None
@@ -93,7 +93,7 @@ def create_company_with_folder(request):
             parent_company = Company.objects.get(id=parent_id)
             parent_folder_id = parent_company.drive_folder_id
         except Company.DoesNotExist:
-            return Response({'detail': 'Công ty cha không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({'detail': 'Parent company not found'}, status=status.HTTP_404_NOT_FOUND)
 
     drive_folder_id = None
     drive_folder_url = None
@@ -134,15 +134,15 @@ def company_alert_settings(request, pk):
     try:
         company = Company.objects.get(id=pk)
     except Company.DoesNotExist:
-        return Response({'detail': 'Công ty không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Company not found'}, status=status.HTTP_404_NOT_FOUND)
 
     if request.method == 'PATCH':
         try:
             days = int(request.data.get('due_soon_days'))
         except (TypeError, ValueError):
-            return Response({'detail': 'due_soon_days phải là số nguyên'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'due_soon_days must be a whole number'}, status=status.HTTP_400_BAD_REQUEST)
         if days < 0:
-            return Response({'detail': 'due_soon_days không được âm'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'due_soon_days can\'t be negative'}, status=status.HTTP_400_BAD_REQUEST)
         company.due_soon_days = days
         company.save(update_fields=['due_soon_days'])
 
@@ -154,13 +154,13 @@ def company_detail(request, pk):
     try:
         company = Company.objects.get(id=pk)
     except Company.DoesNotExist:
-        return Response({'detail': 'Công ty không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Company not found'}, status=status.HTTP_404_NOT_FOUND)
 
     if request.method == 'PATCH':
         name = request.data.get('name')
         if name is not None:
             if not name.strip():
-                return Response({'detail': 'Tên công ty không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({'detail': 'The company name can\'t be empty'}, status=status.HTTP_400_BAD_REQUEST)
             new_name = name.strip()
             if new_name != company.name and company.drive_folder_id:
                 from integrations.google_drive import rename_drive_item, run_async_drive_op
@@ -191,13 +191,13 @@ def get_departments(request):
         name = request.data.get('name')
         company_id = request.data.get('company_id')
         if not name or not name.strip():
-            return Response({'detail': 'Tên phòng ban không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'The department name can\'t be empty'}, status=status.HTTP_400_BAD_REQUEST)
         if not company_id:
-            return Response({'detail': 'Công ty không hợp lệ'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'Invalid company'}, status=status.HTTP_400_BAD_REQUEST)
         try:
             company = Company.objects.get(id=company_id)
         except Company.DoesNotExist:
-            return Response({'detail': 'Công ty không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({'detail': 'Company not found'}, status=status.HTTP_404_NOT_FOUND)
 
         drive_folder_id = None
         drive_folder_url = None
@@ -274,13 +274,13 @@ def department_detail(request, pk):
     try:
         dept = Department.objects.get(id=pk)
     except Department.DoesNotExist:
-        return Response({'detail': 'Phòng ban không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Department not found'}, status=status.HTTP_404_NOT_FOUND)
 
     if request.method == 'PATCH':
         name = request.data.get('name')
         if name is not None:
             if not name.strip():
-                return Response({'detail': 'Tên phòng ban không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({'detail': 'The department name can\'t be empty'}, status=status.HTTP_400_BAD_REQUEST)
             new_name = name.strip()
             if new_name != dept.name and dept.drive_folder_id:
                 from integrations.google_drive import rename_drive_item, run_async_drive_op
@@ -310,11 +310,11 @@ def department_detail(request, pk):
 def sync_drive_view(request):
     company_id = request.data.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
     try:
         company = Company.objects.get(id=company_id)
     except Company.DoesNotExist:
-        return Response({'detail': 'Công ty không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Company not found'}, status=status.HTTP_404_NOT_FOUND)
 
     from integrations.google_drive import sync_entire_tree_to_drive
     res = sync_entire_tree_to_drive(company.drive_account_company_id)
@@ -335,9 +335,9 @@ def statistics_overview(request):
 
     company_id = request.query_params.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
     if not employee_has_company_access(request, company_id):
-        return Response({'detail': 'Bạn không có quyền truy cập công ty này'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'You don\'t have access to this company'}, status=status.HTTP_403_FORBIDDEN)
 
     emp_ids = list(EmployeeCompany.objects.filter(company_id=company_id).values_list('employee_id', flat=True))
     employee_count = Employee.objects.filter(id__in=emp_ids, is_active=True, is_approved=True).count()

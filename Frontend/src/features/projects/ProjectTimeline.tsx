@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import { label as statusLabel } from "../../utils/labels";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { STATUS_COLOR, flattenProjectTasks, projectColor, type ProjectNode, type ProjectTaskNode, type TaskStatus } from "./types";
 
@@ -186,7 +188,7 @@ export function ProjectTimeline({ projects, onSelectTask }: ProjectTimelineProps
       const mNum = d.getMonth() + 1;
       const yNum = d.getFullYear();
       const monthKey = `Th${mNum}/${yNum}`;
-      const monthName = `Tháng ${mNum}/${yNum}`;
+      const monthName = `${new Date(yNum, mNum - 1, 1).toLocaleString("en-US", { month: "short" })} ${yNum}`;
       const dayOfWeek = d.getDay();
 
       columns.push({
@@ -264,8 +266,8 @@ export function ProjectTimeline({ projects, onSelectTask }: ProjectTimelineProps
             isRush: isOverdue(t, todayStr),
             isMilestone: !!t.isMilestone,
             status: t.status,
-            dotColor: STATUS_COLOR[t.status] || "#3b82f6",
-            accentColor: STATUS_COLOR[t.status] || "#3b82f6",
+            dotColor: STATUS_COLOR[t.status] || "#4F6A08",
+            accentColor: STATUS_COLOR[t.status] || "#4F6A08",
           });
         }
       }
@@ -320,12 +322,12 @@ export function ProjectTimeline({ projects, onSelectTask }: ProjectTimelineProps
   // Tooltip handlers
   const handleBarMouseEnter = (e: React.MouseEvent, row: TimelineRowItem) => {
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const subtitle = row.type === "project" ? `Dự án · Progress: ${row.progressPercent}%` : `Công việc · Trạng thái: ${row.status || "Chưa rõ"}`;
+    const subtitle = row.type === "project" ? tr("Project · Progress: {{p0}}%", { p0: row.progressPercent }) : `Task · Status: ${statusLabel(row.status) || "Unknown"}`;
     const details = [
-      `Bắt đầu: ${formatDisplayDate(row.startDate)}`,
-      `Hạn chót: ${formatDisplayDate(row.endDate)}`,
+      tr("Start: {{p0}}", { p0: formatDisplayDate(row.startDate) }),
+      tr("Due: {{p0}}", { p0: formatDisplayDate(row.endDate) }),
     ];
-    if (row.task?.picName) details.push(`Phụ trách: ${row.task.picName}`);
+    if (row.task?.picName) details.push(tr("Owner: {{p0}}", { p0: row.task.picName }));
 
     setTooltip({
       visible: true,
@@ -342,13 +344,13 @@ export function ProjectTimeline({ projects, onSelectTask }: ProjectTimelineProps
   };
 
   if (projects.length === 0) {
-    return <div className="mini-empty">Công ty chưa có dự án nào.</div>;
+    return <div className="mini-empty">{tr("This company has no projects yet.")}</div>;
   }
 
   const timelineGridWidth = totalDays * columnWidth;
 
   return (
-    <div className="vela-timeline-wrapper">
+    <div className="ledgerly-timeline-wrapper">
       {/* Control Toolbar */}
       <div className="tl-toolbar">
         <div className="tl-toolbar-left">
@@ -358,30 +360,30 @@ export function ProjectTimeline({ projects, onSelectTask }: ProjectTimelineProps
               className={`tl-mode-btn ${zoomMode === "day" ? "active" : ""}`}
               onClick={() => handleZoomModeChange("day")}
             >
-              Ngày
+              {tr("Day")}
             </button>
             <button
               type="button"
               className={`tl-mode-btn ${zoomMode === "week" ? "active" : ""}`}
               onClick={() => handleZoomModeChange("week")}
             >
-              Tuần
+              {tr("Week")}
             </button>
             <button
               type="button"
               className={`tl-mode-btn ${zoomMode === "month" ? "active" : ""}`}
               onClick={() => handleZoomModeChange("month")}
             >
-              Tháng
+              {tr("Month")}
             </button>
           </div>
 
           <div className="tl-zoom-controls">
-            <span className="tl-zoom-label">Thu phóng:</span>
+            <span className="tl-zoom-label">{tr("Zoom:")}</span>
             <button
               type="button"
               className="tl-zoom-btn"
-              title="Thu nhỏ"
+              title={tr("Zoom out")}
               onClick={() => setColumnWidth((w) => Math.max(4, w - 6))}
             >
               −
@@ -397,24 +399,24 @@ export function ProjectTimeline({ projects, onSelectTask }: ProjectTimelineProps
             <button
               type="button"
               className="tl-zoom-btn"
-              title="Phóng to"
+              title={tr("Zoom in")}
               onClick={() => setColumnWidth((w) => Math.min(80, w + 6))}
             >
               +
             </button>
-            <span className="tl-zoom-val">{columnWidth}px/ngày</span>
+            <span className="tl-zoom-val">{columnWidth}{tr("px/day")}</span>
           </div>
         </div>
 
         <div className="tl-toolbar-right">
           <button type="button" className="tl-action-btn today-btn" onClick={scrollToToday}>
-            📍 Hôm nay
+            {tr("Today")}
           </button>
           <button type="button" className="tl-action-btn" onClick={expandAll}>
-            ▾ Mở tất cả
+            {tr("▾ Expand all")}
           </button>
           <button type="button" className="tl-action-btn" onClick={collapseAll}>
-            ▸ Thu gọn
+            {tr("▸ Collapse")}
           </button>
         </div>
       </div>
@@ -430,7 +432,7 @@ export function ProjectTimeline({ projects, onSelectTask }: ProjectTimelineProps
       >
         <div className="tl-layout-table" style={{ width: 320 + timelineGridWidth }}>
           {/* Left Table Header */}
-          <div className="tl-left-header">Dự án</div>
+          <div className="tl-left-header">{tr("Project")}</div>
 
           {/* Right Date Timeline Header */}
           <div className="tl-right-header" style={{ width: timelineGridWidth }}>
@@ -442,7 +444,7 @@ export function ProjectTimeline({ projects, onSelectTask }: ProjectTimelineProps
                   className="tl-month-cell"
                   style={{ width: mg.colSpan * columnWidth }}
                 >
-                  {mg.monthKey}
+                  {mg.monthName}
                 </div>
               ))}
             </div>
@@ -505,7 +507,7 @@ export function ProjectTimeline({ projects, onSelectTask }: ProjectTimelineProps
                             {row.name}
                           </span>
 
-                          {row.isRush && <span className="tl-alert-badge" title="Dự án có công việc trễ hạn">⚠️ {Math.round(row.progressPercent)}%</span>}
+                          {row.isRush && <span className="tl-alert-badge" title={tr("This project has overdue tasks")}>⚠️ {Math.round(row.progressPercent)}%</span>}
                           {!row.isRush && <span className="tl-progress-badge">{Math.round(row.progressPercent)}%</span>}
                         </>
                       ) : (
@@ -600,7 +602,7 @@ export function ProjectTimeline({ projects, onSelectTask }: ProjectTimelineProps
               className="tl-today-line"
               style={{ left: 320 + todayIndex * columnWidth + columnWidth / 2 }}
             >
-              <div className="tl-today-pin">Hôm nay</div>
+              <div className="tl-today-pin">{tr("Today")}</div>
             </div>
           )}
         </div>

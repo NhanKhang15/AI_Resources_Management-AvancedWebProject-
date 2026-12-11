@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ReactFlow, Background, Controls, type Node, type Edge } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
@@ -8,7 +9,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { getUserId } from "../../auth/tokenStorage";
 
 const nodeTypes = { mm: MindmapNode };
-const ROOT_COLOR = "#64748B";
+const ROOT_COLOR = "#676A62";
 const LEVEL_W = 360;
 const ROW_H = 46;
 
@@ -66,7 +67,7 @@ function saveCollapsedForUser(key: string, set: Set<string>) {
  * tự tính layout kiểu tidy-tree (đệ quy theo chiều sâu bất kỳ), mỗi nhánh
  * thu/mở độc lập. Bọc @xyflow/react (React Flow) để có sẵn kéo/zoom.
  * Tự động lưu trạng thái đóng/mở từng nhánh cây theo TỪNG TÀI KHOẢN (Per-User Account State).
- * CSS: .vela-mindmap-container, .mm-toolbar, .vela-mindmap, .mm-pill
+ * CSS: .ledgerly-mindmap-container, .mm-toolbar, .ledgerly-mindmap, .mm-pill
  */
 export interface ProjectMindmapProps {
   companyName: string;
@@ -77,8 +78,8 @@ export interface ProjectMindmapProps {
 export function ProjectMindmap({ companyName, projects, onSelectTask }: ProjectMindmapProps) {
   const { employee } = useAuth();
   const userId = employee?.id || getUserId() || "guest";
-  const userDisplayName = employee?.full_name || "Tài khoản";
-  const storageKey = `vela_mindmap_collapsed_${userId}`;
+  const userDisplayName = employee?.full_name || tr("your account");
+  const storageKey = `ledgerly_mindmap_collapsed_${userId}`;
 
   // Initialize state from local storage for current user
   const [collapsed, setCollapsed] = useState<Set<string>>(() => loadCollapsedForUser(storageKey));
@@ -168,25 +169,25 @@ export function ProjectMindmap({ companyName, projects, onSelectTask }: ProjectM
   }, [companyName, projects, collapsed, toggle, onSelectTask]);
 
   return (
-    <div className="vela-mindmap-container">
+    <div className="ledgerly-mindmap-container">
       <div className="mm-toolbar">
         <div className="mm-info">
           <span>
-            🧠 <strong>Mindmap:</strong> Trạng thái thu/mở các nhánh được tự động lưu theo tài khoản <strong>{userDisplayName}</strong>.
+            <strong>{tr("Mind map:")}</strong> {tr("expanded and collapsed branches are saved for")}{" "}<strong>{userDisplayName}</strong>.
           </span>
         </div>
 
         <div className="mm-actions">
           <button type="button" className="mm-action-btn" onClick={expandAll}>
-            ▾ Mở tất cả
+            {tr("▾ Expand all")}
           </button>
           <button type="button" className="mm-action-btn" onClick={collapseAll}>
-            ▸ Thu gọn tất cả
+            {tr("▸ Collapse all")}
           </button>
         </div>
       </div>
 
-      <div className="vela-mindmap">
+      <div className="ledgerly-mindmap">
         <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} fitView>
           <Background />
           <Controls />

@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import { AdjustmentsPanel } from "../features/scoring/AdjustmentsPanel";
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppShellPage } from "../layout/AppShellPage";
@@ -16,6 +18,8 @@ export function LeaderboardPage() {
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [levels, setLevels] = useState<LevelTierItem[]>([]);
 
+  const [reloadKey, setReloadKey] = useState(0);
+
   useEffect(() => {
     if (!companyId) return;
     Promise.all([getLeaderboard(companyId, "all"), getLevels(companyId)])
@@ -27,7 +31,7 @@ export function LeaderboardPage() {
         setEntries([]);
         setLevels([]);
       });
-  }, [companyId]);
+  }, [companyId, reloadKey]);
 
   const departments = useMemo(() => {
     const set = new Set<string>();
@@ -43,9 +47,9 @@ export function LeaderboardPage() {
   return (
     <AppShellPage initialNavId="leaderboard">
       <div className="page-head">
-        <h1>🏆 Bảng xếp hạng</h1>
+        <h1>{tr("Leaderboard")}</h1>
         <p className="page-sub">
-          Điểm &amp; cấp bậc toàn công ty. Điểm = việc hoàn thành (theo độ khó) + đúng hạn, theo công thức CEO cấu hình.
+          {tr("Points and levels across the company. Points = completed tasks (by difficulty) + on-time bonus, using the formula management sets.")}
         </p>
       </div>
 
@@ -57,16 +61,16 @@ export function LeaderboardPage() {
           </span>
           <div className="kpi-meta">
             <b>{myRank ? `#${myRank}` : "—"}</b>
-            <small>Hạng của tôi</small>
+            <small>{tr("My rank")}</small>
           </div>
         </div>
         <div className="kpi">
-          <span className="kpi-ico" style={{ background: "rgba(79, 110, 247, 0.15)", color: "#4F6EF7" }}>
+          <span className="kpi-ico" style={{ background: "rgba(20, 21, 19, .08)", color: "var(--text)" }}>
             ⭐
           </span>
           <div className="kpi-meta">
             <b>{myEntry?.total_points ?? 0}</b>
-            <small>Điểm của tôi · Level {myEntry?.level ?? 1}</small>
+            <small>{tr("My points · Level")}{" "}{myEntry?.level ?? 1}</small>
           </div>
         </div>
         <div className="kpi">
@@ -75,7 +79,7 @@ export function LeaderboardPage() {
           </span>
           <div className="kpi-meta">
             <b>{entries.length}</b>
-            <small>Người tham gia</small>
+            <small>{tr("Participants")}</small>
           </div>
         </div>
       </div>
@@ -83,13 +87,13 @@ export function LeaderboardPage() {
       {/* Filter bar */}
       <form className="filters" style={{ margin: "0 0 12px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <label style={{ display: "flex", alignItems: "center", gap: 8, margin: 0, fontSize: 13, fontWeight: 500 }}>
-          Phòng ban
+          {tr("Department")}
           <select
             value={departmentFilter}
             onChange={(e) => setDepartmentFilter(e.target.value)}
             style={{ borderRadius: 10, border: "1px solid var(--line)", padding: "6px 12px", fontSize: 14 }}
           >
-            <option value="all">Tất cả</option>
+            <option value="all">{tr("All")}</option>
             {departments.map((dept) => (
               <option key={dept} value={dept}>
                 {dept}
@@ -98,22 +102,22 @@ export function LeaderboardPage() {
           </select>
         </label>
         <Button variant="ghost" size="sm" onClick={() => navigate("/levels")}>
-          ⚙️ Cấp bậc &amp; công thức
+          {tr("Levels & formula")}
         </Button>
       </form>
 
       {/* Panel 1: Leaderboard Table */}
       <Panel>
-        <div className="panel-h">Xếp hạng theo điểm</div>
+        <div className="panel-h">{tr("Ranking by points")}</div>
         <div className="table-wrap">
           <table className="task-table">
             <thead>
               <tr>
-                <th style={{ width: 60 }}>Hạng</th>
-                <th>Nhân viên</th>
-                <th>Bộ phận</th>
-                <th>Level</th>
-                <th>Điểm</th>
+                <th style={{ width: 60 }}>{tr("Rank")}</th>
+                <th>{tr("Employee")}</th>
+                <th>{tr("Department")}</th>
+                <th>{tr("Level")}</th>
+                <th>{tr("Points")}</th>
                 <th>★</th>
               </tr>
             </thead>
@@ -125,7 +129,7 @@ export function LeaderboardPage() {
                 const isCurrentUser = employee?.id === user.id;
 
                 return (
-                  <tr key={user.id} style={isCurrentUser ? { background: "rgba(79, 110, 247, 0.08)" } : undefined}>
+                  <tr key={user.id} style={isCurrentUser ? { background: "rgba(20, 21, 19, .08)" } : undefined}>
                     <td>
                       <b>{rankBadge}</b>
                     </td>
@@ -151,16 +155,16 @@ export function LeaderboardPage() {
                         </span>
                         <div>
                           <div style={{ fontWeight: 600, fontSize: 14 }}>
-                            {user.full_name} {isCurrentUser && <span className="alert-tag alert-soft" style={{ marginLeft: 4 }}>Bạn</span>}
+                            {user.full_name} {isCurrentUser && <span className="alert-tag alert-soft" style={{ marginLeft: 4 }}>{tr("You")}</span>}
                           </div>
                           <small className="muted" style={{ display: "block", fontSize: 11.5 }}>
-                            {user.position_title || "Chuyên viên"}
+                            {user.position_title || tr("Specialist")}
                           </small>
                         </div>
                       </div>
                     </td>
                     <td>
-                      <span className="dept-tag">{user.department || "Chưa gán"}</span>
+                      <span className="dept-tag">{user.department || tr("Unassigned")}</span>
                     </td>
                     <td>
                       <b>Lv {user.level}</b> <small className="muted">{user.level_title}</small>
@@ -175,7 +179,7 @@ export function LeaderboardPage() {
               {filteredData.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="muted" style={{ textAlign: "center", padding: 16 }}>
-                    Chưa có dữ liệu.
+                    {tr("No data yet.")}
                   </td>
                 </tr>
               ) : null}
@@ -186,17 +190,17 @@ export function LeaderboardPage() {
 
       {/* Panel 2: Level & Benefits Matrix */}
       <Panel style={{ marginTop: 18 }}>
-        <div className="panel-h">Thang cấp bậc &amp; phúc lợi</div>
+        <div className="panel-h">{tr("Level ladder & benefits")}</div>
         <div className="table-wrap">
           <table className="task-table">
             <thead>
               <tr>
-                <th>Level</th>
-                <th>Tên bậc</th>
-                <th>Mốc điểm</th>
-                <th>Lương cứng/tháng</th>
-                <th>Phụ cấp</th>
-                <th>Phúc lợi</th>
+                <th>{tr("Level")}</th>
+                <th>{tr("Level name")}</th>
+                <th>{tr("Points threshold")}</th>
+                <th>{tr("Base salary / month")}</th>
+                <th>{tr("Allowance")}</th>
+                <th>{tr("Benefits")}</th>
               </tr>
             </thead>
             <tbody>
@@ -206,11 +210,11 @@ export function LeaderboardPage() {
                     <b>Lv {m.level}</b>
                   </td>
                   <td>{m.name}</td>
-                  <td>{m.min_points.toLocaleString("vi-VN")} điểm</td>
+                  <td>{m.min_points.toLocaleString("en-US")} {tr("points")}</td>
                   <td>
-                    <b>{(m.base_salary / 1_000_000).toLocaleString("vi-VN")} triệu</b>
+                    <b>{(m.base_salary / 1_000_000).toLocaleString("en-US")}{tr("M VND")}</b>
                   </td>
-                  <td>{m.allowance ? `${(m.allowance / 1_000).toLocaleString("vi-VN")}k` : "0"}</td>
+                  <td>{m.allowance ? `${(m.allowance / 1_000).toLocaleString("en-GB")}k` : "0"}</td>
                   <td className="muted">{m.benefits}</td>
                 </tr>
               ))}
@@ -218,13 +222,22 @@ export function LeaderboardPage() {
           </table>
         </div>
         <p className="setting-note" style={{ marginTop: 10 }}>
-          Lên Level → tự động áp <b>lương cứng + phụ cấp + phúc lợi</b> của bậc mới (theo quy định CEO đặt trong{" "}
+          {tr("Moving up a level automatically applies its")}{" "}<b>{tr("base salary, allowance and benefits")}</b> {tr("(as set in")}{" "}
           <a href="/levels" onClick={(e) => { e.preventDefault(); navigate("/levels"); }}>
-            Cấp bậc &amp; công thức
+            {tr("Levels & formula")}
           </a>
           ).
         </p>
       </Panel>
+
+      {companyId && (
+        <AdjustmentsPanel
+          companyId={companyId}
+          people={entries}
+          myId={employee?.id ?? null}
+          onChanged={() => setReloadKey((k) => k + 1)}
+        />
+      )}
     </AppShellPage>
   );
 }

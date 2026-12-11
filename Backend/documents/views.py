@@ -34,24 +34,24 @@ def _serialize(d):
 def employee_documents_view(request):
     actor = get_employee_from_request(request)
     if actor is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
 
     company_id = request.query_params.get('company_id') or request.data.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     if request.method == 'POST':
         data = request.data
         target_employee_id = data.get('employee_id')
         title = (data.get('title') or '').strip()
         if not target_employee_id or not title:
-            return Response({'detail': 'Thiếu nhân viên hoặc tiêu đề'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'Employee and title are required'}, status=status.HTTP_400_BAD_REQUEST)
         if target_employee_id != actor.id and not _can_manage(actor, company_id):
-            return Response({'detail': 'Chỉ Giám đốc/Quản lý mới được thêm văn bản cho người khác'}, status=status.HTTP_403_FORBIDDEN)
+            return Response({'detail': 'Only directors and managers can add documents for other people'}, status=status.HTTP_403_FORBIDDEN)
         try:
             target = Employee.objects.get(id=target_employee_id)
         except Employee.DoesNotExist:
-            return Response({'detail': 'Không tìm thấy nhân viên'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({'detail': 'Employee not found'}, status=status.HTTP_404_NOT_FOUND)
 
         doc = EmployeeDocument.objects.create(
             company_id=company_id, employee=target, doc_type=data.get('doc_type') or 'other',
@@ -62,7 +62,7 @@ def employee_documents_view(request):
 
     employee_id = request.query_params.get('employee_id') or actor.id
     if employee_id != actor.id and not _can_manage(actor, company_id):
-        return Response({'detail': 'Bạn không có quyền xem văn bản của người khác'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'You can\'t view other people\'s documents'}, status=status.HTTP_403_FORBIDDEN)
 
     docs = EmployeeDocument.objects.filter(company_id=company_id, employee_id=employee_id).select_related('employee')
     return Response([_serialize(d) for d in docs])

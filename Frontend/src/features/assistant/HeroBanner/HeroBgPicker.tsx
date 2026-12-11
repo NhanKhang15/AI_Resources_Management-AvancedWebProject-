@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { RefObject } from "react";
 import { Dropdown } from "../../../components/ui/Dropdown";
 
@@ -8,10 +9,10 @@ export interface BgPreset {
 }
 
 export const BG_PRESETS: BgPreset[] = [
-  { id: "default", label: "Mặc định", background: "linear-gradient(135deg, #EEF1FE 0%, #F7F9FF 45%, #FDF0F7 100%)" },
-  { id: "sunrise", label: "Bình minh", background: "linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%)" },
-  { id: "ocean", label: "Đại dương", background: "linear-gradient(135deg, #ECFEFF 0%, #E0F2FE 100%)" },
-  { id: "mint", label: "Bạc hà", background: "linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)" },
+  { id: "default", label: tr("Default"), background: "var(--panel)" },
+  { id: "sunrise", label: tr("Sunrise"), background: "linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%)" },
+  { id: "ocean", label: tr("Ocean"), background: "linear-gradient(135deg, #ECFEFF 0%, var(--green-100) 100%)" },
+  { id: "mint", label: tr("Mint"), background: "var(--brand-soft)" },
 ];
 
 /**
@@ -55,7 +56,7 @@ export function HeroBgPicker({ isOpen, onClose, anchorRef, onSelectPreset, onUpl
           onClose();
         }}
       >
-        📁 Tải ảnh lên
+        {tr("Upload image")}
       </button>
     </Dropdown>
   );

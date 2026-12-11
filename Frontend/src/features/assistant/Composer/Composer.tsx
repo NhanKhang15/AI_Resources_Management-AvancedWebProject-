@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useRef, useState } from "react";
 import { ComposerPlusButton } from "./ComposerPlusButton";
 import { ComposerAttachButton } from "./ComposerAttachButton";
@@ -36,7 +37,7 @@ export function Composer({ value, onChange, onSend, onAttachFile, onSelectFeatur
       <ComposerInput
         value={value}
         onChange={onChange}
-        placeholder="Hỏi bất kỳ điều gì, hoặc bấm ＋ để giao việc, tạo lịch…"
+        placeholder={tr("Ask anything, or press + to assign a task, book a meeting…")}
         onEnter={onSend}
         disabled={disabled}
       />

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { Modal } from "../../components/ui/Modal";
 import { Button } from "../../components/ui/Button";
@@ -23,15 +24,15 @@ export function EventDetailModal({ event, isOpen, onClose, onEdit, onDeleted }: 
 
   async function handleDelete() {
     if (!event) return;
-    if (!window.confirm(`Xóa lịch "${event.title}"? Hành động này không thể hoàn tác.`)) return;
+    if (!window.confirm(tr("Delete \"{{p0}}\"? This can't be undone.", { p0: event.title }))) return;
 
     setDeleting(true);
     try {
       await deleteEvent(event.id);
-      showToast("Đã xóa lịch", "success");
+      showToast(tr("Event deleted"), "success");
       onDeleted();
     } catch (err: any) {
-      showToast(err.message || "Không thể xóa lịch", "danger");
+      showToast(err.message || tr("Couldn't delete the event"), "danger");
     } finally {
       setDeleting(false);
     }
@@ -46,17 +47,17 @@ export function EventDetailModal({ event, isOpen, onClose, onEdit, onDeleted }: 
         </div>
         <div className="ev-detail-row">
           <Icon name="map-pin" size={16} />
-          <span>{event.location || "Không có địa điểm"}</span>
+          <span>{event.location || tr("No location")}</span>
         </div>
         {event.type === "meeting" && (
           <>
             <div className="ev-detail-row">
               <Icon name="user" size={16} />
-              <span>Chủ trì: {event.hostName || event.creatorName || "—"}</span>
+              <span>{tr("Host:")}{" "}{event.hostName || event.creatorName || "—"}</span>
             </div>
             <div className="ev-detail-row">
               <Icon name="people" size={16} />
-              <span>Thành phần tham dự: {attendeesLabel(event)}</span>
+              <span>{tr("Attendees:")}{" "}{attendeesLabel(event)}</span>
             </div>
           </>
         )}
@@ -71,13 +72,13 @@ export function EventDetailModal({ event, isOpen, onClose, onEdit, onDeleted }: 
         {event.needPickupCar && (
           <div className="ev-detail-row">
             <span>🚗</span>
-            <span>Tài xế đưa đón: <b>{event.driverName || "Đã chọn xe"}</b></span>
+            <span>{tr("Driver:")}{" "}<b>{event.driverName || tr("Transport booked")}</b></span>
           </div>
         )}
         {event.hasGift && (
           <div className="ev-detail-row">
             <span>🎁</span>
-            <span>Quà tặng: {event.giftNote || "Có quà tặng"}</span>
+            <span>{tr("Gifts:")}{" "}{event.giftNote || tr("Yes")}</span>
           </div>
         )}
 
@@ -85,7 +86,7 @@ export function EventDetailModal({ event, isOpen, onClose, onEdit, onDeleted }: 
 
         {event.attachments && event.attachments.length > 0 && (
           <div style={{ marginTop: 10, borderTop: "1px solid var(--line)", paddingTop: 8 }}>
-            <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>📎 File đính kèm:</div>
+            <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>{tr("Attachments:")}</div>
             <ul style={{ paddingLeft: 18, fontSize: 12.5, margin: 0 }}>
               {event.attachments.map((att, idx) => (
                 <li key={idx} style={{ marginBottom: 2 }}>
@@ -100,10 +101,10 @@ export function EventDetailModal({ event, isOpen, onClose, onEdit, onDeleted }: 
 
         <div className="ev-detail-actions">
           <Button variant="ghost" onClick={() => onEdit(event)}>
-            <Icon name="edit" size={16} /> Sửa
+            <Icon name="edit" size={16} /> {tr("Edit")}
           </Button>
           <Button variant="reject" disabled={deleting} onClick={handleDelete}>
-            <Icon name="trash" size={16} /> {deleting ? "Đang xóa..." : "Xóa"}
+            <Icon name="trash" size={16} /> {deleting ? tr("Deleting…") : tr("Delete")}
           </Button>
         </div>
       </div>

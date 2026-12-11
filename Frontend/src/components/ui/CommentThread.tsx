@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { Avatar } from "./Avatar";
 import { Button } from "./Button";
@@ -55,7 +56,7 @@ export function CommentThread({ messages, emptyText, placeholder, onSend }: Comm
       <div className="cl-cmt-form">
         <textarea rows={2} placeholder={placeholder} value={draft} onChange={(e) => setDraft(e.target.value)} />
         <Button variant="primary" size="sm" onClick={handleSend}>
-          Gửi
+          {tr("Send")}
         </Button>
       </div>
     </>

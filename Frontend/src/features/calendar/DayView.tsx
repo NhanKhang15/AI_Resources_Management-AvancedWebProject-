@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { eventBarClass, eventSubtitle } from "./eventDisplay";
 import type { CalendarEventItem } from "../../types/calendar";
 
@@ -19,7 +20,7 @@ export function DayView({ date, events, onEventClick }: DayViewProps) {
     .sort((a, b) => (a.startTime || "").localeCompare(b.startTime || ""));
 
   if (dayEvents.length === 0) {
-    return <div className="cal-day-empty">Không có lịch nào trong ngày này</div>;
+    return <div className="cal-day-empty">{tr("Nothing scheduled this day")}</div>;
   }
 
   return (

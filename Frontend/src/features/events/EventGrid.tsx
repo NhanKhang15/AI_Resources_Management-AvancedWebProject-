@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { CommunityEventItem } from "../../api/communityEvents";
 import { EventCard } from "./EventCard";
 
@@ -8,7 +9,7 @@ export interface EventGridProps {
 
 export function EventGrid({ events, onSelectEvent }: EventGridProps) {
   if (events.length === 0) {
-    return <div className="mini-empty">Chưa có sự kiện nào.</div>;
+    return <div className="mini-empty">{tr("No events yet.")}</div>;
   }
   return (
     <div className="ev-grid">

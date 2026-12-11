@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Button } from "../../../components/ui/Button";
 
 /**
@@ -14,10 +15,10 @@ export function DriveConnectBanner({ onConnect }: DriveConnectBannerProps) {
     <div className="drive-bar">
       <span className="drive-ico">☁️</span>
       <span>
-        Chưa kết nối <b>Google Drive</b>. Kết nối để đồng bộ folder/file dự án với Drive công ty.
+        <b>Google Drive</b> {tr("isn't connected. Connect it to sync project folders and files with the company Drive.")}
       </span>
       <Button variant="primary" size="sm" onClick={onConnect}>
-        Kết nối Google Drive
+        {tr("Connect Google Drive")}
       </Button>
     </div>
   );

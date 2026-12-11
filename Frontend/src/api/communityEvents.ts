@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { apiFetch } from "./client";
 
 export type EventVisibility = "public" | "private";
@@ -107,7 +108,7 @@ export function updateCommunityEvent(
 }
 
 export function deleteCommunityEvent(id: string): Promise<void> {
-  return apiFetch<void>(`/community-events/${id}/`, { method: "DELETE" });
+  return apiFetch<void>(`/community-events/${id}/`, { method: tr("DELETE") });
 }
 
 export function registerForEvent(id: string, ticketTypeId?: string): Promise<RegistrationItem> {
@@ -140,7 +141,7 @@ export async function getPublicCommunityEvent(slug: string): Promise<PublicCommu
   const res = await fetch(`${BASE_URL}/community-events/public/${slug}/`);
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || "Không tải được sự kiện");
+    throw new Error(err.detail || tr("Couldn't load the event"));
   }
   return res.json();
 }
@@ -156,7 +157,7 @@ export async function registerPublicly(
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || "Đăng ký thất bại");
+    throw new Error(err.detail || tr("Registration failed"));
   }
   return res.json();
 }

@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import { GlyphIcon } from "../components/ui/GlyphIcon";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Panel } from "../components/ui/Panel";
@@ -14,7 +16,7 @@ function currentPeriod(): string {
 
 function periodLabel(period: string): string {
   const [y, m] = period.split("-");
-  return `Tháng ${m}/${y}`;
+  return `${m}/${y}`;
 }
 
 export function AiFinancePage() {
@@ -35,7 +37,7 @@ export function AiFinancePage() {
     setLoading(true);
     getFinanceSummary(companyId, period)
       .then(setSummary)
-      .catch(() => showToast("Không tải được báo cáo thu chi", "danger"))
+      .catch(() => showToast(tr("Couldn't load the income and expense report"), "danger"))
       .finally(() => setLoading(false));
   }
 
@@ -46,7 +48,7 @@ export function AiFinancePage() {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => setPastedData(String(reader.result ?? ""));
-    reader.onerror = () => showToast("Không đọc được file CSV", "danger");
+    reader.onerror = () => showToast(tr("Couldn't read the CSV file"), "danger");
     reader.readAsText(file, "utf-8");
     e.target.value = "";
   }
@@ -61,56 +63,56 @@ export function AiFinancePage() {
         setAiAnalysisResult(res.analysis);
         setSummary(res.summary);
         if (res.imported_count > 0) {
-          showToast(`Đã nhập ${res.imported_count} giao dịch và AI hoàn tất phân tích`, "success");
+          showToast(tr("Imported {{p0}} transactions; the AI analysis is ready", { p0: res.imported_count }), "success");
           setPastedData("");
         } else {
-          showToast("AI đã hoàn tất phân tích tài chính", "success");
+          showToast(tr("The AI analysis is ready"), "success");
         }
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : "Phân tích thất bại", "danger"))
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Analysis failed"), "danger"))
       .finally(() => setIsAnalyzing(false));
   }
 
   return (
     <AppShellPage initialNavId="ai-finance">
       <div className="page-head">
-        <h1>💵 Tài chính AI</h1>
-        <p className="page-sub">Import dữ liệu kế toán → AI tư vấn dòng tiền, thu chi. Kèm báo cáo thu–chi từ hệ thống.</p>
+        <h1>{tr("AI finance")}</h1>
+        <p className="page-sub">{tr("Import accounting data and get AI advice on cash flow, plus the income and expense report from Ledgerly.")}</p>
       </div>
 
       <form onSubmit={(e) => e.preventDefault()} className="filters" style={{ margin: "0 0 12px", display: "flex", alignItems: "center", gap: 10 }}>
         <label style={{ display: "flex", alignItems: "center", gap: 8, margin: 0, fontSize: 13 }}>
-          Kỳ báo cáo
+          {tr("Period")}
           <input type="month" value={period} onChange={(e) => setPeriod(e.target.value)} style={{ border: "1px solid var(--line)", borderRadius: 10, padding: "6px 12px", fontSize: 13 }} />
         </label>
       </form>
 
       <Panel>
-        <div className="panel-h">📊 Báo cáo thu – chi hệ thống — {periodLabel(period)}</div>
+        <div className="panel-h">{tr("Income and expenses ·")}{" "}{periodLabel(period)}</div>
         {loading || !summary ? (
-          <p className="muted">Đang tải...</p>
+          <p className="muted">{tr("Loading…")}</p>
         ) : (
           <>
             <div className="kpi-grid dash-kpi" style={{ marginBottom: 14 }}>
               <div className="kpi">
-                <span className="kpi-ico" style={{ background: "rgba(16,185,129,0.12)", color: "#10B981" }}>📈</span>
+                <span className="kpi-ico" style={{ background: "rgba(16,185,129,0.12)", color: "#10B981" }}><GlyphIcon glyph="📈" /></span>
                 <div className="kpi-meta">
                   <b>{formatVnd(summary.revenue)}</b>
-                  <small>Doanh thu</small>
+                  <small>{tr("Revenue")}</small>
                 </div>
               </div>
               <div className="kpi">
-                <span className="kpi-ico" style={{ background: "rgba(239,68,68,0.12)", color: "#EF4444" }}>📉</span>
+                <span className="kpi-ico" style={{ background: "rgba(239,68,68,0.12)", color: "#EF4444" }}><GlyphIcon glyph="📉" /></span>
                 <div className="kpi-meta">
                   <b>{formatVnd(summary.total_expense)}</b>
-                  <small>Tổng chi phí</small>
+                  <small>{tr("Total expenses")}</small>
                 </div>
               </div>
               <div className="kpi">
-                <span className="kpi-ico" style={{ background: "rgba(79,110,247,0.12)", color: "#4F6EF7" }}>💰</span>
+                <span className="kpi-ico" style={{ background: "rgba(20, 21, 19, .08)", color: "var(--text)" }}><GlyphIcon glyph="💰" /></span>
                 <div className="kpi-meta">
                   <b style={{ color: summary.profit >= 0 ? "var(--ok)" : "var(--danger)" }}>{formatVnd(summary.profit)}</b>
-                  <small>Lợi nhuận</small>
+                  <small>{tr("Profit")}</small>
                 </div>
               </div>
             </div>
@@ -119,19 +121,19 @@ export function AiFinancePage() {
               <table className="task-table">
                 <tbody>
                   <tr>
-                    <td>Quỹ lương (đã duyệt)</td>
+                    <td>{tr("Payroll (approved)")}</td>
                     <td style={{ textAlign: "right", color: "var(--danger)" }}>{formatVnd(summary.payroll_cost)}</td>
                   </tr>
                   <tr>
-                    <td>Đề xuất mua sắm/tạm ứng đã duyệt</td>
+                    <td>{tr("Approved purchases and advances")}</td>
                     <td style={{ textAlign: "right", color: "var(--danger)" }}>{formatVnd(summary.proposal_cost)}</td>
                   </tr>
                   <tr>
-                    <td>Chi phí khác (nhập tay)</td>
+                    <td>{tr("Other expenses (manual)")}</td>
                     <td style={{ textAlign: "right", color: "var(--danger)" }}>{formatVnd(summary.other_expense)}</td>
                   </tr>
                   <tr style={{ background: "var(--bg)", fontWeight: 700 }}>
-                    <td>TỔNG CHI</td>
+                    <td>{tr("Total expenses")}</td>
                     <td style={{ textAlign: "right" }}>{formatVnd(summary.total_expense)}</td>
                   </tr>
                 </tbody>
@@ -142,39 +144,39 @@ export function AiFinancePage() {
       </Panel>
 
       <Panel>
-        <div className="panel-h">📥 Import dữ liệu kế toán → AI tư vấn</div>
+        <div className="panel-h">{tr("Import accounting data for AI advice")}</div>
         <p className="setting-note" style={{ marginBottom: 12 }}>
-          Dán bảng số liệu hoặc tải lên file CSV (mỗi dòng 1 giao dịch) — hệ thống lưu thật thành khoản thu/chi của kỳ, sau đó AI phân tích <b>dòng tiền, thu–chi</b> và đưa khuyến nghị.
+          {tr("Paste a table or upload a CSV (one transaction per line). Ledgerly saves them as this period's income and expenses, then the AI analyses")}{" "}<b>{tr("cash flow")}</b> {tr("and makes recommendations.")}
         </p>
 
         <form onSubmit={handleAiAnalyze} className="settings-form" style={{ maxWidth: 720 }}>
           <label>
-            Dán dữ liệu (mỗi dòng 1 giao dịch, ngăn cách bằng dấu phẩy) — tuỳ chọn
+            {tr("Paste data (one transaction per line, comma-separated, optional)")}
             <textarea
               rows={5}
-              placeholder={`Ngày,Diễn giải,Thu,Chi\n01/07,Thu tiền KH A,50000000,\n03/07,Trả lương,,120000000`}
+              placeholder={tr("Date,Description,In,Out\n01/07,Payment from client A,50000000,\n03/07,Payroll,,120000000")}
               value={pastedData}
               onChange={(e) => setPastedData(e.target.value)}
             />
           </label>
 
           <label>
-            Hoặc tải lên file CSV — tuỳ chọn
+            {tr("Or upload a CSV (optional)")}
             <input type="file" accept=".csv,text/csv" onChange={handleCsvFile} />
           </label>
 
           <label>
-            Câu hỏi / yêu cầu cho AI (tuỳ chọn)
+            {tr("Question for the AI (optional)")}
             <input
               type="text"
-              placeholder="VD: Dòng tiền tháng này có rủi ro gì? Nên cắt giảm khoản nào?"
+              placeholder={tr("e.g. What are this month's cash-flow risks? What should we cut?")}
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
             />
           </label>
 
           <Button variant="primary" type="submit" disabled={isAnalyzing} style={{ alignSelf: "flex-start", marginTop: 8 }}>
-            {isAnalyzing ? "⏳ AI đang phân tích..." : "🤖 Phân tích & tư vấn"}
+            {isAnalyzing ? tr("Analysing…") : tr("Analyse with AI")}
           </Button>
         </form>
 

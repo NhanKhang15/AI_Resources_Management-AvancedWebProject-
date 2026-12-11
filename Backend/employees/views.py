@@ -114,7 +114,7 @@ def pending_employees(request):
     dữ liệu cho tab 'Chờ duyệt' ở trang Nhân sự."""
     company_id = request.query_params.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     emp_ids = EmployeeCompany.objects.filter(company_id=company_id).values_list('employee_id', flat=True)
     qs = Employee.objects.filter(id__in=emp_ids, is_approved=False, user__isnull=False).order_by('created_at')
@@ -137,12 +137,12 @@ def approve_employee(request, pk):
     try:
         employee = Employee.objects.get(id=pk, is_approved=False)
     except Employee.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy tài khoản đang chờ duyệt'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Pending account not found'}, status=status.HTTP_404_NOT_FOUND)
 
     link = employee.employee_companies.first()
     reviewer = get_employee_from_request(request)
     if not _can_manage_pending(reviewer, link.company_id if link else None):
-        return Response({'detail': 'Bạn không có quyền duyệt tài khoản'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'You can\'t approve accounts'}, status=status.HTTP_403_FORBIDDEN)
 
     employee.is_approved = True
     employee.save(update_fields=['is_approved'])
@@ -154,12 +154,12 @@ def reject_employee(request, pk):
     try:
         employee = Employee.objects.get(id=pk, is_approved=False)
     except Employee.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy tài khoản đang chờ duyệt'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Pending account not found'}, status=status.HTTP_404_NOT_FOUND)
 
     link = employee.employee_companies.first()
     reviewer = get_employee_from_request(request)
     if not _can_manage_pending(reviewer, link.company_id if link else None):
-        return Response({'detail': 'Bạn không có quyền từ chối tài khoản'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'You can\'t reject accounts'}, status=status.HTTP_403_FORBIDDEN)
 
     # Xoá cả User đăng nhập gắn với nhân viên này — tài khoản chưa từng được duyệt
     # nên không có dữ liệu nào khác phụ thuộc, xoá sạch thay vì chỉ đánh dấu ẩn.
@@ -175,19 +175,19 @@ def reject_employee(request, pk):
 def react_to_employee(request, pk):
     from_employee = get_employee_from_request(request)
     if from_employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
 
     reaction_type = request.data.get('type')
     if reaction_type not in (EmployeeReaction.LIKE, EmployeeReaction.DISLIKE):
-        return Response({'detail': 'type phải là "like" hoặc "dislike"'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'type must be "like" or "dislike"'}, status=status.HTTP_400_BAD_REQUEST)
 
     if str(from_employee.id) == str(pk):
-        return Response({'detail': 'Không thể tự đánh giá chính mình'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'You can\'t rate yourself'}, status=status.HTTP_400_BAD_REQUEST)
 
     try:
         to_employee = Employee.objects.get(id=pk)
     except Employee.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy nhân viên'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Employee not found'}, status=status.HTTP_404_NOT_FOUND)
 
     existing = EmployeeReaction.objects.filter(from_employee=from_employee, to_employee=to_employee).first()
     if existing and existing.reaction == reaction_type:

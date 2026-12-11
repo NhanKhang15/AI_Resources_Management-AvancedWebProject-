@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useRef, useState } from "react";
 import { RoleMenu } from "./RoleMenu";
 import type { UserProfile } from "../../types/assistant";
@@ -15,7 +16,7 @@ export function SidebarUserCard({ user, collapsed = false }: SidebarUserCardProp
   const { employee } = useAuth();
 
   const name = employee?.full_name || user.name;
-  const role = employee?.companies?.[0]?.role_in_company || employee?.position_title || user.role || "Nhân viên";
+  const role = employee?.companies?.[0]?.role_in_company || employee?.position_title || user.role || tr("Employee");
   const email = employee?.email || user.email || "";
   const avatarUrl = employee?.avatar_url || user.avatarUrl;
 
@@ -44,8 +45,8 @@ export function SidebarUserCard({ user, collapsed = false }: SidebarUserCardProp
         <div
           className="avatar"
           style={{
-            background: "#E0F2FE",
-            color: "#0284C7",
+            background: "var(--green-100)",
+            color: "var(--green-900)",
             borderRadius: 11,
             fontWeight: 700,
             fontSize: 13,
@@ -72,8 +73,8 @@ export function SidebarUserCard({ user, collapsed = false }: SidebarUserCardProp
           <span
             className="chev"
             style={{
-              background: "#2563eb",
-              color: "#ffffff",
+              background: "var(--brand)",
+              color: "var(--on-brand)",
               borderRadius: 4,
               width: 18,
               height: 18,

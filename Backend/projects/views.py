@@ -20,7 +20,7 @@ def create_project(request):
     parent_id = request.data.get('parent_id')
 
     if not name or not name.strip():
-        return Response({'detail': 'Tên folder / dự án không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'The folder or project name can\'t be empty'}, status=status.HTTP_400_BAD_REQUEST)
 
     company = None
     department = None
@@ -32,7 +32,7 @@ def create_project(request):
             company = parent.company
             department = parent.department
         except Project.DoesNotExist:
-            return Response({'detail': 'Folder cha không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({'detail': 'Parent folder not found'}, status=status.HTTP_404_NOT_FOUND)
 
     if department_id and not department:
         try:
@@ -40,16 +40,16 @@ def create_project(request):
             if not company:
                 company = department.company
         except Department.DoesNotExist:
-            return Response({'detail': 'Phòng ban không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({'detail': 'Department not found'}, status=status.HTTP_404_NOT_FOUND)
 
     if company_id and not company:
         try:
             company = Company.objects.get(id=company_id)
         except Company.DoesNotExist:
-            return Response({'detail': 'Công ty không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({'detail': 'Company not found'}, status=status.HTTP_404_NOT_FOUND)
 
     if not company:
-        return Response({'detail': 'Không xác định được công ty tương ứng'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'Couldn\'t determine the company'}, status=status.HTTP_400_BAD_REQUEST)
 
     # Xác định parent folder trên Google Drive
     drive_company_id = company.drive_account_company_id
@@ -106,13 +106,13 @@ def project_detail(request, pk):
     try:
         project = Project.objects.get(id=pk)
     except Project.DoesNotExist:
-        return Response({'detail': 'Dự án không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Project not found'}, status=status.HTTP_404_NOT_FOUND)
 
     if request.method == 'PATCH':
         name = request.data.get('name')
         if name is not None:
             if not name.strip():
-                return Response({'detail': 'Tên folder / dự án không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({'detail': 'The folder or project name can\'t be empty'}, status=status.HTTP_400_BAD_REQUEST)
             new_name = name.strip()
             if new_name != project.name and project.drive_folder_id:
                 from integrations.google_drive import rename_drive_item
@@ -155,7 +155,7 @@ def project_options(request):
         dept = Department.objects.filter(id=department_id).first()
         company_id = str(dept.company_id) if dept else None
     if not employee_has_company_access(request, company_id):
-        return Response({'detail': 'Thiếu hoặc không có quyền truy cập company_id'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'company_id is missing or you don\'t have access to it'}, status=status.HTTP_403_FORBIDDEN)
 
     # Gộp cả công ty con (đệ quy) — khớp đúng số folder hiển thị bên trang
     # Dự án → Thư mục (company_tree cũng duyệt sub-companies đệ quy).
@@ -196,7 +196,7 @@ def project_options(request):
 def _serialize_workspace_comment(cm):
     return {
         'id': cm.id,
-        'author_name': cm.author.full_name if cm.author_id else 'Ẩn danh',
+        'author_name': cm.author.full_name if cm.author_id else 'Anonymous',
         'content': cm.content,
         'is_internal': cm.is_internal,
         'created_at': cm.created_at,
@@ -211,7 +211,7 @@ def workspace_comments_view(request):
     project_id = request.query_params.get('project_id') or request.data.get('project_id')
     task_id = request.query_params.get('task_id') or request.data.get('task_id')
     if not project_id and not task_id:
-        return Response({'detail': 'Thiếu project_id hoặc task_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'project_id or task_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     # Trước đây không xác minh người gọi có quyền trên project_id/task_id được
     # truyền lên hay không (audit bảo mật) — suy company từ đúng đối tượng rồi
@@ -219,20 +219,20 @@ def workspace_comments_view(request):
     if project_id:
         project = Project.objects.filter(id=project_id).only('id', 'company_id').first()
         if not project:
-            return Response({'detail': 'Dự án không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({'detail': 'Project not found'}, status=status.HTTP_404_NOT_FOUND)
         target_company_id = project.company_id
     else:
         task = Task.objects.filter(id=task_id).first()
         if not task:
-            return Response({'detail': 'Công việc không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({'detail': 'Task not found'}, status=status.HTTP_404_NOT_FOUND)
         target_company_id = _task_company_id(task)
     if not employee_has_company_access(request, target_company_id):
-        return Response({'detail': 'Bạn không có quyền truy cập'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'You don\'t have access'}, status=status.HTTP_403_FORBIDDEN)
 
     if request.method == 'POST':
         content = (request.data.get('content') or '').strip()
         if not content:
-            return Response({'detail': 'Nội dung không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'The message can\'t be empty'}, status=status.HTTP_400_BAD_REQUEST)
         author = get_employee_from_request(request)
         comment = WorkspaceComment.objects.create(
             project_id=project_id or None,

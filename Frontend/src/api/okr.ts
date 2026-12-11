@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { apiFetch } from "./client";
 
 export type ObjectiveStatus = "active" | "completed" | "archived";
@@ -55,7 +56,7 @@ export function updateObjective(
 }
 
 export function deleteObjective(id: string): Promise<null> {
-  return apiFetch<null>(`/okr/objectives/${id}/`, { method: "DELETE" });
+  return apiFetch<null>(`/okr/objectives/${id}/`, { method: tr("DELETE") });
 }
 
 export function addKeyResult(
@@ -79,5 +80,5 @@ export function updateKeyResult(
 }
 
 export function deleteKeyResult(id: string): Promise<ObjectiveItem> {
-  return apiFetch<ObjectiveItem>(`/okr/key-results/${id}/`, { method: "DELETE" });
+  return apiFetch<ObjectiveItem>(`/okr/key-results/${id}/`, { method: tr("DELETE") });
 }

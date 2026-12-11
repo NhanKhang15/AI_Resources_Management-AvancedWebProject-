@@ -101,11 +101,11 @@ def _status_for(score):
 def team_performance_view(request):
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
     company_id = request.query_params.get('company_id')
     period = request.query_params.get('period')
     if not company_id or not period:
-        return Response({'detail': 'Thiếu company_id hoặc period'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id and period are required'}, status=status.HTTP_400_BAD_REQUEST)
 
     emp_ids = list(EmployeeCompany.objects.filter(company_id=company_id).values_list('employee_id', flat=True))
     computed = compute_result_ontime(emp_ids, company_id, period)
@@ -157,15 +157,15 @@ def team_performance_view(request):
 def submit_review_view(request):
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
     data = request.data
     company_id = data.get('company_id')
     target_employee_id = data.get('employee_id')
     period = (data.get('period') or '').strip()
     if not company_id or not target_employee_id or not period:
-        return Response({'detail': 'Thiếu company_id, employee_id hoặc period'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id, employee_id and period are required'}, status=status.HTTP_400_BAD_REQUEST)
     if not _can_manage(employee, company_id):
-        return Response({'detail': 'Chỉ Giám đốc/Quản lý mới được chấm hiệu suất'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Only directors and managers can review performance'}, status=status.HTTP_403_FORBIDDEN)
 
     from django.utils import timezone
     review, _ = PerformanceReview.objects.update_or_create(

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 /**
  * FileChip
  * Hiển thị chip file đã đính kèm trước khi gửi, có nút xoá.
@@ -17,7 +18,7 @@ export function FileChip({ fileName, onRemove }: FileChipProps) {
         type="button"
         onClick={onRemove}
         style={{ border: "none", background: "none", color: "inherit", cursor: "pointer", fontSize: 13 }}
-        aria-label="Xoá file"
+        aria-label={tr("Remove file")}
       >
         ✕
       </button>

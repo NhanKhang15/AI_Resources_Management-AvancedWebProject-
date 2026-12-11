@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Icon } from "../../components/ui/Icon";
 import { formatDayMonth, isSameDay, toDateKey, weekdayLabel } from "./dateUtils";
 import { eventChipClass } from "./eventDisplay";
@@ -47,7 +48,7 @@ export function WeekView({ weekDays, events, onEventClick, onAddEvent }: WeekVie
                 </button>
               ))}
             </div>
-            <button type="button" className="cal-week-add" onClick={() => onAddEvent(dateKey)} aria-label="Thêm lịch">
+            <button type="button" className="cal-week-add" onClick={() => onAddEvent(dateKey)} aria-label={tr("Add event")}>
               <Icon name="plus" size={14} />
             </button>
           </div>

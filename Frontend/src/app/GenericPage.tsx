@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useParams, useNavigate } from "react-router-dom";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Panel } from "../components/ui/Panel";
@@ -35,11 +36,11 @@ export function GenericPage() {
           </div>
           <div>
             <h1>{title}</h1>
-            <p className="page-sub">Quản lý và theo dõi thông tin {title.toLowerCase()} trong hệ thống Vela AI</p>
+            <p className="page-sub">{tr("Manage and track")}{" "}{title.toLowerCase()} {tr("in Ledgerly")}</p>
           </div>
         </div>
-        <Button variant="primary" onClick={() => showToast(`Tính năng thêm mới ${title} đang phát triển`, "default")}>
-          + Thêm mới
+        <Button variant="primary" onClick={() => showToast(tr("Adding {{p0}} is coming soon", { p0: title }), "default")}>
+          {tr("+ New")}
         </Button>
       </div>
 
@@ -59,14 +60,14 @@ export function GenericPage() {
           >
             <Icon name={iconName} size={32} />
           </div>
-          <h3 style={{ fontSize: 18, fontWeight: 700, margin: "0 0 8px" }}>Tính năng {title}</h3>
+          <h3 style={{ fontSize: 18, fontWeight: 700, margin: "0 0 8px" }}>{title}</h3>
           <p style={{ color: "var(--muted)", maxWidth: 460, margin: "0 auto 20px", fontSize: 14, lineHeight: 1.5 }}>
-            Module <b>{title}</b> đang được phát triển nâng cao và sẵn sàng đưa vào vận hành trong phiên bản cập nhật tiếp theo.
+            The <b>{title}</b> {tr("module is in development and will arrive in a future update.")}
           </p>
           <div style={{ display: "flex", justifyContent: "center", gap: 12 }}>
-            <Button onClick={() => navigate("/dashboard")}>Về Bảng điều hành</Button>
+            <Button onClick={() => navigate("/dashboard")}>{tr("Go to dashboard")}</Button>
             <Button variant="primary" onClick={() => navigate("/assistant")}>
-              Trò chuyện với Trợ lý AI
+              {tr("Chat with the AI assistant")}
             </Button>
           </div>
         </div>

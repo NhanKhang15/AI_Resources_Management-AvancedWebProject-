@@ -7,6 +7,7 @@ from .models import Task, TaskAssignment, TaskChecklistItem
 from .serializers import TaskFlatSerializer, TaskTreeSerializer, TaskChecklistItemSerializer
 from .notifications import notify_task_event, _task_company_id, _task_recipients
 from .recurrence import spawn_next_occurrence
+from .labels import status_label
 from projects.models import Project
 from employees.models import Employee
 from companies.models import Department
@@ -145,7 +146,7 @@ def _build_paginated_task_response(qs, request):
 def create_task(request):
     name = request.data.get('name')
     if not name or not name.strip():
-        return Response({'detail': 'Tên công việc không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'The task name can\'t be empty'}, status=status.HTTP_400_BAD_REQUEST)
 
     parent = None
     parent_id = request.data.get('parent_id')
@@ -156,13 +157,13 @@ def create_task(request):
         try:
             department = Department.objects.get(id=department_id)
         except Department.DoesNotExist:
-            return Response({'detail': 'Phòng ban không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({'detail': 'Department not found'}, status=status.HTTP_404_NOT_FOUND)
 
     if parent_id:
         try:
             parent = Task.objects.get(id=parent_id)
         except Task.DoesNotExist:
-            return Response({'detail': 'Việc cha không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({'detail': 'Parent task not found'}, status=status.HTTP_404_NOT_FOUND)
         project = parent.project
         if not department and parent.department:
             department = parent.department
@@ -172,17 +173,17 @@ def create_task(request):
             try:
                 project = Project.objects.get(id=project_id)
             except Project.DoesNotExist:
-                return Response({'detail': 'Dự án không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+                return Response({'detail': 'Project not found'}, status=status.HTTP_404_NOT_FOUND)
         elif department:
             # Lấy dự án đầu tiên của công ty thuộc phòng ban, hoặc tạo dự án chung
             project = department.company.projects.order_by('order_index').first()
             if not project:
                 project = Project.objects.create(
                     company=department.company,
-                    name=f"Dự án chung - {department.company.name}"
+                    name=f"General project - {department.company.name}"
                 )
         else:
-            return Response({'detail': 'Cần chọn dự án hoặc phòng ban'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'Choose a project or a department'}, status=status.HTTP_400_BAD_REQUEST)
 
     pic = None
     pic_id = request.data.get('pic_id')
@@ -190,7 +191,7 @@ def create_task(request):
         try:
             pic = Employee.objects.get(id=pic_id)
         except Employee.DoesNotExist:
-            return Response({'detail': 'Người phụ trách không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({'detail': 'Owner not found'}, status=status.HTTP_404_NOT_FOUND)
 
     drive_file_id = None
     drive_file_url = None
@@ -267,8 +268,8 @@ def create_task(request):
     # phải được báo — trước đây bị loại nên tự giao việc cho mình sẽ im lặng.
     notify_task_event(
         task, actor, 'general',
-        f"Việc mới: {task.name}",
-        body=f"{actor.full_name if actor else 'Ai đó'} vừa giao việc này cho bạn.",
+        f"New task: {task.name}",
+        body=f"{actor.full_name if actor else 'Someone'} assigned this task to you.",
         recipient_ids=_task_recipients(task),
     )
 
@@ -280,13 +281,13 @@ def task_detail(request, pk):
     try:
         task = Task.objects.get(id=pk)
     except Task.DoesNotExist:
-        return Response({'detail': 'Công việc không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Task not found'}, status=status.HTTP_404_NOT_FOUND)
 
     # Trước đây bất kỳ user đã đăng nhập nào biết UUID task là xem/sửa/xoá được,
     # kể cả task của công ty khác (audit bảo mật) — chặn ở đây, trước mọi nhánh.
     task_company_id = _task_company_id(task)
     if task_company_id and not employee_has_company_access(request, task_company_id):
-        return Response({'detail': 'Bạn không có quyền truy cập công việc này'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'You don\'t have access to this task'}, status=status.HTTP_403_FORBIDDEN)
 
     if request.method == 'GET':
         return Response(TaskTreeSerializer(task).data)
@@ -311,8 +312,8 @@ def task_detail(request, pk):
                     recipient_id=rid,
                     type='general',
                     icon_key='task',
-                    title=f"Đã xoá việc: {task_name}",
-                    body=f"{actor.full_name if actor else 'Ai đó'} vừa xoá công việc này.",
+                    title=f"Task deleted: {task_name}",
+                    body=f"{actor.full_name if actor else 'Someone'} deleted this task.",
                     related_table='tasks',
                     related_id=str(task_id_before_delete),
                     triggered_by=actor,
@@ -334,26 +335,26 @@ def task_detail(request, pk):
         ]
         if blocking_names:
             return Response(
-                {'detail': f"Việc đang bị chặn bởi: {', '.join(blocking_names)} — cần hoàn thành trước."},
+                {'detail': f"This task is blocked by: {', '.join(blocking_names)}. Finish those first."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
     if 'name' in data:
         if not data['name'] or not str(data['name']).strip():
-            return Response({'detail': 'Tên công việc không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'The task name can\'t be empty'}, status=status.HTTP_400_BAD_REQUEST)
         new_name = data['name'].strip()
         if new_name != task.name and task.drive_file_id:
             from integrations.google_drive import rename_drive_item, run_async_drive_op
             run_async_drive_op(rename_drive_item, task.drive_account_company_id, task.drive_file_id, new_name)
         if new_name != task.name:
-            changed_labels.append(f"đổi tên thành \"{new_name}\"")
+            changed_labels.append(f"renamed it to \"{new_name}\"")
         task.name = new_name
 
     if 'status' in data:
         if data['status'] not in VALID_STATUSES:
-            return Response({'detail': f'status không hợp lệ (chỉ nhận {sorted(VALID_STATUSES)})'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': f'Invalid status (allowed: {sorted(VALID_STATUSES)})'}, status=status.HTTP_400_BAD_REQUEST)
         if data['status'] != task.status:
-            changed_labels.append(f"trạng thái → {data['status']}")
+            changed_labels.append(f"changed the status to {status_label(data['status'])}")
         task.status = data['status']
 
     just_completed = False
@@ -363,10 +364,10 @@ def task_detail(request, pk):
         just_completed = task.is_completed and not was_completed
         if task.is_completed and not was_completed:
             task.completed_at = timezone.now()
-            changed_labels.append("đánh dấu hoàn thành")
+            changed_labels.append("marked it done")
         elif not task.is_completed and was_completed:
             task.completed_at = None
-            changed_labels.append("bỏ đánh dấu hoàn thành")
+            changed_labels.append("marked it not done")
         if task.is_completed and 'status' not in data:
             task.status = 'Hoàn thành'
         elif not task.is_completed and 'status' not in data:
@@ -376,18 +377,18 @@ def task_detail(request, pk):
         pic_id = data['pic_id']
         if not pic_id:
             task.pic = None
-            changed_labels.append("gỡ người phụ trách")
+            changed_labels.append("removed the owner")
         else:
             try:
                 task.pic = Employee.objects.get(id=pic_id)
                 changed_labels.append(f"giao cho {task.pic.full_name}")
             except Employee.DoesNotExist:
-                return Response({'detail': 'Người phụ trách không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+                return Response({'detail': 'Owner not found'}, status=status.HTTP_404_NOT_FOUND)
 
     if 'assignee_ids' in data:
         assignee_ids = data['assignee_ids'] or []
         if not isinstance(assignee_ids, list):
-            return Response({'detail': 'assignee_ids phải là danh sách'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'assignee_ids must be a list'}, status=status.HTTP_400_BAD_REQUEST)
         existing_ids = set(task.assignments.values_list('employee_id', flat=True))
         new_ids = set(assignee_ids)
         to_remove = existing_ids - new_ids
@@ -401,7 +402,7 @@ def task_detail(request, pk):
             except Employee.DoesNotExist:
                 pass
         if to_remove or to_add:
-            changed_labels.append("đổi người phối hợp")
+            changed_labels.append("changed the collaborators")
 
     if 'department_id' in data:
         department_id = data['department_id']
@@ -411,19 +412,19 @@ def task_detail(request, pk):
             try:
                 task.department = Department.objects.get(id=department_id)
             except Department.DoesNotExist:
-                return Response({'detail': 'Phòng ban không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
-        changed_labels.append("đổi phòng ban")
+                return Response({'detail': 'Department not found'}, status=status.HTTP_404_NOT_FOUND)
+        changed_labels.append("changed the department")
 
     if 'is_milestone' in data:
         task.is_milestone = bool(data['is_milestone'])
 
     if 'is_flagged' in data:
         task.is_flagged = bool(data['is_flagged'])
-        changed_labels.append("gắn cờ quan trọng" if task.is_flagged else "gỡ cờ quan trọng")
+        changed_labels.append("flagged it as important" if task.is_flagged else "removed the important flag")
 
     if 'is_problem' in data:
         task.is_problem = bool(data['is_problem'])
-        changed_labels.append("đánh dấu có vấn đề" if task.is_problem else "gỡ đánh dấu vấn đề")
+        changed_labels.append("marked it as having an issue" if task.is_problem else "cleared the issue")
 
     if 'can_automate' in data:
         task.can_automate = bool(data['can_automate'])
@@ -436,11 +437,11 @@ def task_detail(request, pk):
 
     if 'notes' in data:
         task.notes = (data['notes'] or '').strip()
-        changed_labels.append("cập nhật ghi chú")
+        changed_labels.append("updated the notes")
 
     if 'due_date' in data:
         task.due_date = data['due_date'] or None
-        changed_labels.append("đổi hạn hoàn thành")
+        changed_labels.append("changed the due date")
 
     if 'parent_id' in data:
         new_parent_id = data['parent_id']
@@ -448,13 +449,13 @@ def task_detail(request, pk):
             task.parent = None
         else:
             if new_parent_id == task.id:
-                return Response({'detail': 'Việc không thể là cha của chính nó'}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({'detail': 'A task can\'t be its own parent'}, status=status.HTTP_400_BAD_REQUEST)
             try:
                 new_parent = Task.objects.get(id=new_parent_id)
             except Task.DoesNotExist:
-                return Response({'detail': 'Việc cha không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+                return Response({'detail': 'Parent task not found'}, status=status.HTTP_404_NOT_FOUND)
             if new_parent.id in _descendant_ids(task):
-                return Response({'detail': 'Không thể gán việc con làm việc cha (tạo vòng lặp)'}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({'detail': 'A subtask can\'t become its parent\'s parent (that would create a loop)'}, status=status.HTTP_400_BAD_REQUEST)
             task.parent = new_parent
             task.project = new_parent.project
 
@@ -468,8 +469,8 @@ def task_detail(request, pk):
         notif_type = 'task_completed' if task.is_completed and 'is_completed' in data or data.get('status') == 'Hoàn thành' else 'general'
         notify_task_event(
             task, actor, notif_type,
-            f"Cập nhật việc: {task.name}",
-            body=f"{actor.full_name if actor else 'Ai đó'} vừa {', '.join(changed_labels)}.",
+            f"Task updated: {task.name}",
+            body=f"{actor.full_name if actor else 'Someone'} {', '.join(changed_labels)}.",
         )
 
     return Response(TaskTreeSerializer(task).data)
@@ -482,14 +483,14 @@ def reorder_tasks(request):
     new_index = request.data.get('newIndex', 0)
 
     if not new_parent_target:
-        return Response({'detail': 'Mục tiêu mới không hợp lệ'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'Invalid target'}, status=status.HTTP_400_BAD_REQUEST)
 
     project = Project.objects.filter(id=new_parent_target).first()
     department = Department.objects.filter(id=new_parent_target).first()
     parent_task = Task.objects.filter(id=new_parent_target).first()
 
     if not project and not department and not parent_task:
-        return Response({'detail': 'Mục tiêu mới không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Target not found'}, status=status.HTTP_404_NOT_FOUND)
 
     for idx, tid in enumerate(task_ids):
         task = Task.objects.filter(id=tid).first()
@@ -551,7 +552,7 @@ def reorder_tasks(request):
 def my_tasks_view(request):
     employee = getattr(request.user, 'employee', None)
     if employee is None:
-        return Response({'detail': 'Tài khoản chưa được gắn với nhân viên nào'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'This account isn\'t linked to an employee'}, status=status.HTTP_404_NOT_FOUND)
 
     company_id = request.query_params.get('company_id')
     # "Của tôi" = việc mình là người phụ trách (PIC) HOẶC người phối hợp
@@ -568,7 +569,7 @@ def my_tasks_view(request):
 def department_tasks_view(request):
     employee = getattr(request.user, 'employee', None)
     if employee is None:
-        return Response({'detail': 'Tài khoản chưa được gắn với nhân viên nào'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'This account isn\'t linked to an employee'}, status=status.HTTP_404_NOT_FOUND)
 
     dept_ids = list(employee.employee_departments.values_list('department_id', flat=True))
     if not dept_ids:
@@ -594,7 +595,7 @@ def all_tasks_view(request):
     # task của mọi công ty trong hệ thống (audit bảo mật). Bắt buộc + xác minh
     # nhân viên thuộc đúng công ty đó.
     if not employee_has_company_access(request, company_id):
-        return Response({'detail': 'Thiếu hoặc không có quyền truy cập company_id'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'company_id is missing or you don\'t have access to it'}, status=status.HTTP_403_FORBIDDEN)
     qs = Task.objects.filter(project__company_id=company_id)
 
     return _build_paginated_task_response(qs, request)
@@ -610,7 +611,7 @@ def create_task_assignment(request):
         task = Task.objects.get(id=task_id)
         employee = Employee.objects.get(id=employee_id)
     except (Task.DoesNotExist, Employee.DoesNotExist):
-        return Response({'detail': 'Task hoặc Employee không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Task or employee not found'}, status=status.HTTP_404_NOT_FOUND)
 
     assignment, created = TaskAssignment.objects.get_or_create(
         task=task,
@@ -624,20 +625,20 @@ def create_task_assignment(request):
 def task_remind_view(request, pk):
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
 
     try:
         task = Task.objects.get(id=pk)
     except Task.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy công việc'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Task not found'}, status=status.HTTP_404_NOT_FOUND)
 
-    due_note = f" (hạn {task.due_date})" if task.due_date else ""
+    due_note = f" (due {task.due_date})" if task.due_date else ""
     notify_task_event(
         task, employee, 'overdue_task',
-        f"Nhắc trễ hạn: {task.name}",
-        body=f"{employee.full_name} nhắc bạn công việc \"{task.name}\" đã quá hạn{due_note}.",
+        f"Overdue reminder: {task.name}",
+        body=f"{employee.full_name} is reminding you that \"{task.name}\" is overdue{due_note}.",
     )
-    return Response({'detail': 'Đã gửi nhắc hẹn'})
+    return Response({'detail': 'Reminder sent'})
 
 
 @api_view(['GET', 'POST'])
@@ -645,19 +646,19 @@ def task_checklist(request, task_id):
     try:
         task = Task.objects.get(id=task_id)
     except Task.DoesNotExist:
-        return Response({'detail': 'Công việc không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Task not found'}, status=status.HTTP_404_NOT_FOUND)
 
     if request.method == 'POST':
         text = (request.data.get('text') or '').strip()
         if not text:
-            return Response({'detail': 'Nội dung checklist không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'The checklist item can\'t be empty'}, status=status.HTTP_400_BAD_REQUEST)
         max_order = task.checklist_items.aggregate(m=Max('order_index'))['m'] or 0
         item = TaskChecklistItem.objects.create(task=task, text=text, order_index=max_order + 1)
 
         actor = get_employee_from_request(request)
         notify_task_event(
-            task, actor, 'general', f"Checklist mới: {task.name}",
-            body=f"{actor.full_name if actor else 'Ai đó'} vừa thêm mục \"{text}\".",
+            task, actor, 'general', f"New checklist item: {task.name}",
+            body=f"{actor.full_name if actor else 'Someone'} added \"{text}\".",
         )
         return Response(TaskChecklistItemSerializer(item).data, status=status.HTTP_201_CREATED)
 
@@ -670,7 +671,7 @@ def checklist_item_detail(request, pk):
     try:
         item = TaskChecklistItem.objects.get(id=pk)
     except TaskChecklistItem.DoesNotExist:
-        return Response({'detail': 'Mục checklist không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Checklist item not found'}, status=status.HTTP_404_NOT_FOUND)
 
     actor = get_employee_from_request(request)
 
@@ -679,7 +680,7 @@ def checklist_item_detail(request, pk):
         item.delete()
         notify_task_event(
             task, actor, 'general', f"Checklist: {task.name}",
-            body=f"{actor.full_name if actor else 'Ai đó'} vừa xoá mục \"{text}\".",
+            body=f"{actor.full_name if actor else 'Someone'} removed \"{text}\".",
         )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -687,7 +688,7 @@ def checklist_item_detail(request, pk):
     if 'text' in data:
         text = (data.get('text') or '').strip()
         if not text:
-            return Response({'detail': 'Nội dung checklist không được để trống'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'The checklist item can\'t be empty'}, status=status.HTTP_400_BAD_REQUEST)
         item.text = text
     if 'is_checked' in data:
         new_checked = bool(data['is_checked'])
@@ -700,9 +701,9 @@ def checklist_item_detail(request, pk):
                 'task_completed' if all_done else 'general',
                 f"Checklist: {item.task.name}",
                 body=(
-                    f"{actor.full_name if actor else 'Ai đó'} vừa hoàn thành checklist (mục cuối: \"{item.text}\")."
+                    f"{actor.full_name if actor else 'Someone'} finished the checklist (last item: \"{item.text}\")."
                     if all_done else
-                    f"{actor.full_name if actor else 'Ai đó'} vừa {'tick' if new_checked else 'bỏ tick'} mục \"{item.text}\"."
+                    f"{actor.full_name if actor else 'Someone'} {'checked' if new_checked else 'unchecked'} \"{item.text}\"."
                 ),
             )
     if 'order_index' in data:

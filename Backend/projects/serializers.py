@@ -58,7 +58,7 @@ class ProjectTreeSerializer(serializers.ModelSerializer):
         if folders_count > 0:
             parts.append(f"{folders_count} folder con")
         if tasks_count > 0:
-            parts.append(f"{tasks_count} công việc")
+            parts.append(f"{tasks_count} tasks")
         return " · ".join(parts) if parts else None
 
     def get_progress_percent(self, obj):

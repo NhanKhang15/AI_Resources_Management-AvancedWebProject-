@@ -174,3 +174,35 @@ class EmployeeDepartment(models.Model):
 
     def __str__(self):
         return f"{self.employee.full_name} - {self.department.name}"
+
+
+class PointAdjustment(models.Model):
+    """A reward or penalty that a manager gives an employee, with a reason.
+    Counted into the employee's points (see scoring.compute_points_for_employees),
+    so it moves level and rank like task points do."""
+    REWARD = 'reward'
+    PENALTY = 'penalty'
+    KIND_CHOICES = [(REWARD, 'Reward'), (PENALTY, 'Penalty')]
+
+    id = models.CharField(max_length=36, primary_key=True, default=uuid.uuid4, editable=False)
+    company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name='point_adjustments')
+    employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name='point_adjustments')
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES)
+    points = models.PositiveIntegerField()
+    reason = models.CharField(max_length=200)
+    created_by = models.ForeignKey(
+        Employee, on_delete=models.SET_NULL, null=True, blank=True, related_name='point_adjustments_given'
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'point_adjustments'
+        ordering = ['-created_at']
+        indexes = [models.Index(fields=['company', 'employee', 'created_at'])]
+
+    @property
+    def signed_points(self):
+        return self.points if self.kind == self.REWARD else -self.points
+
+    def __str__(self):
+        return f"{self.kind} {self.points} → {self.employee.full_name}"

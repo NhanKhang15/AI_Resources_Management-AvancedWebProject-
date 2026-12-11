@@ -1,11 +1,10 @@
+import { tr } from "@/i18n";
 import type { FormEvent } from "react";
 import { Button } from "../../components/ui/Button";
 
 /**
  * RegisterForm
- * Form đăng ký: Họ tên, Email công ty, Mật khẩu.
- * Thẻ HTML gốc: <form method=post class=login-form>
- * CSS gốc tham chiếu: .login-form
+ * Full name, work email, password.
  */
 export interface RegisterFormValues {
   name: string;
@@ -15,11 +14,12 @@ export interface RegisterFormValues {
 
 export interface RegisterFormProps {
   values: RegisterFormValues;
+  submitting?: boolean;
   onChange: (values: RegisterFormValues) => void;
   onSubmit: () => void;
 }
 
-export function RegisterForm({ values, onChange, onSubmit }: RegisterFormProps) {
+export function RegisterForm({ values, submitting, onChange, onSubmit }: RegisterFormProps) {
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     onSubmit();
@@ -28,42 +28,47 @@ export function RegisterForm({ values, onChange, onSubmit }: RegisterFormProps) 
   return (
     <form className="login-form" onSubmit={handleSubmit}>
       <label>
-        Họ và tên
+        {tr("Full name")}
         <input
           type="text"
           name="name"
           required
           autoFocus
-          placeholder="Nguyễn Văn A"
+          autoComplete="name"
+          placeholder={tr("e.g. Lan Nguyen")}
           value={values.name}
           onChange={(e) => onChange({ ...values, name: e.target.value })}
         />
       </label>
       <label>
-        Email công ty (@tng.vn)
+        {tr("Work email")}
         <input
           type="email"
           name="email"
           required
-          placeholder="ten@tng.vn"
+          autoComplete="email"
+          placeholder="you@company.com"
           value={values.email}
           onChange={(e) => onChange({ ...values, email: e.target.value })}
         />
       </label>
       <label>
-        Mật khẩu (≥ 6 ký tự)
+        <span>
+          {tr("Password")}{" "}<span className="login-hint">{tr("at least 6 characters")}</span>
+        </span>
         <input
           type="password"
           name="password"
           required
           minLength={6}
-          placeholder="••••••••"
+          autoComplete="new-password"
+          placeholder={tr("Choose a password")}
           value={values.password}
           onChange={(e) => onChange({ ...values, password: e.target.value })}
         />
       </label>
-      <Button variant="primary" block type="submit">
-        Đăng ký
+      <Button variant="primary" block type="submit" disabled={submitting}>
+        {submitting ? tr("Creating account…") : tr("Create account")}
       </Button>
     </form>
   );

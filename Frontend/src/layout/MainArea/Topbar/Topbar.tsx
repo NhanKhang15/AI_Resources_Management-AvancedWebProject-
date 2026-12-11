@@ -1,6 +1,6 @@
 import { NavBurgerButton } from "./NavBurgerButton";
 import { TopbarRight, type TopbarRightProps } from "./TopbarRight";
-import { VelaLogo } from "../../Sidebar/VelaLogo";
+import { LedgerlyLogo } from "../../Sidebar/LedgerlyLogo";
 
 /**
  * Topbar
@@ -17,7 +17,7 @@ export function Topbar({ onMenuClick, ...topbarRightProps }: TopbarProps) {
     <div className="topbar">
       <NavBurgerButton onClick={onMenuClick} />
       <span className="topbar-brand">
-        <VelaLogo />
+        <LedgerlyLogo />
       </span>
       <TopbarRight {...topbarRightProps} />
     </div>

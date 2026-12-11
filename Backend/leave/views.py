@@ -39,23 +39,23 @@ def _serialize(r):
 def leave_requests_view(request):
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
 
     company_id = request.query_params.get('company_id') or request.data.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     if request.method == 'POST':
         data = request.data
         start_date = data.get('start_date')
         end_date = data.get('end_date')
         if not start_date or not end_date:
-            return Response({'detail': 'Thiếu ngày bắt đầu hoặc kết thúc'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'Start and end dates are required'}, status=status.HTTP_400_BAD_REQUEST)
         try:
             start_date = datetime.date.fromisoformat(start_date)
             end_date = datetime.date.fromisoformat(end_date)
         except ValueError:
-            return Response({'detail': 'Ngày không hợp lệ'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'Invalid date'}, status=status.HTTP_400_BAD_REQUEST)
         leave = LeaveRequest.objects.create(
             company_id=company_id, employee=employee, leave_type=data.get('leave_type') or 'annual',
             start_date=start_date, end_date=end_date, reason=(data.get('reason') or '').strip(),
@@ -77,20 +77,20 @@ def leave_requests_view(request):
 def leave_decide_view(request, pk):
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
     try:
         leave = LeaveRequest.objects.get(id=pk)
     except LeaveRequest.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy đơn nghỉ phép'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Leave request not found'}, status=status.HTTP_404_NOT_FOUND)
 
     if not _can_manage(employee, leave.company_id):
-        return Response({'detail': 'Bạn không có quyền duyệt đơn nghỉ phép'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'You can\'t approve leave requests'}, status=status.HTTP_403_FORBIDDEN)
 
     decision = request.data.get('status')
     if decision not in ('approved', 'rejected'):
-        return Response({'detail': 'status phải là approved hoặc rejected'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'status must be approved or rejected'}, status=status.HTTP_400_BAD_REQUEST)
     if leave.status != 'pending':
-        return Response({'detail': 'Đơn này đã được xử lý'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'This request has already been handled'}, status=status.HTTP_400_BAD_REQUEST)
 
     leave.status = decision
     leave.decided_by = employee
@@ -103,10 +103,10 @@ def leave_decide_view(request, pk):
 def leave_balance_view(request):
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
     company_id = request.query_params.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     year = timezone.localdate().year
     approved = LeaveRequest.objects.filter(

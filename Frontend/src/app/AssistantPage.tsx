@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { AppShellPage } from "../layout/AppShellPage";
 import { AssistantWrap } from "../features/assistant/AssistantWrap";
 import { currentUser } from "../mocks/user";
@@ -18,7 +19,7 @@ export function AssistantPage() {
     ? {
         employeeId: employee.id,
         name: employee.full_name,
-        role: employee.companies?.[0]?.role_in_company || employee.position_title || "Nhân viên",
+        role: employee.companies?.[0]?.role_in_company || employee.position_title || tr("Employee"),
         avatarUrl: employee.avatar_url || "/avatar-placeholder.svg",
         email: employee.email,
         rating: employee.rating,
@@ -30,7 +31,7 @@ export function AssistantPage() {
 
   return (
     <AppShellPage initialNavId="assistant">
-      <AssistantWrap threadId="0" user={user} quote="💡 Kỷ luật là cầu nối giữa mục tiêu và thành quả." />
+      <AssistantWrap threadId="0" user={user} quote={tr("Discipline is the bridge between goals and results.")} />
     </AppShellPage>
   );
 }

@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from employees.services import get_employee_from_request
 from .models import AttendanceRecord
 
-STATUS_LABEL = {'on_time': 'Đúng giờ', 'late': 'Trễ giờ', None: '—'}
+STATUS_LABEL = {'on_time': 'On time', 'late': 'Late', None: '—'}
 
 
 def _serialize(r):
@@ -24,7 +24,7 @@ def _serialize(r):
 def attendance_today_view(request):
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
     record = AttendanceRecord.objects.filter(employee=employee, work_date=timezone.localdate()).first()
     return Response(_serialize(record) if record else None)
 
@@ -33,16 +33,16 @@ def attendance_today_view(request):
 def attendance_check_in_view(request):
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
     company_id = request.data.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     record, created = AttendanceRecord.objects.get_or_create(
         employee=employee, work_date=timezone.localdate(), defaults={'company_id': company_id},
     )
     if record.check_in_at:
-        return Response({'detail': 'Bạn đã điểm danh vào ca hôm nay rồi'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'You\'ve already clocked in today'}, status=status.HTTP_400_BAD_REQUEST)
     record.check_in_at = timezone.now()
     record.save(update_fields=['check_in_at'])
     return Response(_serialize(record))
@@ -52,12 +52,12 @@ def attendance_check_in_view(request):
 def attendance_check_out_view(request):
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
     record = AttendanceRecord.objects.filter(employee=employee, work_date=timezone.localdate()).first()
     if not record or not record.check_in_at:
-        return Response({'detail': 'Bạn chưa điểm danh vào ca hôm nay'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'You haven\'t clocked in today'}, status=status.HTTP_400_BAD_REQUEST)
     if record.check_out_at:
-        return Response({'detail': 'Bạn đã điểm danh ra ca hôm nay rồi'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'You\'ve already clocked out today'}, status=status.HTTP_400_BAD_REQUEST)
     record.check_out_at = timezone.now()
     record.save(update_fields=['check_out_at'])
     return Response(_serialize(record))
@@ -67,7 +67,7 @@ def attendance_check_out_view(request):
 def attendance_history_view(request):
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
     month = request.query_params.get('month')  # YYYY-MM
     qs = AttendanceRecord.objects.filter(employee=employee)
     if month:

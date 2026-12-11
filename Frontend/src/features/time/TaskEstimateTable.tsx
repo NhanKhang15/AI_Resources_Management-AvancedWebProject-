@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Panel } from "../../components/ui/Panel";
 import { ProgressBar } from "../../components/ui/ProgressBar";
 import type { FlatTask } from "../../api/tasks";
@@ -12,21 +13,21 @@ export interface TaskEstimateTableProps {
 export function TaskEstimateTable({ tasks, logs, onChangeEstimate }: TaskEstimateTableProps) {
   if (tasks.length === 0) {
     return (
-      <Panel title="🎯 Việc của tôi — ước lượng vs thực tế">
-        <p className="muted">Không có task đang mở.</p>
+      <Panel title={tr("My tasks: estimate vs. actual")}>
+        <p className="muted">{tr("No open tasks.")}</p>
       </Panel>
     );
   }
 
   return (
-    <Panel title="🎯 Việc của tôi — ước lượng vs thực tế">
+    <Panel title={tr("My tasks: estimate vs. actual")}>
       <table className="tbl">
         <thead>
           <tr>
-            <th style={{ textAlign: "left" }}>Task</th>
-            <th>Ước lượng (h)</th>
-            <th>Đã log</th>
-            <th style={{ width: 180 }}>Tiến độ giờ</th>
+            <th style={{ textAlign: "left" }}>{tr("Task")}</th>
+            <th>{tr("Estimate (h)")}</th>
+            <th>{tr("Logged")}</th>
+            <th style={{ width: 180 }}>{tr("Time used")}</th>
           </tr>
         </thead>
         <tbody>
@@ -54,9 +55,9 @@ export function TaskEstimateTable({ tasks, logs, onChangeEstimate }: TaskEstimat
                 </td>
                 <td>
                   {pct === null ? (
-                    <span className="muted" style={{ fontSize: 12 }}>Chưa ước lượng</span>
+                    <span className="muted" style={{ fontSize: 12 }}>{tr("No estimate")}</span>
                   ) : (
-                    <ProgressBar progress={pct} color={pct >= 100 ? "#EF4444" : "var(--brand)"} />
+                    <ProgressBar progress={pct} color={pct >= 100 ? "#EF4444" : "var(--progress)"} />
                   )}
                 </td>
               </tr>

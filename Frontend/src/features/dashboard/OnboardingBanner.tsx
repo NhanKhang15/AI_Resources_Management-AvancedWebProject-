@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 /**
  * OnboardingBanner
  * Banner chào mừng nhân viên mới, có thể ẩn đi. HTML gốc dùng inline style
@@ -12,19 +13,18 @@ export function OnboardingBanner({ onStart }: OnboardingBannerProps) {
   return (
     <div
       className="panel"
-      style={{ background: "linear-gradient(135deg,#eef2ff,#faf5ff)", border: "1px solid #c7d2fe", marginBottom: 16 }}
+      style={{ background: "var(--brand-soft)", border: "1px solid var(--accent-600)", marginBottom: 16 }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
-        <div style={{ fontSize: 30 }}>🎉</div>
+        
         <div style={{ flex: 1, minWidth: 220 }}>
-          <div style={{ fontWeight: 700, fontSize: 16 }}>Chào mừng bạn gia nhập công ty!</div>
+          <div style={{ fontWeight: 700, fontSize: 16 }}>{tr("Welcome to the company!")}</div>
           <div className="muted" style={{ fontSize: 13 }}>
-            Hoàn tất các bước nhập việc: ký HĐLĐ &amp; NDA, đọc văn hóa công ty, làm quen đội nhóm, khai hồ sơ
-            BHXH/thuế.
+            {tr("Finish onboarding: sign your contract & NDA, read about the company culture, meet your team, and add your insurance and tax details.")}
           </div>
         </div>
         <button type="button" className="btn btn-primary" onClick={onStart}>
-          Bắt đầu nhập việc →
+          {tr("Start onboarding")}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: "-2px", marginLeft: 6 }}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </button>
       </div>
     </div>

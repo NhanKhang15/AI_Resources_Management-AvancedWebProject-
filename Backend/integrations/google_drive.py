@@ -9,6 +9,7 @@ from google.oauth2 import service_account
 from google.oauth2.credentials import Credentials
 from google.auth.transport.requests import Request as GoogleAuthRequest
 from googleapiclient.discovery import build
+from tasks.labels import status_label
 
 logger = logging.getLogger(__name__)
 
@@ -131,25 +132,25 @@ def create_task_google_doc(company_id: str, name: str, parent_folder_id: str, me
     company_str = m.get('company', '---')
     dept_str = m.get('department', '---')
     proj_str = m.get('project', '---')
-    pic_str = m.get('pic', 'Chưa phân công')
-    status_str = m.get('status', 'Cần làm')
-    notes_str = m.get('notes', 'Chưa có ghi chú.')
+    pic_str = m.get('pic', 'Unassigned')
+    status_str = status_label(m.get('status', 'Cần làm'))
+    notes_str = m.get('notes', 'No notes yet.')
 
     content = (
-        f"HỒ SƠ CÔNG VIỆC: {name.strip().upper()}\n"
+        f"TASK RECORD: {name.strip().upper()}\n"
         f"{'='*65}\n\n"
-        f"1. THÔNG TIN PHÂN CÔNG & QUẢN LÝ\n"
-        f"• Pháp nhân / Công ty : {company_str}\n"
-        f"• Phòng ban quản lý   : {dept_str}\n"
-        f"• Thư mục / Dự án     : {proj_str}\n"
-        f"• Người phụ trách (PIC): {pic_str}\n"
-        f"• Trạng thái hiện tại : [{status_str}]\n\n"
+        f"1. ASSIGNMENT & OWNERSHIP\n"
+        f"• Company             : {company_str}\n"
+        f"• Department          : {dept_str}\n"
+        f"• Folder / project    : {proj_str}\n"
+        f"• Owner               : {pic_str}\n"
+        f"• Current status      : [{status_str}]\n\n"
         f"{'-'*65}\n"
-        f"2. YÊU CẦU & MÔ TẢ CÔNG VIỆC\n"
+        f"2. REQUIREMENTS & DESCRIPTION\n"
         f"{notes_str}\n\n"
         f"{'-'*65}\n"
-        f"3. NỘI DUNG THỰC HIỆN & BÁO CÁO KẾT QUẢ\n"
-        f"(Nhân viên soạn thảo nội dung, dán liên kết tài liệu, hình ảnh và biên bản nghiệm thu tại đây...)\n\n"
+        f"3. WORK & RESULTS\n"
+        f"(Write up the work here and paste links to documents, images and sign-off records...)\n\n"
     )
 
     cfg = _get_db_config(company_id)
@@ -271,7 +272,7 @@ def verify_write_access(company_id: str, folder_id: str):
     tạo thử 1 folder con rồi xoá ngay để chắc chắn có quyền ghi."""
     service = get_drive_service(company_id)
     if not service:
-        raise RuntimeError('Không khởi tạo được kết nối Drive')
+        raise RuntimeError('Couldn\'t start the Drive connection')
 
     probe = service.files().create(
         body={
@@ -316,16 +317,16 @@ def sync_entire_tree_to_drive(company_id) -> dict:
     }
 
     if not company_id:
-        return {'success': False, 'message': 'Thiếu company_id để đồng bộ', **stats}
+        return {'success': False, 'message': 'company_id is required to sync', **stats}
 
     root_drive_id = get_root_folder_id(company_id)
     if not root_drive_id:
-        return {'success': False, 'message': 'Chưa cấu hình thư mục gốc Google Drive (vào Thiết lập → Google Drive)', **stats}
+        return {'success': False, 'message': 'No Google Drive root folder is set up (go to Settings → Google Drive)', **stats}
 
     try:
         comp = Company.objects.get(id=company_id, parent__isnull=True)
     except Company.DoesNotExist:
-        return {'success': False, 'message': 'company_id không phải công ty gốc', **stats}
+        return {'success': False, 'message': 'company_id is not a top-level company', **stats}
 
     if not comp.drive_folder_id:
         try:
@@ -335,7 +336,7 @@ def sync_entire_tree_to_drive(company_id) -> dict:
             comp.save(update_fields=['drive_folder_id', 'drive_folder_url'])
             stats['synced_companies'] += 1
         except Exception as e:
-            stats['errors'].append(f"Công ty {comp.name}: {e}")
+            stats['errors'].append(f"Company {comp.name}: {e}")
 
     def _sync_sub_companies(parent_comp):
         for sub in parent_comp.children.filter(is_active=True):
@@ -348,7 +349,7 @@ def sync_entire_tree_to_drive(company_id) -> dict:
                     sub.save(update_fields=['drive_folder_id', 'drive_folder_url'])
                     stats['synced_companies'] += 1
                 except Exception as e:
-                    stats['errors'].append(f"Công ty con {sub.name}: {e}")
+                    stats['errors'].append(f"Sub-company {sub.name}: {e}")
             _sync_sub_companies(sub)
 
     _sync_sub_companies(comp)
@@ -374,7 +375,7 @@ def sync_entire_tree_to_drive(company_id) -> dict:
                 dept.save(update_fields=['drive_folder_id', 'drive_folder_url'])
                 stats['synced_departments'] += 1
             except Exception as e:
-                stats['errors'].append(f"Phòng ban {dept.name}: {e}")
+                stats['errors'].append(f"Department {dept.name}: {e}")
 
     proj_qs = Project.objects.filter(parent__isnull=True, company_id__in=group_company_ids)
     for proj in proj_qs:
@@ -438,10 +439,10 @@ def sync_entire_tree_to_drive(company_id) -> dict:
                 task.save(update_fields=['drive_file_id', 'drive_file_url'])
                 stats['synced_tasks'] += 1
             except Exception as e:
-                stats['errors'].append(f"Công việc {task.name}: {e}")
+                stats['errors'].append(f"Task {task.name}: {e}")
 
     return {
         'success': True,
-        'message': f"Đã đồng bộ {stats['synced_companies']} công ty, {stats['synced_departments']} phòng ban, {stats['synced_projects']} folder và {stats['synced_tasks']} file Google Docs lên Drive!",
+        'message': f"Synced {stats['synced_companies']} companies, {stats['synced_departments']} departments, {stats['synced_projects']} folders and {stats['synced_tasks']} Google Docs to Drive.",
         **stats
     }

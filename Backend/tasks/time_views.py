@@ -22,7 +22,7 @@ def _serialize_log(log):
 def time_logs_view(request):
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
 
     if request.method == 'POST':
         data = request.data
@@ -30,11 +30,11 @@ def time_logs_view(request):
         minutes = data.get('minutes')
         log_date = data.get('log_date')
         if not task_id or not minutes or not log_date:
-            return Response({'detail': 'Thiếu task, thời lượng hoặc ngày'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'Task, duration and date are required'}, status=status.HTTP_400_BAD_REQUEST)
         try:
             task = Task.objects.get(id=task_id)
         except Task.DoesNotExist:
-            return Response({'detail': 'Không tìm thấy công việc'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({'detail': 'Task not found'}, status=status.HTTP_404_NOT_FOUND)
 
         log = TimeLog.objects.create(
             task=task,
@@ -61,6 +61,6 @@ def time_log_detail_view(request, pk):
     try:
         log = TimeLog.objects.get(id=pk, employee=employee)
     except TimeLog.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy bản ghi'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Record not found'}, status=status.HTTP_404_NOT_FOUND)
     log.delete()
     return Response(status=status.HTTP_204_NO_CONTENT)

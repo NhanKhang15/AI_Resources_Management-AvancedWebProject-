@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState, type FormEvent } from "react";
 import { AppShellPage } from "../layout/AppShellPage";
 import { Panel } from "../components/ui/Panel";
@@ -31,14 +32,14 @@ export function OffboardingPage() {
         setEmployees(emps);
         setHistory(records);
       })
-      .catch(() => showToast("Không tải được dữ liệu", "danger"))
+      .catch(() => showToast(tr("Couldn't load data"), "danger"))
       .finally(() => setLoading(false));
   }, [companyId, showToast]);
 
   async function handleProcessOffboarding(e: FormEvent) {
     e.preventDefault();
     if (!companyId || !leavingUserId || !recipientId) {
-      showToast("Vui lòng chọn nhân viên nghỉ và người nhận bàn giao", "default");
+      showToast(tr("Choose the leaving employee and who takes over"), "default");
       return;
     }
     setSubmitting(true);
@@ -58,9 +59,9 @@ export function OffboardingPage() {
       setRecipientId("");
       setReason("");
       setHandoverNote("");
-      showToast(`Đã xử lý nghỉ việc & bàn giao ${record.tasks_transferred} việc, ${record.clients_transferred} khách hàng`, "success");
+      showToast(tr("Offboarding done: {{p0}} tasks and {{p1}} clients handed over", { p0: record.tasks_transferred, p1: record.clients_transferred }), "success");
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Xử lý nghỉ việc thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Offboarding failed"), "danger");
     } finally {
       setSubmitting(false);
     }
@@ -69,19 +70,19 @@ export function OffboardingPage() {
   return (
     <AppShellPage initialNavId="offboarding">
       <div className="page-head">
-        <h1>👋 Nghỉ việc / Bàn giao</h1>
+        <h1>{tr("Offboarding")}</h1>
         <p className="page-sub">
-          Chọn nhân viên nghỉ + người nhận bàn giao → tự <b>chuyển toàn bộ việc &amp; khách hàng</b>, <b>vô hiệu hóa tài khoản</b> (giữ lịch sử) và sinh <b>Quyết định thôi việc</b>.
+          {tr("Choose who is leaving and who takes over. Ledgerly")}{" "}<b>{tr("moves all their tasks & clients")}</b>, <b>{tr("deactivates the account")}</b> {tr("(history is kept) and generates the")}{" "}<b>{tr("termination decision")}</b>.
         </p>
       </div>
 
       <Panel>
-        <div className="panel-h">Xử lý nghỉ việc</div>
+        <div className="panel-h">{tr("Offboard an employee")}</div>
         <form onSubmit={handleProcessOffboarding} className="settings-form" style={{ maxWidth: 640 }}>
           <label>
-            Nhân viên nghỉ việc
+            {tr("Leaving employee")}
             <select value={leavingUserId} onChange={(e) => setLeavingUserId(e.target.value)}>
-              <option value="">— Chọn nhân viên —</option>
+              <option value="">{tr("— Choose an employee —")}</option>
               {employees.map((e) => (
                 <option key={e.id} value={e.id}>
                   {e.full_name}{e.position_title ? ` — ${e.position_title}` : ""}
@@ -91,9 +92,9 @@ export function OffboardingPage() {
           </label>
 
           <label>
-            Người nhận bàn giao
+            {tr("Takes over")}
             <select value={recipientId} onChange={(e) => setRecipientId(e.target.value)}>
-              <option value="">— Chọn người nhận —</option>
+              <option value="">{tr("— Choose a person —")}</option>
               {employees.filter((e) => e.id !== leavingUserId).map((e) => (
                 <option key={e.id} value={e.id}>
                   {e.full_name}{e.position_title ? ` — ${e.position_title}` : ""}
@@ -103,57 +104,57 @@ export function OffboardingPage() {
           </label>
 
           <label>
-            Hình thức
+            {tr("Type")}
             <select value={kind} onChange={(e) => setKind(e.target.value as OffboardingKind)}>
-              <option value="resignation">Thôi việc (theo nguyện vọng)</option>
-              <option value="termination">Chấm dứt HĐLĐ</option>
+              <option value="resignation">{tr("Resignation")}</option>
+              <option value="termination">{tr("Termination of contract")}</option>
             </select>
           </label>
 
           <label>
-            Ngày hiệu lực
+            {tr("Effective date")}
             <input type="date" value={effectiveDate} onChange={(e) => setEffectiveDate(e.target.value)} />
           </label>
 
           <label>
-            Lý do (tuỳ chọn)
-            <input type="text" placeholder="VD: đơn xin nghỉ việc ngày…" value={reason} onChange={(e) => setReason(e.target.value)} />
+            {tr("Reason (optional)")}
+            <input type="text" placeholder={tr("e.g. resignation letter dated…")} value={reason} onChange={(e) => setReason(e.target.value)} />
           </label>
 
           <label>
-            Ghi chú bàn giao (tuỳ chọn)
-            <input type="text" placeholder="VD: bàn giao thêm tài khoản email, tài liệu phòng…" value={handoverNote} onChange={(e) => setHandoverNote(e.target.value)} />
+            {tr("Handover notes (optional)")}
+            <input type="text" placeholder={tr("e.g. also hand over the email account and team documents…")} value={handoverNote} onChange={(e) => setHandoverNote(e.target.value)} />
           </label>
 
           <Button variant="primary" type="submit" disabled={submitting} style={{ alignSelf: "flex-start", marginTop: 8 }}>
-            {submitting ? "Đang xử lý..." : "👋 Cho nghỉ & bàn giao"}
+            {submitting ? tr("Processing…") : tr("Offboard and hand over")}
           </Button>
 
           <p className="setting-note" style={{ marginTop: 12 }}>
-            Toàn bộ <b>công việc chưa xong</b> (vai trò PIC/phối hợp) và <b>khách hàng</b> của người nghỉ sẽ chuyển sang người nhận. Người nhận nhận thông báo. Tài khoản người nghỉ bị vô hiệu hóa nhưng dữ liệu lịch sử vẫn giữ.
+            {tr("All of the leaver's")}{" "}<b>{tr("unfinished tasks")}</b> {tr("(as owner or collaborator) and")}{" "}<b>clients</b> {tr("move to the new person, who is notified. The leaver's account is deactivated but its history is kept.")}
           </p>
         </form>
       </Panel>
 
       <Panel>
-        <div className="panel-h">Lịch sử nghỉ việc</div>
+        <div className="panel-h">{tr("Offboarding history")}</div>
         <div className="table-wrap">
           <table className="task-table">
             <thead>
               <tr>
-                <th>SỐ QĐ</th>
-                <th>NHÂN VIÊN</th>
-                <th>HÌNH THỨC</th>
-                <th>BÀN GIAO CHO</th>
-                <th>ĐÃ CHUYỂN</th>
-                <th>HIỆU LỰC</th>
+                <th>{tr("Decision no.")}</th>
+                <th>{tr("Employee")}</th>
+                <th>{tr("Type")}</th>
+                <th>{tr("Handed to")}</th>
+                <th>{tr("Transferred")}</th>
+                <th>{tr("Effective")}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={6} className="muted" style={{ textAlign: "center", padding: 24, fontSize: 13 }}>Đang tải...</td></tr>
+                <tr><td colSpan={6} className="muted" style={{ textAlign: "center", padding: 24, fontSize: 13 }}>{tr("Loading…")}</td></tr>
               ) : history.length === 0 ? (
-                <tr><td colSpan={6} className="muted" style={{ textAlign: "center", padding: 24, fontSize: 13 }}>Chưa có.</td></tr>
+                <tr><td colSpan={6} className="muted" style={{ textAlign: "center", padding: 24, fontSize: 13 }}>{tr("Nothing yet.")}</td></tr>
               ) : (
                 history.map((h) => (
                   <tr key={h.id}>
@@ -161,7 +162,7 @@ export function OffboardingPage() {
                     <td>{h.employee_name}</td>
                     <td>{h.kind_label}</td>
                     <td>{h.recipient_name || "—"}</td>
-                    <td>{h.tasks_transferred} việc · {h.clients_transferred} KH</td>
+                    <td>{h.tasks_transferred} {tr("tasks ·")}{" "}{h.clients_transferred} clients</td>
                     <td className="muted">{h.effective_date}</td>
                   </tr>
                 ))

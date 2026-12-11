@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { apiFetch } from "./client";
 import { getAccessToken } from "../auth/tokenStorage";
 
@@ -47,7 +48,7 @@ export async function updateEvent(id: string, data: Partial<EventCreateData>): P
 
 export async function deleteEvent(id: string): Promise<void> {
   await apiFetch<void>(`/events/${id}/`, {
-    method: "DELETE",
+    method: tr("DELETE"),
   });
 }
 
@@ -74,7 +75,7 @@ export async function uploadFile(file: File): Promise<{ url: string; name: strin
 
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
-    throw new Error(errorData.detail || "Upload file thất bại");
+    throw new Error(errorData.detail || tr("Upload failed"));
   }
 
   return res.json();

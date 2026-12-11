@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../auth/AuthContext";
 import { Button } from "../../components/ui/Button";
@@ -31,7 +32,7 @@ export function ClientsView() {
         setEmployees(emps);
         setProjects(projs);
       })
-      .catch(() => showToast("Không tải được danh sách khách hàng", "danger"))
+      .catch(() => showToast(tr("Couldn't load clients"), "danger"))
       .finally(() => {
         if (isMounted) setLoading(false);
       });
@@ -50,7 +51,7 @@ export function ClientsView() {
       .then((c) => {
         if (isMounted) setSelectedClient(c);
       })
-      .catch(() => showToast("Không tải được hồ sơ khách hàng", "danger"));
+      .catch(() => showToast(tr("Couldn't load the client"), "danger"));
     return () => {
       isMounted = false;
     };
@@ -58,14 +59,14 @@ export function ClientsView() {
 
   const handleAddClient = () => {
     if (!companyId) return;
-    createClient(companyId, { name: "Khách hàng mới", status: "lead" })
+    createClient(companyId, { name: tr("New client"), status: "lead" })
       .then((created) => {
         setClients((prev) => [created, ...prev]);
         setSelectedId(created.id);
         setSelectedClient(created);
-        showToast("Đã tạo khách hàng mới", "success");
+        showToast(tr("Client created"), "success");
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : "Tạo khách hàng thất bại", "danger"));
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't create the client"), "danger"));
   };
 
   const handlePatch = (patch: Parameters<typeof updateClient>[1]) => {
@@ -75,7 +76,7 @@ export function ClientsView() {
         setSelectedClient(updated);
         setClients((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : "Cập nhật thất bại", "danger"));
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't save the change"), "danger"));
   };
 
   const handleAddComment = (content: string) => {
@@ -83,32 +84,32 @@ export function ClientsView() {
     addClientComment(selectedClient.id, content, true)
       .then((comment) => {
         setSelectedClient((prev) => (prev ? { ...prev, comments: [...(prev.comments || []), comment] } : prev));
-        showToast("Đã thêm trao đổi nội bộ", "success");
+        showToast(tr("Internal note added"), "success");
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : "Gửi trao đổi thất bại", "danger"));
+      .catch((err) => showToast(err instanceof Error ? err.message : tr("Couldn't send the message"), "danger"));
   };
 
   return (
     <div>
       <div className="page-head clients-head">
-        <h1>Khách hàng</h1>
+        <h1>{tr("Clients")}</h1>
         <div className="cl-actions">
           {/* TODO: đồng bộ 2 chiều với Google Sheet — cần tích hợp Google Sheets API, chưa làm */}
-          <Button variant="ghost" size="sm" onClick={() => showToast("Tính năng đồng bộ Google Sheet đang phát triển", "default")}>
-            🔗 Đồng bộ Google Sheet
+          <Button variant="ghost" size="sm" onClick={() => showToast(tr("Google Sheet sync is coming soon"), "default")}>
+            {tr("Sync Google Sheet")}
           </Button>
           {/* TODO: gộp khách hàng tự động từ dữ liệu dự án — logic ghép nối chưa rõ, chưa làm */}
-          <Button variant="ghost" size="sm" onClick={() => showToast("Tính năng gộp từ dự án đang phát triển", "default")}>
-            🔗 Gộp từ dự án
+          <Button variant="ghost" size="sm" onClick={() => showToast(tr("Importing from projects is coming soon"), "default")}>
+            {tr("Import from projects")}
           </Button>
           <Button variant="primary" size="sm" onClick={handleAddClient}>
-            + Thêm khách hàng
+            {tr("+ Add client")}
           </Button>
         </div>
       </div>
 
       {loading ? (
-        <div style={{ padding: 24, textAlign: "center", color: "var(--muted)", fontSize: 14 }}>Đang tải dữ liệu từ máy chủ...</div>
+        <div style={{ padding: 24, textAlign: "center", color: "var(--muted)", fontSize: 14 }}>{tr("Loading…")}</div>
       ) : (
         <div className="cl-wrap">
           <ClientList clients={clients} selectedId={selectedId} onSelect={(client) => setSelectedId(client.id)} />
@@ -126,7 +127,7 @@ export function ClientsView() {
 function ClientEmptyState() {
   return (
     <div className="cl-detail cl-empty">
-      <div>Chọn một khách hàng ở danh sách bên trái để xem hồ sơ, quy trình và trao đổi.</div>
+      <div>{tr("Choose a client on the left to see their details, process and messages.")}</div>
     </div>
   );
 }

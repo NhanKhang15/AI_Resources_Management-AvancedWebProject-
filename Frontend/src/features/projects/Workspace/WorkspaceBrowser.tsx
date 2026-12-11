@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import { label as statusLabel } from "../../../utils/labels";
 import { useEffect, useMemo, useState } from "react";
 import { DriveConnectBanner } from "./DriveConnectBanner";
 import { GoogleDriveSetupModal } from "../../settings/GoogleDriveSetupModal";
@@ -19,7 +21,7 @@ import { CreateFolderModal } from "../CreateFolderModal";
 import { CreateTaskModal } from "../../tasks/CreateTaskModal";
 import { CreateSubtaskModal } from "../../tasks/CreateSubtaskModal";
 
-const LEGAL_ENTITY_NAME = "Pháp nhân";
+const LEGAL_ENTITY_NAME = tr("Legal entity");
 
 function formatDueShort(iso: string): string {
   const [y, m, d] = iso.split("-");
@@ -27,11 +29,11 @@ function formatDueShort(iso: string): string {
 }
 
 function makeMessage(text: string, authorName: string): CommentMessage {
-  return { id: `cmt-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, author: authorName, text, time: "Vừa xong" };
+  return { id: `cmt-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, author: authorName, text, time: tr("Just now") };
 }
 
 function toCommentMessage(c: WorkspaceCommentItem): CommentMessage {
-  return { id: c.id, author: c.author_name, text: c.content, time: new Date(c.created_at).toLocaleString("vi-VN") };
+  return { id: c.id, author: c.author_name, text: c.content, time: new Date(c.created_at).toLocaleString("en-GB") };
 }
 
 /**
@@ -104,7 +106,7 @@ export function WorkspaceBrowser({
           [nodeKey]: (prev[nodeKey] ?? []).map((m) => (m.id === optimistic.id ? toCommentMessage(saved) : m)),
         }));
       })
-      .catch((err: any) => showToast(err.message || "Gửi trao đổi nội bộ thất bại", "danger"));
+      .catch((err: any) => showToast(err.message || tr("Couldn't send the internal message"), "danger"));
   }
 
   function sendShared(nodeKey: string, text: string) {
@@ -117,25 +119,25 @@ export function WorkspaceBrowser({
           [nodeKey]: (prev[nodeKey] ?? []).map((m) => (m.id === optimistic.id ? toCommentMessage(saved) : m)),
         }));
       })
-      .catch((err: any) => showToast(err.message || "Gửi trao đổi với khách thất bại", "danger"));
+      .catch((err: any) => showToast(err.message || tr("Couldn't send the client message"), "danger"));
   }
 
   function handleAddChecklistItem(taskId: string, text: string) {
     addChecklistItem(taskId, text)
       .then(() => onRefetch?.())
-      .catch(() => showToast("Không thêm được mục checklist", "danger"));
+      .catch(() => showToast(tr("Couldn't add the checklist item"), "danger"));
   }
 
   function handleToggleChecklistItem(item: TaskChecklistItemDto) {
     updateChecklistItem(item.id, { is_checked: !item.is_checked })
       .then(() => onRefetch?.())
-      .catch(() => showToast("Không cập nhật được checklist", "danger"));
+      .catch(() => showToast(tr("Couldn't update the checklist"), "danger"));
   }
 
   function handleDeleteChecklistItem(item: TaskChecklistItemDto) {
     deleteChecklistItem(item.id)
       .then(() => onRefetch?.())
-      .catch(() => showToast("Không xoá được mục checklist", "danger"));
+      .catch(() => showToast(tr("Couldn't delete the checklist item"), "danger"));
   }
 
   function handleOpenAddTask(parentTask: ProjectTaskNode | null) {
@@ -205,7 +207,7 @@ export function WorkspaceBrowser({
         title={deepestTask.title}
         progress={deepestTask.progressPercent}
         progressColor={STATUS_COLOR[deepestTask.status]}
-        statLine={`${deepestTask.status} · ${deepestTask.hasChildren ? `${deepestTask.children.length} việc con` : "Không có việc con"}`}
+        statLine={`${statusLabel(deepestTask.status)} · ${deepestTask.hasChildren ? `${deepestTask.children.length} subtasks` : "No subtasks"}`}
         members={deepestTask.assigneeNames}
         internalThread={{ messages: internalMessages[nodeKey] ?? [], onSend: (text) => sendInternal(nodeKey, text) }}
         sharedThread={{ messages: sharedMessages[nodeKey] ?? [], onSend: (text) => sendShared(nodeKey, text) }}
@@ -245,8 +247,8 @@ export function WorkspaceBrowser({
         breadcrumb={`${LEGAL_ENTITY_NAME} › ${companyName}`}
         title={selectedProject.name}
         progress={selectedProject.progressPercent}
-        progressColor={projectColor(selectedProject.name)}
-        statLine={`${doneCount}/${flatTasks.length} xong · ${inProgress} đang làm · ${todo} cần làm`}
+        progressColor="var(--progress)"
+        statLine={tr("{{p0}}/{{p1}} done · {{p2}} in progress · {{p3}} to do", { p0: doneCount, p1: flatTasks.length, p2: inProgress, p3: todo })}
         members={members}
         internalThread={{ messages: internalMessages[nodeKey] ?? [], onSend: (text) => sendInternal(nodeKey, text) }}
         sharedThread={{ messages: sharedMessages[nodeKey] ?? [], onSend: (text) => sendShared(nodeKey, text) }}
@@ -265,22 +267,22 @@ export function WorkspaceBrowser({
           onClose={() => setDriveModalOpen(false)}
           onSaved={(res) => {
             setDriveConnected(res.is_connected);
-            if (!res.verify_error) showToast("Đã kết nối Google Drive và đồng bộ lại", "success");
+            if (!res.verify_error) showToast(tr("Google Drive connected and synced"), "success");
           }}
         />
       )}
       <div className="workspace">
         <div className="wk-cols">
-          <WorkspaceColumn title="Pháp nhân">
+          <WorkspaceColumn title={tr("Legal entity")}>
             <WorkspaceItem icon="🏢" title={companyName} active showChevron />
           </WorkspaceColumn>
 
           <WorkspaceColumn
             title={companyName}
             onAdd={() => setIsFolderModalOpen(true)}
-            addTitle="Tạo dự án mới"
+            addTitle={tr("New project")}
           >
-            {projects.length === 0 && <div className="mini-empty">Chưa có dự án nào.</div>}
+            {projects.length === 0 && <div className="mini-empty">{tr("No projects yet.")}</div>}
             {projects.map((p) => (
               <WorkspaceItem
                 key={p.id}
@@ -301,9 +303,9 @@ export function WorkspaceBrowser({
                 key={col.parentTask?.id ?? `top-${selectedProject.id}`}
                 title={col.parentTask?.title ?? selectedProject.name}
                 onAdd={() => handleOpenAddTask(col.parentTask)}
-                addTitle="Thêm công việc"
+                addTitle={tr("Add task")}
               >
-                {col.tasks.length === 0 && <div className="mini-empty">Chưa có công việc nào.</div>}
+                {col.tasks.length === 0 && <div className="mini-empty">{tr("No tasks yet.")}</div>}
                 {col.tasks.map((t) => {
                   const today = new Date().toISOString().slice(0, 10);
                   return (
@@ -331,7 +333,7 @@ export function WorkspaceBrowser({
         isOpen={isFolderModalOpen}
         onClose={() => setIsFolderModalOpen(false)}
         onSuccess={() => {
-          showToast("Đã tạo dự án / folder thành công!", "success");
+          showToast(tr("Project created"), "success");
           onRefetch?.();
         }}
         companyId={companyId}
@@ -344,7 +346,7 @@ export function WorkspaceBrowser({
         isOpen={isTaskModalOpen}
         onClose={() => setIsTaskModalOpen(false)}
         onSuccess={() => {
-          showToast("Đã tạo công việc thành công!", "success");
+          showToast(tr("Task created"), "success");
           onRefetch?.();
         }}
         companyId={companyId}
@@ -361,7 +363,7 @@ export function WorkspaceBrowser({
           setSubtaskParent(null);
         }}
         onSuccess={() => {
-          showToast("Đã tạo việc con thành công!", "success");
+          showToast(tr("Subtask created"), "success");
           onRefetch?.();
         }}
         parentTask={subtaskParent}

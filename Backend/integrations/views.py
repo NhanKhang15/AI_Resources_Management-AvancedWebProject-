@@ -19,7 +19,7 @@ from integrations.google_oauth import build_authorization_url, exchange_code_for
 
 MANAGER_ROLES = ('Giám đốc', 'Quản lý')
 
-ACTION_LABEL = {'create': 'Tạo mới', 'update': 'Cập nhật', 'delete': 'Xoá', 'login': 'Đăng nhập'}
+ACTION_LABEL = {'create': 'Created', 'update': 'Updated', 'delete': 'Deleted', 'login': 'Signed in'}
 
 DRIVE_OAUTH_STATE_SALT = 'google-drive-oauth'
 
@@ -64,14 +64,14 @@ def _google_drive_config_payload(cfg, company_id=None, **extra):
 def recent_activity_view(request):
     current_emp = get_employee_from_request(request)
     if current_emp is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
 
     company_id = request.query_params.get('company_id')
     # company_id trước đây là filter tuỳ chọn, bỏ trống trả về log của MỌI công
     # ty; kể cả truyền vào cũng không xác minh nhân viên có thuộc công ty đó
     # không (audit bảo mật) — bắt buộc + kiểm tra quyền.
     if not employee_has_company_access(request, company_id):
-        return Response({'detail': 'Thiếu hoặc không có quyền truy cập company_id'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'company_id is missing or you don\'t have access to it'}, status=status.HTTP_403_FORBIDDEN)
     try:
         limit = min(int(request.query_params.get('limit', 20)), 100)
     except ValueError:
@@ -85,7 +85,7 @@ def recent_activity_view(request):
             'action': a.action,
             'description': a.description or f'{ACTION_LABEL.get(a.action, a.action)} {a.table_name}',
             'actor_id': a.changed_by_id,
-            'actor_name': a.changed_by.full_name if a.changed_by else 'Hệ thống',
+            'actor_name': a.changed_by.full_name if a.changed_by else 'System',
             'actor_avatar_url': a.changed_by.avatar_url if a.changed_by else None,
             'created_at': a.created_at,
         }
@@ -98,11 +98,11 @@ def recent_activity_view(request):
 def ai_settings_view(request):
     current_emp = get_employee_from_request(request)
     if current_emp is None:
-        return Response({'detail': 'Tài khoản chưa gắn với nhân viên nào'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'This account isn\'t linked to an employee'}, status=status.HTTP_403_FORBIDDEN)
 
     company_id = request.query_params.get('company_id') or request.data.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     setting = CompanyAISetting.objects.filter(company_id=company_id).first()
 
@@ -118,7 +118,7 @@ def ai_settings_view(request):
     ).exists()
     if not is_manager:
         return Response(
-            {'detail': 'Chỉ Giám đốc/Quản lý mới được cấu hình AI'},
+            {'detail': 'Only directors and managers can configure AI'},
             status=status.HTTP_403_FORBIDDEN,
         )
 
@@ -146,15 +146,15 @@ def ai_settings_view(request):
 def google_drive_config_view(request):
     current_emp = get_employee_from_request(request)
     if current_emp is None:
-        return Response({'detail': 'Tài khoản chưa gắn với nhân viên nào'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'This account isn\'t linked to an employee'}, status=status.HTTP_403_FORBIDDEN)
 
     requested_company_id = request.query_params.get('company_id') or request.data.get('company_id')
     if not requested_company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     root_id = _resolve_drive_root_id(requested_company_id)
     if root_id is None:
-        return Response({'detail': 'Công ty không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Company not found'}, status=status.HTTP_404_NOT_FOUND)
 
     cfg = GoogleDriveConfig.objects.filter(company_id=root_id).first()
 
@@ -163,13 +163,13 @@ def google_drive_config_view(request):
 
     if not _is_manager(current_emp, requested_company_id):
         return Response(
-            {'detail': 'Chỉ Giám đốc/Quản lý của công ty này mới được cấu hình Google Drive'},
+            {'detail': 'Only this company\'s directors and managers can configure Google Drive'},
             status=status.HTTP_403_FORBIDDEN,
         )
 
     if cfg is None or not cfg.refresh_token_encrypted:
         return Response(
-            {'detail': 'Chưa kết nối tài khoản Google — bấm "Đăng nhập bằng Google" trước khi lưu thư mục'},
+            {'detail': 'No Google account is connected. Click "Sign in with Google" before saving the folder.'},
             status=status.HTTP_400_BAD_REQUEST,
         )
 
@@ -188,8 +188,8 @@ def google_drive_config_view(request):
         try:
             verify_write_access(root_id, cfg.root_folder_id)
         except Exception as e:
-            who = cfg.connected_email or 'tài khoản Google đã kết nối'
-            verify_error = f'Không tạo được nội dung trong thư mục gốc — kiểm tra đã chia sẻ quyền Chỉnh sửa (Editor), không phải chỉ Xem, thư mục đó cho {who} chưa. Chi tiết: {e}'
+            who = cfg.connected_email or 'the connected Google account'
+            verify_error = f'Couldn\'t create content in the root folder. Check that the folder is shared with {who} as Editor, not just Viewer. Details: {e}'
 
         if verify_error is None:
             # "Đổi tài khoản/thư mục và đồng bộ luôn": nếu người dùng chọn xoá liên
@@ -227,25 +227,25 @@ def google_drive_oauth_start_view(request):
     """Trả về link đăng nhập Google — frontend mở link này trong popup."""
     current_emp = get_employee_from_request(request)
     if current_emp is None:
-        return Response({'detail': 'Tài khoản chưa gắn với nhân viên nào'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'This account isn\'t linked to an employee'}, status=status.HTTP_403_FORBIDDEN)
 
     requested_company_id = request.data.get('company_id')
     if not requested_company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     root_id = _resolve_drive_root_id(requested_company_id)
     if root_id is None:
-        return Response({'detail': 'Công ty không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Company not found'}, status=status.HTTP_404_NOT_FOUND)
 
     if not _is_manager(current_emp, requested_company_id):
         return Response(
-            {'detail': 'Chỉ Giám đốc/Quản lý của công ty này mới được kết nối Google Drive'},
+            {'detail': 'Only this company\'s directors and managers can connect Google Drive'},
             status=status.HTTP_403_FORBIDDEN,
         )
 
     if not settings.GOOGLE_OAUTH_CLIENT_ID or not settings.GOOGLE_OAUTH_CLIENT_SECRET:
         return Response(
-            {'detail': 'Server chưa cấu hình GOOGLE_OAUTH_CLIENT_ID / GOOGLE_OAUTH_CLIENT_SECRET trong .env'},
+            {'detail': 'The server has no GOOGLE_OAUTH_CLIENT_ID / GOOGLE_OAUTH_CLIENT_SECRET in .env'},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
 
@@ -263,7 +263,7 @@ def _oauth_popup_response(success: bool, message: str = '', email: str = '', com
     })
     body = (
         'Đã kết nối Google Drive, cửa sổ này sẽ tự đóng...'
-        if success else f'Kết nối Google Drive thất bại: {message}'
+        if success else f'Google Drive connection failed: {message}'
     )
     html = (
         "<!doctype html><html><body style=\"font-family:sans-serif;padding:24px;\">"
@@ -285,12 +285,12 @@ def google_drive_oauth_callback_view(request):
     code = request.GET.get('code')
     state = request.GET.get('state')
     if not code or not state:
-        return _oauth_popup_response(False, message='Thiếu mã xác thực từ Google')
+        return _oauth_popup_response(False, message='Google didn\'t return an authorization code')
 
     try:
         data = signing.loads(state, salt=DRIVE_OAUTH_STATE_SALT, max_age=600)
     except signing.BadSignature:
-        return _oauth_popup_response(False, message='Phiên kết nối không hợp lệ hoặc đã hết hạn, vui lòng thử lại')
+        return _oauth_popup_response(False, message='The connection session is invalid or expired. Please try again.')
 
     company_id = data['company_id']
     employee_id = data.get('employee_id')
@@ -340,11 +340,11 @@ def company_integration_settings_view(request):
     GoogleDriveConfig + luồng OAuth riêng ở trên, không nằm trong bảng này)."""
     current_emp = get_employee_from_request(request)
     if current_emp is None:
-        return Response({'detail': 'Tài khoản chưa gắn với nhân viên nào'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'This account isn\'t linked to an employee'}, status=status.HTTP_403_FORBIDDEN)
 
     company_id = request.query_params.get('company_id') or request.data.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     setting = CompanyIntegrationSettings.objects.filter(company_id=company_id).first()
 
@@ -352,7 +352,7 @@ def company_integration_settings_view(request):
         return Response(_serialize_integration_settings(company_id, setting))
 
     if not _is_manager(current_emp, company_id):
-        return Response({'detail': 'Chỉ Giám đốc/Quản lý mới được cấu hình kết nối'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Only directors and managers can configure integrations'}, status=status.HTTP_403_FORBIDDEN)
 
     if setting is None:
         setting = CompanyIntegrationSettings(company_id=company_id)

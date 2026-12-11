@@ -34,4 +34,4 @@ def decrypt_api_key(encrypted_text: str) -> str:
     try:
         return _get_fernet().decrypt(encrypted_text.encode()).decode()
     except InvalidToken:
-        raise ValueError("Không thể giải mã API key — dữ liệu hỏng hoặc sai khoá mã hoá")
+        raise ValueError("Couldn't decrypt the API key: the data is corrupt or the encryption key is wrong")

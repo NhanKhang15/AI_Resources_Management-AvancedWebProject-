@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppShellPage } from "../layout/AppShellPage";
@@ -22,7 +23,7 @@ export function EventsPage() {
     if (!companyId) return;
     getCommunityEvents(companyId)
       .then(setEvents)
-      .catch(() => showToast("Không tải được danh sách sự kiện", "danger"))
+      .catch(() => showToast(tr("Couldn't load events"), "danger"))
       .finally(() => setLoading(false));
   }, [companyId, showToast]);
 
@@ -30,23 +31,23 @@ export function EventsPage() {
     if (!companyId) return;
     const event = await createCommunityEvent(companyId, data);
     setEvents((prev) => [event, ...prev]);
-    showToast("Đã tạo sự kiện mới", "success");
+    showToast(tr("Event created"), "success");
   }
 
   return (
     <AppShellPage initialNavId="events">
       <div className="page-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 10 }}>
         <div>
-          <h1>⭐ Sự kiện</h1>
-          <p className="page-sub">Sự kiện công ty &amp; cộng đồng — đăng ký tham gia, quản lý khách mời, check-in.</p>
+          <h1>{tr("Events")}</h1>
+          <p className="page-sub">{tr("Company and community events: registration, guest lists and check-in.")}</p>
         </div>
         <Button variant="primary" onClick={() => setModalOpen(true)}>
-          ✨ Tạo sự kiện
+          {tr("New event")}
         </Button>
       </div>
 
       {loading ? (
-        <p className="muted">Đang tải...</p>
+        <p className="muted">{tr("Loading…")}</p>
       ) : (
         <EventGrid events={events} onSelectEvent={(ev) => navigate(`/events/${ev.id}`)} />
       )}

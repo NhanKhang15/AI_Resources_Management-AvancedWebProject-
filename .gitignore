@@ -105,5 +105,11 @@ Kế hoạch 2 tuần.pdf
 
 # graft's local graph cache — regenerable, not committed (run `graft build`).
 /graft/
+/watermark/
 .mcp.json
 /.playwright-mcp/
+# Thesis email draft
+Thesis_Topic_Proposal_Email.docx
+/screenshot(Bug)/
+/.impeccable/
+DESIGN.md

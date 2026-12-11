@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { apiFetch } from "./client";
 
 export interface TaskTemplateItem {
@@ -25,7 +26,7 @@ export function createTaskTemplate(
 }
 
 export function deleteTaskTemplate(id: string): Promise<void> {
-  return apiFetch(`/task-templates/${id}/`, { method: "DELETE" });
+  return apiFetch(`/task-templates/${id}/`, { method: tr("DELETE") });
 }
 
 export interface RecurringTaskItem {
@@ -51,7 +52,7 @@ export function createRecurringTask(
 }
 
 export function deleteRecurringTask(id: string): Promise<void> {
-  return apiFetch(`/task-recurring/${id}/`, { method: "DELETE" });
+  return apiFetch(`/task-recurring/${id}/`, { method: tr("DELETE") });
 }
 
 export interface TaskDependencyItem {
@@ -77,5 +78,5 @@ export function createTaskDependency(
 }
 
 export function deleteTaskDependency(id: string): Promise<void> {
-  return apiFetch(`/task-dependencies/${id}/`, { method: "DELETE" });
+  return apiFetch(`/task-dependencies/${id}/`, { method: tr("DELETE") });
 }

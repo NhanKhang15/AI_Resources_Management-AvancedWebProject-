@@ -6,7 +6,7 @@ import logging
 import requests
 from django.core.cache import cache
 
-from integrations.ai_client import call_llm
+from integrations.ai_client import call_llm, llm_supports_vision
 from .models import Message
 from .prompts import build_system_prompt
 from .tools import TOOL_SCHEMAS, dispatch_tool
@@ -14,7 +14,7 @@ from .tools import TOOL_SCHEMAS, dispatch_tool
 logger = logging.getLogger(__name__)
 
 MAX_TOOL_ITERATIONS = 5
-DEFAULT_TITLE = 'Cuộc trò chuyện mới'
+DEFAULT_TITLE = 'New conversation'
 
 
 IMAGE_EXTENSIONS = ('.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp')
@@ -63,12 +63,12 @@ def _fetch_attachment_text(attachment_url, attachment_name):
         else:
             text = _extract_docx_text(resp.content)
     except Exception:
-        logger.warning("Không đọc được nội dung tệp đính kèm %s", attachment_url, exc_info=True)
+        logger.warning("Couldn't read attachment %s", attachment_url, exc_info=True)
         return None
 
     text = text.strip()
     if len(text) > MAX_ATTACHMENT_CHARS:
-        text = text[:MAX_ATTACHMENT_CHARS] + "\n[...đã cắt bớt, tệp còn dài hơn...]"
+        text = text[:MAX_ATTACHMENT_CHARS] + "\n[...truncated, the file is longer...]"
 
     cache.set(cache_key, text, ATTACHMENT_CACHE_TTL)
     return text
@@ -98,7 +98,7 @@ def _fetch_pdf_content(attachment_url):
             has_real_text = len(text) >= MIN_PDF_TOTAL_CHARS and avg_chars_per_page >= MIN_PDF_AVG_CHARS_PER_PAGE
             if has_real_text:
                 if len(text) > MAX_ATTACHMENT_CHARS:
-                    text = text[:MAX_ATTACHMENT_CHARS] + "\n[...đã cắt bớt, tệp còn dài hơn...]"
+                    text = text[:MAX_ATTACHMENT_CHARS] + "\n[...truncated, the file is longer...]"
                 result = ('text', text)
             else:
                 total_pages = doc.page_count
@@ -111,14 +111,14 @@ def _fetch_pdf_content(attachment_url):
         finally:
             doc.close()
     except Exception:
-        logger.warning("Không đọc được nội dung PDF đính kèm %s", attachment_url, exc_info=True)
+        logger.warning("Couldn't read PDF attachment %s", attachment_url, exc_info=True)
         return None
 
     cache.set(cache_key, result, ATTACHMENT_CACHE_TTL)
     return result
 
 
-def _to_llm_content(row):
+def _to_llm_content(row, provider=None):
     """Chèn tệp đính kèm (nếu có) vào nội dung gửi cho LLM. Ảnh được gửi dạng
     multimodal (image_url) để model (Gemini, có khả năng vision) đọc được chữ/nội
     dung thật trong ảnh — các loại tệp khác AI vẫn chỉ biết tên/link, không đọc được."""
@@ -129,6 +129,13 @@ def _to_llm_content(row):
         return text
 
     ext = ('.' + attachment_name.rsplit('.', 1)[-1].lower()) if '.' in attachment_name else ''
+    vision = llm_supports_vision(provider)
+
+    if attachment_url and ext in IMAGE_EXTENSIONS and not vision:
+        return text + (
+            f"\n\n[Attached image: {attachment_name}] The current AI model can't read images. "
+            "Tell the user and suggest sending the content as text (docx, text PDF, txt)."
+        )
 
     if attachment_url and ext in IMAGE_EXTENSIONS:
         parts = []
@@ -136,7 +143,7 @@ def _to_llm_content(row):
             parts.append({"type": "text", "text": text})
         parts.append({
             "type": "text",
-            "text": f"[Ảnh đính kèm: {attachment_name}] Hãy đọc nội dung/chữ viết (kể cả chữ viết tay) trong ảnh này rồi trả lời/tóm tắt theo yêu cầu.",
+            "text": f"[Attached image: {attachment_name}] Read the text in this image (including handwriting) and answer or summarise as asked.",
         })
         parts.append({"type": "image_url", "image_url": {"url": attachment_url}})
         return parts
@@ -144,17 +151,23 @@ def _to_llm_content(row):
     if attachment_url and ext in PDF_EXTENSIONS:
         pdf_result = _fetch_pdf_content(attachment_url)
         if pdf_result and pdf_result[0] == 'text':
-            note = f"\n\n[Nội dung tệp đính kèm \"{attachment_name}\"]:\n{pdf_result[1]}"
+            note = f"\n\n[Attached file content \"{attachment_name}\"]:\n{pdf_result[1]}"
             return text + note
+        if pdf_result and pdf_result[0] == 'images' and not vision:
+            return text + (
+                f"\n\n[Attached scanned PDF: {attachment_name}] This PDF is a scan with no text layer, "
+                "and the current AI model can't read images. Tell the user and suggest "
+                "sending a text PDF or a Word file."
+            )
         if pdf_result and pdf_result[0] == 'images':
             _, images, total_pages = pdf_result
             parts = []
             if text:
                 parts.append({"type": "text", "text": text})
             note = (
-                f"[Tệp PDF scan đính kèm: {attachment_name} — {total_pages} trang, đã chuyển "
-                f"{len(images)} trang đầu thành ảnh vì PDF không có text layer.] Hãy đọc nội dung/"
-                "chữ viết (kể cả chữ ký, con dấu) trong các ảnh trang này rồi trả lời/tóm tắt theo yêu cầu."
+                f"[Attached scanned PDF: {attachment_name}, {total_pages} pages; the first "
+                f"{len(images)} pages were converted to images because the PDF has no text layer.] Read the "
+                "text in these page images (including signatures and stamps) and answer or summarise as asked."
             )
             parts.append({"type": "text", "text": note})
             for uri in images:
@@ -164,16 +177,16 @@ def _to_llm_content(row):
 
     extracted = _fetch_attachment_text(attachment_url, attachment_name) if attachment_url else None
     if extracted:
-        note = f"\n\n[Nội dung tệp đính kèm \"{attachment_name}\"]:\n{extracted}"
+        note = f"\n\n[Attached file content \"{attachment_name}\"]:\n{extracted}"
         return text + note
 
-    note = f"\n\n[Tệp đính kèm: {attachment_name}]"
+    note = f"\n\n[Attached file: {attachment_name}]"
     if attachment_url:
         note += f" ({attachment_url})"
     return text + note
 
 
-def send_message(conversation, employee, user_content, attachment_url=None, attachment_name=None):
+def send_message(conversation, employee, user_content, attachment_url=None, attachment_name=None, provider=None):
     Message.objects.create(
         conversation=conversation,
         role='user',
@@ -183,14 +196,14 @@ def send_message(conversation, employee, user_content, attachment_url=None, atta
     )
 
     llm_messages = [
-        {"role": m['role'], "content": _to_llm_content(m)}
+        {"role": m['role'], "content": _to_llm_content(m, provider)}
         for m in conversation.messages.order_by('created_at').values(
             'role', 'content', 'attachment_url', 'attachment_name'
         )
     ]
     system_prompt = build_system_prompt(employee, conversation.company)
 
-    final_text = "Yêu cầu cần quá nhiều bước xử lý, vui lòng thử chia nhỏ câu hỏi."
+    final_text = "That request needs too many steps. Try splitting it into smaller questions."
     for _ in range(MAX_TOOL_ITERATIONS):
         result = call_llm(
             messages=llm_messages,
@@ -198,10 +211,11 @@ def send_message(conversation, employee, user_content, attachment_url=None, atta
             max_tokens=1200,
             system_prompt=system_prompt,
             tools=TOOL_SCHEMAS,
+            provider=provider,
         )
         tool_calls = result.get('tool_calls')
         if not tool_calls:
-            final_text = result.get('content') or "Xin lỗi, tôi chưa có câu trả lời phù hợp."
+            final_text = result.get('content') or "Sorry, I don't have a good answer for that yet."
             break
 
         llm_messages.append({"role": "assistant", "content": result.get('content'), "tool_calls": tool_calls})

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { Panel } from "../../components/ui/Panel";
 import { Button } from "../../components/ui/Button";
@@ -18,11 +19,11 @@ export function ManualLogForm({ tasks, onSubmit }: ManualLogFormProps) {
 
   function handleSubmit() {
     if (!taskId) {
-      setError("Vui lòng chọn task trước khi lưu công.");
+      setError(tr("Choose a task before logging time."));
       return;
     }
     if (hours * 60 + minutes <= 0) {
-      setError("Vui lòng nhập thời lượng lớn hơn 0.");
+      setError(tr("Enter a duration greater than 0."));
       return;
     }
     setError(null);
@@ -31,10 +32,10 @@ export function ManualLogForm({ tasks, onSubmit }: ManualLogFormProps) {
   }
 
   return (
-    <Panel title="✍️ Log công thủ công" style={{ flex: 1, minWidth: 300 }}>
+    <Panel title={tr("Log time manually")} style={{ flex: 1, minWidth: 300 }}>
       <form className="settings-form" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
         <label>
-          Task
+          {tr("Task")}
           <select
             value={taskId}
             onChange={(e) => {
@@ -42,7 +43,7 @@ export function ManualLogForm({ tasks, onSubmit }: ManualLogFormProps) {
               if (error) setError(null);
             }}
           >
-            <option value="">— Chọn task —</option>
+            <option value="">{tr("— Choose a task —")}</option>
             {tasks.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name}
@@ -52,25 +53,25 @@ export function ManualLogForm({ tasks, onSubmit }: ManualLogFormProps) {
         </label>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <label style={{ flex: 1, minWidth: 90 }}>
-            Giờ
+            {tr("Hours")}
             <input type="number" min={0} max={24} value={hours} onChange={(e) => setHours(Number(e.target.value))} />
           </label>
           <label style={{ flex: 1, minWidth: 90 }}>
-            Phút
+            {tr("Minutes")}
             <input type="number" min={0} max={59} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
           </label>
           <label style={{ flex: 1, minWidth: 140 }}>
-            Ngày
+            {tr("Date")}
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
         </div>
         <label>
-          Ghi chú
-          <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Làm gì trong thời gian này…" />
+          {tr("Note")}
+          <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder={tr("What did you work on…")} />
         </label>
         {error && <p style={{ color: "#EF4444", fontSize: 13, margin: 0 }}>{error}</p>}
         <Button variant="primary" type="submit">
-          ➕ Lưu công
+          {tr("Log time")}
         </Button>
       </form>
     </Panel>

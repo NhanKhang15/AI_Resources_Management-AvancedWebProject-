@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Panel } from "../../components/ui/Panel";
 
 export interface OnboardingSteps {
@@ -13,8 +14,8 @@ export interface OnboardingChecklistProps {
 }
 
 const DOC_ROWS: { key: "hdld" | "nda"; label: string; pdfUrl: string }[] = [
-  { key: "hdld", label: "Ký Hợp đồng lao động", pdfUrl: "#" },
-  { key: "nda", label: "Ký Thỏa thuận bảo mật (NDA)", pdfUrl: "#" },
+  { key: "hdld", label: tr("Sign the employment contract"), pdfUrl: "#" },
+  { key: "nda", label: tr("Sign the NDA"), pdfUrl: "#" },
 ];
 
 export function OnboardingChecklist({ steps, onSign }: OnboardingChecklistProps) {
@@ -23,14 +24,14 @@ export function OnboardingChecklist({ steps, onSign }: OnboardingChecklistProps)
   return (
     <Panel>
       <div className="panel-h">
-        Tiến độ nhập việc — <b>{done}/4</b>
+        {tr("Onboarding progress:")}{" "}<b>{done}/4</b>
       </div>
       {DOC_ROWS.map((row) => (
         <div className="setting-row" key={row.key}>
           <span>{steps[row.key] ? "✅" : "⬜"} {row.label}</span>
           <span style={{ display: "inline-flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
             <a className="btn btn-ghost btn-sm" href={row.pdfUrl} target="_blank" rel="noreferrer">
-              📄 Xem văn bản (PDF)
+              {tr("View document (PDF)")}
             </a>
             <button
               type="button"
@@ -38,18 +39,18 @@ export function OnboardingChecklist({ steps, onSign }: OnboardingChecklistProps)
               disabled={steps[row.key]}
               onClick={() => onSign(row.key)}
             >
-              ✍️ {steps[row.key] ? "Đã ký" : "Đọc & Ký"}
+              {steps[row.key] ? tr("Signed") : tr("Read & sign")}
             </button>
           </span>
         </div>
       ))}
       <div className="setting-row">
-        <span>{steps.culture ? "✅" : "⬜"} Đọc &amp; hiểu Văn hóa công ty</span>
-        <span className="muted">Đọc bên dưới rồi bấm "Đã hiểu".</span>
+        <span>{steps.culture ? "✅" : "⬜"} {tr("Read the company culture")}</span>
+        <span className="muted">{tr("Read it below, then click \"I've read it\".")}</span>
       </div>
       <div className="setting-row">
-        <span>{steps.team ? "✅" : "⬜"} Làm quen quản lý &amp; đồng nghiệp</span>
-        <span className="muted">Xem team bên dưới rồi bấm "Đã chào hỏi".</span>
+        <span>{steps.team ? "✅" : "⬜"} {tr("Meet your manager & teammates")}</span>
+        <span className="muted">{tr("See your team below, then click \"Said hello\".")}</span>
       </div>
     </Panel>
   );

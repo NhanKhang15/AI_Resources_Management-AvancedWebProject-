@@ -1,21 +1,21 @@
+import { tr } from "@/i18n";
 import type { FormEvent } from "react";
 import { Button } from "../../components/ui/Button";
 
 /**
  * LoginForm
- * Form đăng nhập: Email công ty + Mật khẩu.
- * Thẻ HTML gốc: <form method=post class=login-form>
- * CSS gốc tham chiếu: .login-form
+ * Work email + password.
  */
 export interface LoginFormProps {
   email: string;
   password: string;
+  submitting?: boolean;
   onChangeEmail: (v: string) => void;
   onChangePassword: (v: string) => void;
   onSubmit: () => void;
 }
 
-export function LoginForm({ email, password, onChangeEmail, onChangePassword, onSubmit }: LoginFormProps) {
+export function LoginForm({ email, password, submitting, onChangeEmail, onChangePassword, onSubmit }: LoginFormProps) {
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     onSubmit();
@@ -24,30 +24,32 @@ export function LoginForm({ email, password, onChangeEmail, onChangePassword, on
   return (
     <form className="login-form" onSubmit={handleSubmit}>
       <label>
-        Email công ty
+        {tr("Work email")}
         <input
           type="email"
           name="email"
           required
           autoFocus
-          placeholder="name@tng.vn"
+          autoComplete="email"
+          placeholder="you@company.com"
           value={email}
           onChange={(e) => onChangeEmail(e.target.value)}
         />
       </label>
       <label>
-        Mật khẩu
+        {tr("Password")}
         <input
           type="password"
           name="password"
           required
-          placeholder="••••••••"
+          autoComplete="current-password"
+          placeholder={tr("Your password")}
           value={password}
           onChange={(e) => onChangePassword(e.target.value)}
         />
       </label>
-      <Button variant="primary" block type="submit">
-        Đăng nhập
+      <Button variant="primary" block type="submit" disabled={submitting}>
+        {submitting ? tr("Signing in…") : tr("Sign in")}
       </Button>
     </form>
   );

@@ -112,14 +112,14 @@ def community_events_view(request):
     employee = get_employee_from_request(request)
     company_id = request.query_params.get('company_id') or request.data.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     if request.method == 'POST':
         data = request.data
         title = (data.get('title') or '').strip()
         start_at = data.get('start_at')
         if not title or not start_at:
-            return Response({'detail': 'Thiếu tên sự kiện hoặc thời gian bắt đầu'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'Event name and start time are required'}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
             capacity = max(0, int(data.get('capacity') or 0))
@@ -156,13 +156,13 @@ def community_event_detail_view(request, pk):
     try:
         event = CommunityEvent.objects.select_related('host').prefetch_related('registrations__employee', 'ticket_types').get(id=pk)
     except CommunityEvent.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy sự kiện'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Event not found'}, status=status.HTTP_404_NOT_FOUND)
 
     if request.method == 'GET':
         return Response(_serialize_event(event, employee=employee))
 
     if not _can_manage(employee, event):
-        return Response({'detail': 'Bạn không có quyền sửa sự kiện này'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'You can\'t edit this event'}, status=status.HTTP_403_FORBIDDEN)
 
     if request.method == 'DELETE':
         event.delete()
@@ -199,21 +199,21 @@ def _register_for_event(event, *, employee=None, full_name, email, phone, note='
     """Dùng chung cho đăng ký nội bộ (đã đăng nhập) và đăng ký công khai —
     kiểm tra capacity + áp dụng requires_approval, trả (registration, error)."""
     if event.status != 'active':
-        return None, 'Sự kiện đã huỷ'
+        return None, 'This event has been cancelled'
     if event.capacity:
         held_count = event.registrations.filter(status__in=('registered', 'pending')).count()
         if held_count >= event.capacity:
-            return None, 'Sự kiện đã hết chỗ'
+            return None, 'This event is full'
 
     ticket_type = None
     if ticket_type_id:
         ticket_type = event.ticket_types.filter(id=ticket_type_id).first()
         if not ticket_type:
-            return None, 'Loại vé không hợp lệ'
+            return None, 'Invalid ticket type'
         if ticket_type.quantity:
             sold = ticket_type.registrations.filter(status__in=('registered', 'pending')).count()
             if sold >= ticket_type.quantity:
-                return None, 'Loại vé này đã hết'
+                return None, 'This ticket type is sold out'
 
     registration = EventRegistration.objects.create(
         event=event,
@@ -233,11 +233,11 @@ def community_event_register_view(request, pk):
     """Nhân viên đã đăng nhập tự đăng ký tham gia (không cần nhập lại tên/email)."""
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
     try:
         event = CommunityEvent.objects.get(id=pk)
     except CommunityEvent.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy sự kiện'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Event not found'}, status=status.HTTP_404_NOT_FOUND)
 
     existing = event.registrations.filter(employee=employee, status__in=('registered', 'pending')).first()
     if existing:
@@ -258,9 +258,9 @@ def community_event_registrations_view(request, pk):
     try:
         event = CommunityEvent.objects.get(id=pk)
     except CommunityEvent.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy sự kiện'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Event not found'}, status=status.HTTP_404_NOT_FOUND)
     if not _can_manage(employee, event):
-        return Response({'detail': 'Bạn không có quyền xem danh sách khách của sự kiện này'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'You can\'t see this event\'s guest list'}, status=status.HTTP_403_FORBIDDEN)
 
     # Trước đây chỉ trả registered — host cần thấy cả pending (chờ duyệt) để xử lý.
     regs = event.registrations.exclude(status='cancelled').order_by('created_at')
@@ -274,15 +274,15 @@ def registration_decide_view(request, pk):
     try:
         registration = EventRegistration.objects.select_related('event').get(id=pk)
     except EventRegistration.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy lượt đăng ký'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Registration not found'}, status=status.HTTP_404_NOT_FOUND)
     if not _can_manage(employee, registration.event):
-        return Response({'detail': 'Bạn không có quyền duyệt đăng ký cho sự kiện này'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'You can\'t approve registrations for this event'}, status=status.HTTP_403_FORBIDDEN)
 
     decision = request.data.get('status')
     if decision not in ('registered', 'cancelled'):
-        return Response({'detail': 'status phải là registered hoặc cancelled'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'status must be registered or cancelled'}, status=status.HTTP_400_BAD_REQUEST)
     if registration.status != 'pending':
-        return Response({'detail': 'Đăng ký này đã được xử lý'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'This registration has already been handled'}, status=status.HTTP_400_BAD_REQUEST)
 
     registration.status = decision
     registration.save(update_fields=['status'])
@@ -295,9 +295,9 @@ def registration_checkin_view(request, pk):
     try:
         registration = EventRegistration.objects.select_related('event').get(id=pk)
     except EventRegistration.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy lượt đăng ký'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Registration not found'}, status=status.HTTP_404_NOT_FOUND)
     if not _can_manage(employee, registration.event):
-        return Response({'detail': 'Bạn không có quyền check-in cho sự kiện này'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'You can\'t check guests in for this event'}, status=status.HTTP_403_FORBIDDEN)
 
     registration.checked_in_at = timezone.now()
     registration.save(update_fields=['checked_in_at'])
@@ -312,7 +312,7 @@ def public_community_event_view(request, slug):
             'registrations__employee', 'ticket_types',
         ).get(public_slug=slug, visibility='public')
     except CommunityEvent.DoesNotExist:
-        return Response({'detail': 'Sự kiện không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Event not found'}, status=status.HTTP_404_NOT_FOUND)
 
     data = _serialize_event(event, public=True)
     data['company_name'] = event.company.name
@@ -325,11 +325,11 @@ def public_community_event_register_view(request, slug):
     try:
         event = CommunityEvent.objects.get(public_slug=slug, visibility='public')
     except CommunityEvent.DoesNotExist:
-        return Response({'detail': 'Sự kiện không tồn tại'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Event not found'}, status=status.HTTP_404_NOT_FOUND)
 
     full_name = (request.data.get('full_name') or '').strip()
     if not full_name:
-        return Response({'detail': 'Vui lòng nhập họ và tên'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'Enter your full name'}, status=status.HTTP_400_BAD_REQUEST)
 
     registration, error = _register_for_event(
         event,

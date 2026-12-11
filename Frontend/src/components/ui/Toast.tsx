@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 
 export type ToastVariant = "default" | "success" | "warn" | "danger";
@@ -16,7 +17,7 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 
 export function useToast(): ToastContextValue {
   const ctx = useContext(ToastContext);
-  if (!ctx) throw new Error("useToast phải được dùng bên trong ToastProvider");
+  if (!ctx) throw new Error(tr("useToast must be used inside ToastProvider"));
   return ctx;
 }
 
@@ -53,7 +54,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => (
           <div key={t.id} className={`toast ${t.variant !== "default" ? t.variant : ""}`.trim()}>
             <span>{t.message}</span>
-            <button className="t-x" onClick={() => removeToast(t.id)} aria-label="Đóng">
+            <button className="t-x" onClick={() => removeToast(t.id)} aria-label={tr("Close")}>
               ✕
             </button>
           </div>

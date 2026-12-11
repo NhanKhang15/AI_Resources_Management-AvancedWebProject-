@@ -42,22 +42,22 @@ def _serialize_entry(e):
 def finance_entries_view(request):
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
 
     company_id = request.query_params.get('company_id') or request.data.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
 
     if request.method == 'POST':
         if not _can_manage(employee, company_id):
-            return Response({'detail': 'Chỉ Giám đốc/Quản lý mới được nhập thu chi'}, status=status.HTTP_403_FORBIDDEN)
+            return Response({'detail': 'Only directors and managers can enter income and expenses'}, status=status.HTTP_403_FORBIDDEN)
         data = request.data
         entry_type = data.get('type')
         amount = data.get('amount')
         description = (data.get('description') or '').strip()
         entry_date = data.get('entry_date')
         if entry_type not in ('income', 'expense') or not amount or not description or not entry_date:
-            return Response({'detail': 'Thiếu loại, số tiền, diễn giải hoặc ngày'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'Type, amount, description and date are required'}, status=status.HTTP_400_BAD_REQUEST)
         entry = FinanceEntry.objects.create(
             company_id=company_id, entry_date=entry_date, type=entry_type,
             description=description, amount=abs(int(amount)), created_by=employee,
@@ -104,11 +104,11 @@ def _compute_summary(company_id, period):
 def finance_summary_view(request):
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
     company_id = request.query_params.get('company_id')
     period = request.query_params.get('period')
     if not company_id or not period:
-        return Response({'detail': 'Thiếu company_id hoặc period'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id and period are required'}, status=status.HTTP_400_BAD_REQUEST)
     return Response(_compute_summary(company_id, period))
 
 
@@ -151,13 +151,13 @@ def finance_ai_analyze_view(request):
     dựa trên báo cáo thu–chi THẬT của kỳ (tái dùng call_llm chung, giống wiki-ai-assist)."""
     employee = get_employee_from_request(request)
     if employee is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
 
     data = request.data
     company_id = data.get('company_id')
     period = data.get('period')
     if not company_id or not period:
-        return Response({'detail': 'Thiếu company_id hoặc period'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id and period are required'}, status=status.HTTP_400_BAD_REQUEST)
 
     pasted_data = data.get('pasted_data') or ''
     imported_count = 0
@@ -166,15 +166,15 @@ def finance_ai_analyze_view(request):
 
     summary = _compute_summary(company_id, period)
 
-    question = (data.get('question') or '').strip() or 'Đánh giá tổng quan tình hình tài chính và đưa khuyến nghị.'
+    question = (data.get('question') or '').strip() or 'Give an overview of the financial situation and recommendations.'
     prompt = (
-        f"Bạn là chuyên gia tài chính doanh nghiệp. Dữ liệu thu–chi kỳ {period} (đơn vị VNĐ):\n"
-        f"- Doanh thu: {summary['revenue']:,}\n- Quỹ lương đã duyệt: {summary['payroll_cost']:,}\n"
-        f"- Đề xuất mua sắm/tạm ứng đã duyệt: {summary['proposal_cost']:,}\n"
-        f"- Chi phí khác: {summary['other_expense']:,}\n- Tổng chi: {summary['total_expense']:,}\n"
-        f"- Lợi nhuận: {summary['profit']:,}\n\n"
-        f"Yêu cầu: {question}\n\n"
-        f"Trả lời ngắn gọn bằng tiếng Việt: nhận định dòng tiền + 2-3 khuyến nghị cụ thể, có đánh số."
+        f"You are a corporate finance expert. Income and expenses for {period} (in VND):\n"
+        f"- Revenue: {summary['revenue']:,}\n- Approved payroll: {summary['payroll_cost']:,}\n"
+        f"- Approved purchases and advances: {summary['proposal_cost']:,}\n"
+        f"- Other expenses: {summary['other_expense']:,}\n- Total expenses: {summary['total_expense']:,}\n"
+        f"- Profit: {summary['profit']:,}\n\n"
+        f"Request: {question}\n\n"
+        f"Answer briefly in English: a cash-flow assessment plus 2-3 specific, numbered recommendations."
     )
 
     try:
@@ -182,6 +182,6 @@ def finance_ai_analyze_view(request):
     except AIConfigError as exc:
         return Response({'detail': str(exc), 'imported_count': imported_count}, status=status.HTTP_400_BAD_REQUEST)
     except Exception as e:
-        return Response({'detail': f'AI phân tích thất bại: {e}'}, status=status.HTTP_502_BAD_GATEWAY)
+        return Response({'detail': f'AI analysis failed: {e}'}, status=status.HTTP_502_BAD_GATEWAY)
 
     return Response({'analysis': analysis, 'imported_count': imported_count, 'summary': summary})

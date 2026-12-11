@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { apiFetch } from "./client";
 
 export interface WikiPageItem {
@@ -38,7 +39,7 @@ export function updateWikiPage(
 }
 
 export function deleteWikiPage(id: string): Promise<null> {
-  return apiFetch<null>(`/wiki/pages/${id}/`, { method: "DELETE" });
+  return apiFetch<null>(`/wiki/pages/${id}/`, { method: tr("DELETE") });
 }
 
 export function aiAssistWiki(data: {

@@ -1,3 +1,4 @@
+import { GlyphIcon } from "../../../components/ui/GlyphIcon";
 import type { ChatMessage } from "../../../types/assistant";
 
 /**
@@ -14,12 +15,12 @@ export interface ChatMessageItemProps {
 
 export function ChatMessageItem({ message, userAvatarUrl }: ChatMessageItemProps) {
   const isUser = message.role === "user";
-  const time = new Date(message.createdAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+  const time = new Date(message.createdAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
   return (
     <div className={`chat-row ${isUser ? "user" : "assistant"}`}>
       {!isUser && (
-        <div className="chat-avatar chat-avatar-bot" aria-hidden="true">🤖</div>
+        <div className="chat-avatar chat-avatar-bot" aria-hidden="true"><GlyphIcon glyph="🤖" size={16} /></div>
       )}
       <div className={`chat-bubble ${isUser ? "user" : "assistant"}`}>
         {message.attachmentName && (
@@ -29,7 +30,7 @@ export function ChatMessageItem({ message, userAvatarUrl }: ChatMessageItemProps
             target="_blank"
             rel="noreferrer"
           >
-            📎 {message.attachmentName}
+            {message.attachmentName}
           </a>
         )}
         {message.content && <div className="chat-bubble-text">{message.content}</div>}
@@ -39,7 +40,7 @@ export function ChatMessageItem({ message, userAvatarUrl }: ChatMessageItemProps
         userAvatarUrl ? (
           <img className="chat-avatar" src={userAvatarUrl} alt="" />
         ) : (
-          <div className="chat-avatar chat-avatar-user" aria-hidden="true">🙂</div>
+          <div className="chat-avatar chat-avatar-user" aria-hidden="true"><GlyphIcon glyph="🙂" size={16} /></div>
         )
       )}
     </div>

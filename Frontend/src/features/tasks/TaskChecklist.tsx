@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Panel } from "../../components/ui/Panel";
 import type { TaskItem } from "./types";
 
@@ -16,9 +17,9 @@ export function TaskChecklist({ tasks, onToggle, onFlagProblem }: TaskChecklistP
   return (
     <Panel>
       <div className="panel-h">
-        ✅ Checklist của tôi{" "}
+        {tr("My checklist")}{" "}
         <small className="muted">
-          ({tasks.length} việc gần đến hạn nhất bạn phụ trách, tick để đánh dấu hoàn thành)
+          {tr("(your")}{" "}{tasks.length} {tr("tasks due soonest; tick to mark done)")}
         </small>
       </div>
       {tasks.map((task) => (
@@ -26,7 +27,7 @@ export function TaskChecklist({ tasks, onToggle, onFlagProblem }: TaskChecklistP
           <input
             type="checkbox"
             className="chk-done"
-            title="Đánh dấu hoàn thành"
+            title={tr("Mark as done")}
             checked={false}
             onChange={() => onToggle(task)}
           />
@@ -38,7 +39,7 @@ export function TaskChecklist({ tasks, onToggle, onFlagProblem }: TaskChecklistP
             </span>
           )}
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => onFlagProblem(task)}>
-            ⚠️ Vấn đề
+            {tr("Issue")}
           </button>
         </div>
       ))}

@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import { GlyphIcon } from "../../../components/ui/GlyphIcon";
 import { useEffect, useRef } from "react";
 import { ChatMessageItem } from "./ChatMessageItem";
 import { ChatWelcome } from "./ChatWelcome";
@@ -36,8 +38,8 @@ export function ChatWindow({ messages, sending, userAvatarUrl, onSuggestion }: C
       )}
       {sending && (
         <div className="chat-row assistant">
-          <div className="chat-avatar chat-avatar-bot" aria-hidden="true">🤖</div>
-          <div className="chat-bubble assistant chat-typing" aria-label="Trợ lý đang trả lời…">
+          <div className="chat-avatar chat-avatar-bot" aria-hidden="true"><GlyphIcon glyph="🤖" size={16} /></div>
+          <div className="chat-bubble assistant chat-typing" aria-label={tr("The assistant is replying…")}>
             <span className="chat-typing-dot" />
             <span className="chat-typing-dot" />
             <span className="chat-typing-dot" />

@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import { label as statusLabel } from "../../utils/labels";
 import { useEffect, useState } from "react";
 import { getTaskDetail, updateTask, addChecklistItem, updateChecklistItem, deleteChecklistItem } from "../../api/tasks";
 import { getEmployees, type EmployeeListItem } from "../../api/employees";
@@ -30,7 +32,7 @@ export function TaskDetailDrawer({ taskId, companyId, onClose, onChanged }: Task
     setLoading(true);
     getTaskDetail(id)
       .then((raw) => setNode(toTaskNode(raw, "")))
-      .catch(() => showToast("Không tải được chi tiết công việc", "danger"))
+      .catch(() => showToast(tr("Couldn't load the task"), "danger"))
       .finally(() => setLoading(false));
   }
 
@@ -60,7 +62,7 @@ export function TaskDetailDrawer({ taskId, companyId, onClose, onChanged }: Task
         reload(taskId as string);
         onChanged();
       })
-      .catch(() => showToast("Cập nhật công việc thất bại", "danger"));
+      .catch(() => showToast(tr("Couldn't update the task"), "danger"));
   }
 
   function refreshChecklist() {
@@ -71,40 +73,40 @@ export function TaskDetailDrawer({ taskId, companyId, onClose, onChanged }: Task
   function handleToggleItem(item: TaskChecklistItemDto) {
     updateChecklistItem(item.id, { is_checked: !item.is_checked })
       .then(refreshChecklist)
-      .catch(() => showToast("Không cập nhật được checklist", "danger"));
+      .catch(() => showToast(tr("Couldn't update the checklist"), "danger"));
   }
 
   function handleAddItem(text: string) {
     addChecklistItem(taskId as string, text)
       .then(refreshChecklist)
-      .catch(() => showToast("Không thêm được mục checklist", "danger"));
+      .catch(() => showToast(tr("Couldn't add the checklist item"), "danger"));
   }
 
   function handleDeleteItem(item: TaskChecklistItemDto) {
     deleteChecklistItem(item.id)
       .then(refreshChecklist)
-      .catch(() => showToast("Không xoá được mục checklist", "danger"));
+      .catch(() => showToast(tr("Couldn't delete the checklist item"), "danger"));
   }
 
   return (
     <div className="modal-back" onClick={onClose}>
       <div className="modal" style={{ maxWidth: 600 }} onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
-          <span>Chi tiết công việc</span>
-          <button type="button" className="modal-close" onClick={onClose} aria-label="Đóng">✕</button>
+          <span>{tr("Task details")}</span>
+          <button type="button" className="modal-close" onClick={onClose} aria-label={tr("Close")}>✕</button>
         </div>
 
-        {loading && !node && <div style={{ padding: "24px 0", textAlign: "center" }}>Đang tải...</div>}
-        {!loading && !node && <div style={{ padding: "24px 0", textAlign: "center" }}>Không tìm thấy công việc.</div>}
+        {loading && !node && <div style={{ padding: "24px 0", textAlign: "center" }}>{tr("Loading…")}</div>}
+        {!loading && !node && <div style={{ padding: "24px 0", textAlign: "center" }}>{tr("Task not found.")}</div>}
 
         {node && (
           <WorkspaceDetailPanel
             icon={node.hasChildren ? "📁" : "📄"}
-            breadcrumb="Công việc"
+            breadcrumb={tr("Tasks")}
             title={node.title}
             progress={node.progressPercent}
             progressColor={STATUS_COLOR[node.status]}
-            statLine={`${node.status} · ${node.hasChildren ? `${node.children.length} việc con` : "Không có việc con"}`}
+            statLine={`${statusLabel(node.status)} · ${node.hasChildren ? `${node.children.length} subtasks` : "No subtasks"}`}
             members={node.assigneeNames}
             internalThread={{ messages: [], onSend: () => {} }}
             sharedThread={{ messages: [], onSend: () => {} }}

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Chip } from "../../components/ui/Chip";
 import type { TaskItem, TaskSortDir, TaskSortKey } from "./types";
 
@@ -41,22 +42,22 @@ function SortableTh({
 }
 
 function AlertTag({ task, dueSoonDays = 2 }: { task: TaskItem; dueSoonDays?: number }) {
-  if (task.isProblem) return <span className="alert-tag alert-danger" style={{ background: "#FEF2F2", color: "#EF4444" }}>⚠️ Có vấn đề</span>;
-  if (task.completed) return <span className="alert-tag alert-ok">✓ Hoàn tất</span>;
-  if (task.overdueDays) return <span className="alert-tag alert-danger">🔴 Trễ hạn</span>;
+  if (task.isProblem) return <span className="alert-tag alert-danger" style={{ background: "var(--tint-red)", color: "#EF4444" }}>{tr("Has an issue")}</span>;
+  if (task.completed) return <span className="alert-tag alert-ok">{tr("✓ Done")}</span>;
+  if (task.overdueDays) return <span className="alert-tag alert-danger">{tr("Overdue")}</span>;
   if (task.daysUntilDue !== null && task.daysUntilDue <= dueSoonDays) {
     return (
-      <span className="alert-tag" style={{ background: "#FFFBEB", color: "#D97706" }}>
-        🟡 Sắp đến hạn{task.daysUntilDue === 0 ? " (hôm nay)" : ` (còn ${task.daysUntilDue} ngày)`}
+      <span className="alert-tag" style={{ background: "var(--tint-amber)", color: "var(--on-tint-amber)" }}>
+        {tr("Due soon")}{task.daysUntilDue === 0 ? tr(" (today)") : tr(" ({{p0}} days left)", { p0: task.daysUntilDue })}
       </span>
     );
   }
-  if (task.isFlagged) return <span className="alert-tag alert-warning" style={{ background: "#FFFBEB", color: "#D97706" }}>🚩 Gắn cờ</span>;
+  if (task.isFlagged) return <span className="alert-tag alert-warning" style={{ background: "var(--tint-amber)", color: "var(--on-tint-amber)" }}>{tr("Flagged")}</span>;
   return <span className="alert-tag alert-muted">—</span>;
 }
 
 function DueCell({ task }: { task: TaskItem }) {
-  if (task.overdueDays) return <Chip label={`Trễ ${task.overdueDays} ngày`} variant="late" />;
+  if (task.overdueDays) return <Chip label={tr("{{p0}} days late", { p0: task.overdueDays })} variant="late" />;
   if (task.dueDateLabel) return <span className="muted">{task.dueDateLabel}</span>;
   return <span className="muted">—</span>;
 }
@@ -66,7 +67,7 @@ export function TaskTable({ tasks, sortKey, sortDir, onSort, onSelectTask, onFla
     return (
       <div className="table-wrap">
         <div style={{ textAlign: "center", padding: "32px 0", color: "var(--muted)" }}>
-          🎉 Không có công việc nào trong danh mục này.
+          {tr("Nothing here. You're all caught up.")}
         </div>
       </div>
     );
@@ -77,19 +78,19 @@ export function TaskTable({ tasks, sortKey, sortDir, onSort, onSelectTask, onFla
       <table className="task-table">
         <thead>
           <tr>
-            <SortableTh label="Việc" sortKey="name" activeKey={sortKey} activeDir={sortDir} onSort={onSort} className="col-title" />
-            <SortableTh label="Dự án" sortKey="project" activeKey={sortKey} activeDir={sortDir} onSort={onSort} className="col-proj" />
-            <SortableTh label="Bộ phận" sortKey="department" activeKey={sortKey} activeDir={sortDir} onSort={onSort} className="col-dept" />
-            <SortableTh label="Cảnh báo" sortKey="alert" activeKey={sortKey} activeDir={sortDir} onSort={onSort} className="col-alert" />
-            <SortableTh label="% hoàn thành" sortKey="progress" activeKey={sortKey} activeDir={sortDir} onSort={onSort} className="col-prog" />
-            <SortableTh label="Người phụ trách" sortKey="pic" activeKey={sortKey} activeDir={sortDir} onSort={onSort} className="col-assignee" />
-            <SortableTh label="Hạn" sortKey="due_date" activeKey={sortKey} activeDir={sortDir} onSort={onSort} className="col-due" />
-            <th className="col-actions">Xử lý</th>
+            <SortableTh label={tr("Task")} sortKey="name" activeKey={sortKey} activeDir={sortDir} onSort={onSort} className="col-title" />
+            <SortableTh label={tr("Project")} sortKey="project" activeKey={sortKey} activeDir={sortDir} onSort={onSort} className="col-proj" />
+            <SortableTh label={tr("Department")} sortKey="department" activeKey={sortKey} activeDir={sortDir} onSort={onSort} className="col-dept" />
+            <SortableTh label={tr("Alert")} sortKey="alert" activeKey={sortKey} activeDir={sortDir} onSort={onSort} className="col-alert" />
+            <SortableTh label={tr("% done")} sortKey="progress" activeKey={sortKey} activeDir={sortDir} onSort={onSort} className="col-prog" />
+            <SortableTh label={tr("Owner")} sortKey="pic" activeKey={sortKey} activeDir={sortDir} onSort={onSort} className="col-assignee" />
+            <SortableTh label={tr("Due")} sortKey="due_date" activeKey={sortKey} activeDir={sortDir} onSort={onSort} className="col-due" />
+            <th className="col-actions">{tr("Actions")}</th>
           </tr>
         </thead>
         <tbody>
           {tasks.map((task) => (
-            <tr key={task.id} className="task-row" title="Xem chi tiết công việc" onClick={() => onSelectTask?.(task)}>
+            <tr key={task.id} className="task-row" title={tr("Open task details")} onClick={() => onSelectTask?.(task)}>
               <td className="t-title">{task.title}</td>
               <td className="t-proj">
                 {task.projectName ? (
@@ -133,7 +134,7 @@ export function TaskTable({ tasks, sortKey, sortDir, onSort, onSelectTask, onFla
                     <span>{task.assigneeName}</span>
                   </div>
                 ) : (
-                  <span className="muted">Chưa gán</span>
+                  <span className="muted">{tr("Unassigned")}</span>
                 )}
               </td>
               <td className="t-due">
@@ -143,7 +144,7 @@ export function TaskTable({ tasks, sortKey, sortDir, onSort, onSelectTask, onFla
                 <button
                   type="button"
                   className={`t-flagbtn${task.isFlagged ? " active-flag" : ""}`}
-                  title={task.isFlagged ? "Gỡ gắn cờ" : "Gắn cờ để xử lý"}
+                  title={task.isFlagged ? tr("Remove flag") : tr("Flag for follow-up")}
                   onClick={() => onFlag?.(task)}
                 >
                   🚩
@@ -151,7 +152,7 @@ export function TaskTable({ tasks, sortKey, sortDir, onSort, onSelectTask, onFla
                 <button
                   type="button"
                   className={`t-flagbtn prob${task.isProblem ? " active-prob" : ""}`}
-                  title={task.isProblem ? "Gỡ đánh dấu vấn đề" : "Đánh dấu đang có vấn đề"}
+                  title={task.isProblem ? tr("Clear issue") : tr("Mark as having an issue")}
                   onClick={() => onProblem?.(task)}
                 >
                   ⚠️
@@ -159,10 +160,10 @@ export function TaskTable({ tasks, sortKey, sortDir, onSort, onSelectTask, onFla
                 <button
                   type="button"
                   className={`t-autobtn${task.canAutomate ? " active-auto" : ""}`}
-                  title="Việc đơn giản/định kỳ — bấm để AI tạo luồng tự động"
+                  title={tr("Simple or recurring task: click to let the AI automate it")}
                   onClick={() => onAutomate?.(task)}
                 >
-                  🤖 {task.canAutomate ? "Đã bật tự động" : "Tự động hoá"}
+                  {task.canAutomate ? tr("Automated") : tr("Automate")}
                 </button>
               </td>
             </tr>

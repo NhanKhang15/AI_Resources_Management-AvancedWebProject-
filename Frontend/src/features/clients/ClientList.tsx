@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { ClientItem, ClientStatus, StageStatus } from "../../api/clients";
 import { Avatar } from "../../components/ui/Avatar";
 import { Chip } from "../../components/ui/Chip";
@@ -9,16 +10,16 @@ interface ClientListProps {
 }
 
 const STATUS_CHIP_MAP: Record<ClientStatus, { label: string; variant: "default" | "todo" | "in_progress" | "done"; color?: string }> = {
-  lead: { label: "Tiềm năng", variant: "in_progress" },
-  active: { label: "Đang làm việc", variant: "todo" },
-  closed: { label: "Đã chốt", variant: "done" },
-  lost: { label: "Ngừng", variant: "default", color: "#EF4444" },
+  lead: { label: tr("Lead"), variant: "in_progress" },
+  active: { label: tr("Active"), variant: "todo" },
+  closed: { label: tr("Won"), variant: "done" },
+  lost: { label: tr("Lost"), variant: "default", color: "#EF4444" },
 };
 
 const STAGE_DOT_COLORS: Record<StageStatus, string> = {
   done: "#10B981",
-  doing: "#3B82F6",
-  pending: "#CBD5E1",
+  doing: "var(--green-700)",
+  pending: "#D3D3CA",
 };
 
 const STAGE_KEYS = ["rnd", "define", "suggest", "solution"] as const;
@@ -52,8 +53,8 @@ export function ClientList({ clients, selectedId, onSelect }: ClientListProps) {
             </div>
             <div className="cl-card-owner">
               <Avatar name={client.owner_name || "?"} size={20} />
-              <span>{client.owner_name || "Chưa gán"}</span>
-              <span className="muted">· đang follow</span>
+              <span>{client.owner_name || tr("Unassigned")}</span>
+              <span className="muted">{tr("· owner")}</span>
             </div>
           </a>
         );

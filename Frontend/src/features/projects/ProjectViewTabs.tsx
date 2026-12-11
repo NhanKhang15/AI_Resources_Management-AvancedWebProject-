@@ -1,13 +1,14 @@
+import { tr } from "@/i18n";
 export type ProjectViewMode = "folder" | "kanban" | "timeline" | "roadmap" | "mindmap" | "list" | "assignment";
 
 const VIEWS: { key: ProjectViewMode; label: string }[] = [
-  { key: "folder", label: "🗂️ Thư mục" },
-  { key: "kanban", label: "📋 Kanban" },
-  { key: "timeline", label: "📅 Timeline" },
-  { key: "roadmap", label: "🗺️ Lộ trình" },
-  { key: "mindmap", label: "🧠 Mindmap" },
-  { key: "list", label: "▤ Danh sách" },
-  { key: "assignment", label: "🧩 Phân công" },
+  { key: "folder", label: tr("Folders") },
+  { key: "kanban", label: tr("Kanban") },
+  { key: "timeline", label: tr("Timeline") },
+  { key: "roadmap", label: tr("Roadmap") },
+  { key: "mindmap", label: tr("Mind map") },
+  { key: "list", label: tr("List") },
+  { key: "assignment", label: tr("Assignments") },
 ];
 
 /**

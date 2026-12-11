@@ -39,7 +39,7 @@ def _serialize(r):
 def offboarding_records_view(request):
     company_id = request.query_params.get('company_id')
     if not company_id:
-        return Response({'detail': 'Thiếu company_id'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'company_id is required'}, status=status.HTTP_400_BAD_REQUEST)
     records = OffboardingRecord.objects.filter(company_id=company_id).select_related('employee', 'recipient')
     return Response([_serialize(r) for r in records])
 
@@ -48,7 +48,7 @@ def offboarding_records_view(request):
 def process_offboarding_view(request):
     actor = get_employee_from_request(request)
     if actor is None:
-        return Response({'detail': 'Chưa xác thực'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Not authenticated'}, status=status.HTTP_403_FORBIDDEN)
 
     data = request.data
     company_id = data.get('company_id')
@@ -56,17 +56,17 @@ def process_offboarding_view(request):
     recipient_id = data.get('recipient_id')
     effective_date = data.get('effective_date')
     if not all([company_id, employee_id, recipient_id, effective_date]):
-        return Response({'detail': 'Thiếu công ty, nhân viên nghỉ, người nhận bàn giao hoặc ngày hiệu lực'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'Company, leaving employee, successor and effective date are required'}, status=status.HTTP_400_BAD_REQUEST)
     if employee_id == recipient_id:
-        return Response({'detail': 'Người nhận bàn giao phải khác người nghỉ việc'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'detail': 'The successor must be a different person'}, status=status.HTTP_400_BAD_REQUEST)
     if not _can_manage(actor, company_id):
-        return Response({'detail': 'Chỉ Giám đốc/Quản lý mới được xử lý nghỉ việc'}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'detail': 'Only directors and managers can offboard employees'}, status=status.HTTP_403_FORBIDDEN)
 
     try:
         leaving = Employee.objects.get(id=employee_id)
         recipient = Employee.objects.get(id=recipient_id)
     except Employee.DoesNotExist:
-        return Response({'detail': 'Không tìm thấy nhân viên'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Employee not found'}, status=status.HTTP_404_NOT_FOUND)
 
     # Chuyển PIC của các việc chưa xong.
     Task.objects.filter(pic=leaving, is_completed=False).update(pic=recipient)
@@ -107,8 +107,8 @@ def process_offboarding_view(request):
         recipient=recipient,
         type='general',
         icon_key='people',
-        title=f"Bạn nhận bàn giao từ {leaving.full_name}",
-        body=f"{tasks_transferred} việc và {clients_transferred} khách hàng đã được chuyển cho bạn.",
+        title=f"Handover from {leaving.full_name}",
+        body=f"{tasks_transferred} tasks and {clients_transferred} clients have been moved to you.",
         link_url='/tasks',
         triggered_by=actor,
     )

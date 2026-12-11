@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { AppShellPage } from "../layout/AppShellPage";
 import { TimerPanel } from "../features/time/TimerPanel";
@@ -39,7 +40,7 @@ export function TimeTrackingPage() {
   const weekStart = startOfWeek(weekOffset);
   const weekEnd = new Date(weekStart);
   weekEnd.setDate(weekStart.getDate() + 6);
-  const weekLabel = `Tuần ${formatDMY(weekStart)} – ${formatDMY(weekEnd)}`;
+  const weekLabel = tr("Week of {{p0}} – {{p1}}", { p0: formatDMY(weekStart), p1: formatDMY(weekEnd) });
   const weekStartIso = toIsoDate(weekStart);
   const weekEndIso = toIsoDate(weekEnd);
 
@@ -52,13 +53,13 @@ export function TimeTrackingPage() {
     if (!companyId) return;
     getTasksList("mine", { company_id: companyId, limit: 100 })
       .then((res) => setTasks(res.results.filter((t) => !t.completed)))
-      .catch(() => showToast("Không tải được danh sách task", "danger"));
+      .catch(() => showToast(tr("Couldn't load tasks"), "danger"));
   }, [companyId, showToast]);
 
   useEffect(() => {
     getTimeLogs()
       .then(setLogs)
-      .catch(() => showToast("Không tải được nhật ký công", "danger"))
+      .catch(() => showToast(tr("Couldn't load time logs"), "danger"))
       .finally(() => setLoading(false));
   }, [showToast]);
 
@@ -66,9 +67,9 @@ export function TimeTrackingPage() {
     try {
       const log = await createTimeLog({ task_id: taskId, minutes, log_date: date, note: note || undefined });
       setLogs((prev) => [log, ...prev]);
-      showToast("Đã lưu công", "success");
+      showToast(tr("Time logged"), "success");
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Lưu công thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't log time"), "danger");
     }
   }
 
@@ -77,23 +78,23 @@ export function TimeTrackingPage() {
     try {
       await updateTask(taskId, { estimate_hours: hours });
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Cập nhật ước lượng thất bại", "danger");
+      showToast(err instanceof Error ? err.message : tr("Couldn't update the estimate"), "danger");
     }
   }
 
   return (
     <AppShellPage initialNavId="time">
       <div className="page-head">
-        <h1>⏱️ Chấm giờ &amp; ước lượng</h1>
-        <p className="page-sub">Bấm giờ khi làm việc, hoặc log công thủ công. Theo dõi thời gian thực tế so với ước lượng của từng task.</p>
+        <h1>{tr("Time tracking & estimates")}</h1>
+        <p className="page-sub">{tr("Run a timer while you work or log time manually, and compare actual time with each task's estimate.")}</p>
       </div>
 
-      <TimerPanel tasks={tasks} onStop={(taskId, minutes) => addLog(taskId, minutes, toIsoDate(new Date()), "Bấm giờ tự động")} />
+      <TimerPanel tasks={tasks} onStop={(taskId, minutes) => addLog(taskId, minutes, toIsoDate(new Date()), tr("Timer"))} />
 
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "flex-start", marginTop: 16 }}>
         <ManualLogForm tasks={tasks} onSubmit={addLog} />
         {loading ? (
-          <p className="muted">Đang tải...</p>
+          <p className="muted">{tr("Loading…")}</p>
         ) : (
           <WeekSummaryPanel
             weekLabel={weekLabel}

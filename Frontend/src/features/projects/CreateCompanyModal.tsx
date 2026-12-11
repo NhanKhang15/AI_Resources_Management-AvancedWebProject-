@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import { Icon } from "../../components/ui/Icon";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { createCompanyWithFolder, updateCompany, type TreeNode } from "../../api/companies";
 import { Button } from "../../components/ui/Button";
@@ -59,7 +61,7 @@ export function CreateCompanyModal({
     if (loading) return;
     const trimmedName = name.trim();
     if (!trimmedName) {
-      setError(editing ? "Vui lòng nhập tên công ty trước khi lưu." : "Vui lòng nhập tên công ty / đơn vị trước khi tạo.");
+      setError(editing ? tr("Enter a company name before saving.") : tr("Enter a company name before creating it."));
       inputRef.current?.focus();
       return;
     }
@@ -81,7 +83,7 @@ export function CreateCompanyModal({
       }
       onClose();
     } catch (err: any) {
-      setError(err.message || (editing ? "Không thể lưu công ty. Vui lòng thử lại." : "Không thể tạo công ty. Vui lòng kiểm tra lại kết nối hoặc thử lại."));
+      setError(err.message || (editing ? tr("Couldn't save the company. Please try again.") : tr("Couldn't create the company. Check your connection and try again.")));
     } finally {
       setLoading(false);
     }
@@ -96,7 +98,7 @@ export function CreateCompanyModal({
         display: "grid",
         position: "fixed",
         inset: 0,
-        backgroundColor: "rgba(15, 23, 42, 0.45)",
+        backgroundColor: "rgba(20, 21, 19, 0.45)",
         backdropFilter: "blur(6px)",
         WebkitBackdropFilter: "blur(6px)",
         placeItems: "center",
@@ -115,8 +117,8 @@ export function CreateCompanyModal({
           maxWidth: "490px",
           background: "var(--panel, #FFFFFF)",
           borderRadius: "18px",
-          border: "1px solid var(--line, #ECEEF3)",
-          boxShadow: "0 20px 45px -10px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.04)",
+          border: "1px solid var(--line, #E1E1D9)",
+          boxShadow: "0 20px 45px -10px rgba(20, 21, 19, 0.16), 0 0 0 1px rgba(20, 21, 19, 0.04)",
           padding: "26px",
           overflow: "hidden",
           position: "relative",
@@ -132,18 +134,18 @@ export function CreateCompanyModal({
                 width: "44px",
                 height: "44px",
                 borderRadius: "12px",
-                background: "linear-gradient(135deg, var(--brand-soft, #EEF1FE) 0%, #E0E7FF 100%)",
-                color: "var(--brand, #4F6EF7)",
+                background: "var(--brand-soft)",
+                color: "var(--brand, var(--brand))",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 flexShrink: 0,
                 fontSize: "20px",
-                border: "1px solid rgba(79, 110, 247, 0.15)",
-                boxShadow: "0 2px 6px rgba(79, 110, 247, 0.12)",
+                border: "1px solid rgba(20, 21, 19, .08)",
+                boxShadow: "0 2px 6px rgba(20, 21, 19, .08)",
               }}
             >
-              🏢
+              <Icon name="dashboard" size={20} />
             </div>
             <div>
               <h2
@@ -151,25 +153,25 @@ export function CreateCompanyModal({
                   margin: 0,
                   fontSize: "17px",
                   fontWeight: "700",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   letterSpacing: "-0.01em",
                 }}
               >
-                {editing ? "Sửa công ty" : isChildCreation ? "Tạo công ty con" : "Tạo công ty mới"}
+                {editing ? tr("Edit company") : isChildCreation ? tr("New sub-company") : tr("New company")}
               </h2>
               <p
                 style={{
                   margin: "3px 0 0 0",
                   fontSize: "12.5px",
-                  color: "var(--muted, #8A93A6)",
+                  color: "var(--muted, #676A62)",
                   lineHeight: "1.4",
                 }}
               >
                 {editing
-                  ? "Đổi tên công ty / đơn vị"
+                  ? tr("Rename the company")
                   : isChildCreation
-                  ? `Thêm đơn vị thành viên trực thuộc ${parentCompany?.name}`
-                  : "Khởi tạo đơn vị kinh doanh và thiết lập không gian số"}
+                  ? tr("Add a sub-company under {{p0}}", { p0: parentCompany?.name })
+                  : tr("Create a business and set up its workspace")}
               </p>
             </div>
           </div>
@@ -179,7 +181,7 @@ export function CreateCompanyModal({
             className="modal-close"
             disabled={loading}
             onClick={onClose}
-            aria-label="Đóng"
+            aria-label={tr("Close")}
             style={{
               width: "32px",
               height: "32px",
@@ -189,23 +191,23 @@ export function CreateCompanyModal({
               borderRadius: "8px",
               border: "none",
               background: "transparent",
-              color: "var(--muted, #8A93A6)",
+              color: "var(--muted, #676A62)",
               cursor: loading ? "not-allowed" : "pointer",
               fontSize: "16px",
               transition: "all 0.15s ease",
             }}
             onMouseEnter={(e) => {
               if (!loading) {
-                e.currentTarget.style.background = "var(--line-2, #F1F3F7)";
-                e.currentTarget.style.color = "var(--text, #1E2632)";
+                e.currentTarget.style.background = "var(--line-2, #EDEDE6)";
+                e.currentTarget.style.color = "var(--text, #141513)";
               }
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.background = "transparent";
-              e.currentTarget.style.color = "var(--muted, #8A93A6)";
+              e.currentTarget.style.color = "var(--muted, #676A62)";
             }}
           >
-            ✕
+            <Icon name="x" size={18} />
           </button>
         </div>
 
@@ -220,17 +222,17 @@ export function CreateCompanyModal({
                 gap: "10px",
                 padding: "10px 14px",
                 background: "var(--bg, #FBFBFD)",
-                border: "1px solid var(--line, #ECEEF3)",
+                border: "1px solid var(--line, #E1E1D9)",
                 borderRadius: "12px",
                 fontSize: "13px",
               }}
             >
-              <span style={{ fontSize: "16px" }}>🌳</span>
+              <span style={{ fontSize: "16px" }}><Icon name="dashboard" size={16} /></span>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ color: "var(--muted, #8A93A6)", fontSize: "11.5px", fontWeight: "600", display: "block", textTransform: "uppercase", letterSpacing: "0.03em" }}>
-                  Đơn vị trực thuộc
+                <span style={{ color: "var(--muted, #676A62)", fontSize: "11.5px", fontWeight: "600", display: "block", textTransform: "uppercase", letterSpacing: "0.03em" }}>
+                  {tr("Parent company")}
                 </span>
-                <span style={{ fontWeight: "600", color: "var(--text, #1E2632)" }}>
+                <span style={{ fontWeight: "600", color: "var(--text, #141513)" }}>
                   {parentCompany.name}
                 </span>
               </div>
@@ -240,11 +242,11 @@ export function CreateCompanyModal({
                   fontWeight: "600",
                   padding: "3px 8px",
                   borderRadius: "99px",
-                  background: "var(--brand-soft, #EEF1FE)",
-                  color: "var(--brand, #4F6EF7)",
+                  background: "var(--brand-soft, var(--brand-soft))",
+                  color: "var(--brand, var(--brand))",
                 }}
               >
-                Cấp dưới
+                {tr("Sub-level")}
               </span>
             </div>
           )}
@@ -257,11 +259,11 @@ export function CreateCompanyModal({
                   display: "block",
                   fontSize: "13px",
                   fontWeight: "600",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   marginBottom: "8px",
                 }}
               >
-                Mô hình tổ chức
+                {tr("Structure")}
               </label>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
                 <button
@@ -273,17 +275,17 @@ export function CreateCompanyModal({
                     gap: "8px",
                     padding: "10px 12px",
                     borderRadius: "10px",
-                    border: `1.5px solid ${companyType === "root" ? "var(--brand, #4F6EF7)" : "var(--line, #ECEEF3)"}`,
-                    background: companyType === "root" ? "var(--brand-soft, #EEF1FE)" : "var(--panel, #FFFFFF)",
-                    color: companyType === "root" ? "var(--brand, #4F6EF7)" : "var(--text, #1E2632)",
+                    border: `1.5px solid ${companyType === "root" ? "var(--brand, var(--brand))" : "var(--line, #E1E1D9)"}`,
+                    background: companyType === "root" ? "var(--brand-soft, var(--brand-soft))" : "var(--panel, #FFFFFF)",
+                    color: companyType === "root" ? "var(--brand, var(--brand))" : "var(--text, #141513)",
                     fontSize: "13px",
                     fontWeight: "600",
                     cursor: "pointer",
                     transition: "all 0.15s ease",
                   }}
                 >
-                  <span>🏛️</span>
-                  <span>Cấp cao nhất (Mẹ)</span>
+                  <span><Icon name="people" size={16} /></span>
+                  <span>{tr("Top level (parent)")}</span>
                 </button>
 
                 <button
@@ -298,17 +300,17 @@ export function CreateCompanyModal({
                     gap: "8px",
                     padding: "10px 12px",
                     borderRadius: "10px",
-                    border: `1.5px solid ${companyType === "sub" ? "var(--brand, #4F6EF7)" : "var(--line, #ECEEF3)"}`,
-                    background: companyType === "sub" ? "var(--brand-soft, #EEF1FE)" : "var(--panel, #FFFFFF)",
-                    color: companyType === "sub" ? "var(--brand, #4F6EF7)" : "var(--text, #1E2632)",
+                    border: `1.5px solid ${companyType === "sub" ? "var(--brand, var(--brand))" : "var(--line, #E1E1D9)"}`,
+                    background: companyType === "sub" ? "var(--brand-soft, var(--brand-soft))" : "var(--panel, #FFFFFF)",
+                    color: companyType === "sub" ? "var(--brand, var(--brand))" : "var(--text, #141513)",
                     fontSize: "13px",
                     fontWeight: "600",
                     cursor: "pointer",
                     transition: "all 0.15s ease",
                   }}
                 >
-                  <span>🌳</span>
-                  <span>Công ty con</span>
+                  <span><Icon name="dashboard" size={16} /></span>
+                  <span>{tr("Sub-company")}</span>
                 </button>
               </div>
 
@@ -319,11 +321,11 @@ export function CreateCompanyModal({
                       display: "block",
                       fontSize: "12px",
                       fontWeight: "600",
-                      color: "var(--muted, #8A93A6)",
+                      color: "var(--muted, #676A62)",
                       marginBottom: "5px",
                     }}
                   >
-                    Chọn công ty mẹ
+                    {tr("Choose the parent company")}
                   </label>
                   <select
                     value={parentId}
@@ -332,10 +334,10 @@ export function CreateCompanyModal({
                       width: "100%",
                       padding: "9px 12px",
                       borderRadius: "10px",
-                      border: "1px solid var(--line, #ECEEF3)",
+                      border: "1px solid var(--line, #E1E1D9)",
                       background: "var(--bg, #FBFBFD)",
                       fontSize: "13.5px",
-                      color: "var(--text, #1E2632)",
+                      color: "var(--text, #141513)",
                       fontFamily: "inherit",
                     }}
                   >
@@ -357,11 +359,11 @@ export function CreateCompanyModal({
                 display: "block",
                 fontSize: "13px",
                 fontWeight: "600",
-                color: "var(--text, #1E2632)",
+                color: "var(--text, #141513)",
                 marginBottom: "6px",
               }}
             >
-              Tên công ty / Đơn vị <span style={{ color: "var(--danger, #EF4444)" }}>*</span>
+              {tr("Company name")}{" "}<span style={{ color: "var(--danger, #EF4444)" }}>*</span>
             </label>
             <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
               <input
@@ -373,26 +375,26 @@ export function CreateCompanyModal({
                   setName(e.target.value);
                   if (error) setError(null);
                 }}
-                placeholder="VD: Công ty Cổ phần Vela Software..."
+                placeholder={tr("e.g. Northwind Software JSC…")}
                 style={{
                   width: "100%",
                   padding: "10px 14px",
-                  border: `1px solid ${error ? "var(--danger, #EF4444)" : "var(--line, #ECEEF3)"}`,
+                  border: `1px solid ${error ? "var(--danger, #EF4444)" : "var(--line, #E1E1D9)"}`,
                   borderRadius: "10px",
                   fontSize: "14px",
                   background: "var(--bg, #FBFBFD)",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   fontFamily: "inherit",
                   boxShadow: "inset 0 1px 2px rgba(0, 0, 0, 0.02)",
                   transition: "all 0.15s ease",
                   outline: "none",
                 }}
                 onFocus={(e) => {
-                  e.currentTarget.style.borderColor = "var(--brand, #4F6EF7)";
-                  e.currentTarget.style.boxShadow = "0 0 0 3px var(--brand-soft, #EEF1FE)";
+                  e.currentTarget.style.borderColor = "var(--brand, var(--brand))";
+                  e.currentTarget.style.boxShadow = "0 0 0 3px var(--brand-soft, var(--brand-soft))";
                 }}
                 onBlur={(e) => {
-                  e.currentTarget.style.borderColor = error ? "var(--danger, #EF4444)" : "var(--line, #ECEEF3)";
+                  e.currentTarget.style.borderColor = error ? "var(--danger, #EF4444)" : "var(--line, #E1E1D9)";
                   e.currentTarget.style.boxShadow = "inset 0 1px 2px rgba(0, 0, 0, 0.02)";
                 }}
               />
@@ -405,15 +407,15 @@ export function CreateCompanyModal({
                     right: "10px",
                     background: "none",
                     border: "none",
-                    color: "var(--muted, #8A93A6)",
+                    color: "var(--muted, #676A62)",
                     cursor: "pointer",
                     fontSize: "13px",
                     padding: "4px",
                     borderRadius: "50%",
                   }}
-                  title="Xóa chữ"
+                  title={tr("Clear")}
                 >
-                  ✕
+                  <Icon name="x" size={18} />
                 </button>
               )}
             </div>
@@ -428,8 +430,8 @@ export function CreateCompanyModal({
               gap: "12px",
               padding: "12px 14px",
               borderRadius: "12px",
-              background: "linear-gradient(135deg, rgba(79, 110, 247, 0.05) 0%, rgba(238, 241, 254, 0.6) 100%)",
-              border: "1px solid rgba(79, 110, 247, 0.16)",
+              background: "var(--bg)",
+              border: "1px solid rgba(20, 21, 19, .08)",
             }}
           >
             <div
@@ -446,42 +448,42 @@ export function CreateCompanyModal({
                 boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
               }}
             >
-              📁
+              <Icon name="projects" size={20} />
             </div>
             <div style={{ flex: 1 }}>
               <div
                 style={{
                   fontSize: "12.5px",
                   fontWeight: "700",
-                  color: "var(--brand, #4F6EF7)",
+                  color: "var(--brand, var(--brand))",
                   marginBottom: "2px",
                 }}
               >
-                Tự động đồng bộ Google Drive
+                {tr("Google Drive sync")}
               </div>
               <p
                 style={{
                   margin: 0,
                   fontSize: "12px",
-                  color: "#475569",
+                  color: "var(--text-2)",
                   lineHeight: "1.45",
                 }}
               >
-                Hệ thống sẽ tự động khởi tạo 1 thư mục riêng trên Google Drive mang tên công ty để quản lý tài liệu và hợp đồng.
+                {tr("A Google Drive folder named after the company is created automatically for its documents and contracts.")}
               </p>
               <div style={{ display: "flex", gap: "6px", marginTop: "6px", flexWrap: "wrap" }}>
                 <span
                   style={{
                     fontSize: "11px",
                     fontWeight: "600",
-                    color: "var(--brand, #4F6EF7)",
+                    color: "var(--brand, var(--brand))",
                     background: "rgba(255, 255, 255, 0.8)",
                     padding: "2px 7px",
                     borderRadius: "6px",
-                    border: "1px solid rgba(79, 110, 247, 0.15)",
+                    border: "1px solid rgba(20, 21, 19, .08)",
                   }}
                 >
-                  ⚡ Khởi tạo tức thì
+                  {tr("Created instantly")}
                 </span>
                 <span
                   style={{
@@ -494,7 +496,7 @@ export function CreateCompanyModal({
                     border: "1px solid rgba(16, 185, 129, 0.2)",
                   }}
                 >
-                  🔒 Phân quyền bảo mật
+                  {tr("Access controlled")}
                 </span>
               </div>
             </div>
@@ -510,15 +512,15 @@ export function CreateCompanyModal({
                 gap: "8px",
                 padding: "10px 14px",
                 borderRadius: "10px",
-                background: "#FEF2F2",
+                background: "var(--tint-red)",
                 border: "1px solid #FECACA",
-                color: "#B91C1C",
+                color: "var(--on-tint-red)",
                 fontSize: "13px",
                 fontWeight: "500",
                 animation: "fadeIn 0.15s ease",
               }}
             >
-              <span>⚠️</span>
+              <span><Icon name="alert" size={16} /></span>
               <span style={{ flex: 1 }}>{error}</span>
             </div>
           )}
@@ -531,7 +533,7 @@ export function CreateCompanyModal({
               justifyContent: "flex-end",
               gap: "10px",
               paddingTop: "6px",
-              borderTop: "1px solid var(--line-2, #F1F3F7)",
+              borderTop: "1px solid var(--line-2, #EDEDE6)",
               marginTop: "4px",
             }}
           >
@@ -544,10 +546,10 @@ export function CreateCompanyModal({
                 padding: "9px 16px",
                 fontSize: "13.5px",
                 fontWeight: "600",
-                color: "var(--muted, #8A93A6)",
+                color: "var(--muted, #676A62)",
               }}
             >
-              Hủy
+              {tr("Cancel")}
             </Button>
             <Button
               type="submit"
@@ -560,7 +562,7 @@ export function CreateCompanyModal({
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "8px",
-                boxShadow: name.trim() && !loading ? "0 2px 8px rgba(79, 110, 247, 0.3)" : "none",
+                boxShadow: name.trim() && !loading ? "0 2px 8px rgba(20, 21, 19, .08)" : "none",
                 opacity: !name.trim() || loading ? 0.65 : 1,
                 cursor: !name.trim() || loading ? "not-allowed" : "pointer",
               }}
@@ -591,7 +593,7 @@ export function CreateCompanyModal({
                       d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                     />
                   </svg>
-                  <span>{editing ? "Đang lưu..." : "Đang khởi tạo thư mục..."}</span>
+                  <span>{editing ? tr("Saving…") : tr("Creating folder…")}</span>
                 </>
               ) : (
                 <>
@@ -599,7 +601,7 @@ export function CreateCompanyModal({
                     <line x1="12" y1="5" x2="12" y2="19" />
                     <line x1="5" y1="12" x2="19" y2="12" />
                   </svg>
-                  <span>{editing ? "Lưu thay đổi" : isChildCreation ? "Tạo công ty con" : "Tạo công ty"}</span>
+                  <span>{editing ? tr("Save changes") : isChildCreation ? tr("Create sub-company") : tr("Create company")}</span>
                 </>
               )}
             </Button>

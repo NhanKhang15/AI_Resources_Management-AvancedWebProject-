@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useRef } from "react";
 
 /**
@@ -17,7 +18,7 @@ export function HeroAvatar({ avatarUrl, onChangeAvatar }: HeroAvatarProps) {
   return (
     <div className="hero-ava-wrap">
       <img className="hero-ava" src={avatarUrl} alt="avatar" />
-      <button type="button" className="hero-ava-edit" title="Đổi ảnh đại diện" onClick={() => inputRef.current?.click()}>
+      <button type="button" className="hero-ava-edit" title={tr("Change profile photo")} onClick={() => inputRef.current?.click()}>
         📷
       </button>
       <input

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { ProjectProgressItem } from "../../types/dashboard";
 
 /**
@@ -15,9 +16,9 @@ export function ProjectProgressPanel({ items, href = "?page=projects" }: Project
   return (
     <div className="panel">
       <div className="panel-h">
-        🗂️ Tiến độ dự án
+        {tr("Project progress")}
         <a className="panel-link" href={href}>
-          Sơ đồ ›
+          {tr("Timeline ›")}
         </a>
       </div>
       {items.map((item) => (

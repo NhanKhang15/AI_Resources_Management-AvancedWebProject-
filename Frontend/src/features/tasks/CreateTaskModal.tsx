@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+import { Icon } from "../../components/ui/Icon";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { createTask, updateTask } from "../../api/tasks";
 import { getEmployees, type EmployeeListItem } from "../../api/employees";
@@ -124,13 +126,13 @@ export function CreateTaskModal({
     if (loading) return;
     const trimmedName = name.trim();
     if (!trimmedName) {
-      setError("Vui lòng nhập tên công việc trước khi lưu.");
+      setError(tr("Enter a task name before saving."));
       nameInputRef.current?.focus();
       return;
     }
 
     if (!editing && !projectId && !departmentId) {
-      setError("Vui lòng chọn Dự án hoặc Phòng ban cho công việc.");
+      setError(tr("Choose a project or department for the task."));
       return;
     }
 
@@ -176,7 +178,7 @@ export function CreateTaskModal({
       onSuccess(newTask);
       onClose();
     } catch (err: any) {
-      setError(err.message || (editing ? "Không thể lưu công việc. Vui lòng thử lại." : "Không thể tạo công việc. Vui lòng kiểm tra lại thông tin."));
+      setError(err.message || (editing ? tr("Couldn't save the task. Please try again.") : tr("Couldn't create the task. Check the details and try again.")));
     } finally {
       setLoading(false);
     }
@@ -189,7 +191,7 @@ export function CreateTaskModal({
         display: "grid",
         position: "fixed",
         inset: 0,
-        backgroundColor: "rgba(15, 23, 42, 0.55)",
+        backgroundColor: "rgba(20, 21, 19, 0.55)",
         backdropFilter: "blur(6px)",
         WebkitBackdropFilter: "blur(6px)",
         placeItems: "center",
@@ -212,8 +214,8 @@ export function CreateTaskModal({
           flexDirection: "column",
           background: "var(--panel, #FFFFFF)",
           borderRadius: "18px",
-          border: "1px solid var(--line, #ECEEF3)",
-          boxShadow: "0 25px 50px -12px rgba(15, 23, 42, 0.25)",
+          border: "1px solid var(--line, #E1E1D9)",
+          boxShadow: "0 25px 50px -12px rgba(20, 21, 19, 0.25)",
           padding: "24px 26px",
           overflow: "hidden",
           position: "relative",
@@ -229,18 +231,18 @@ export function CreateTaskModal({
                 width: "44px",
                 height: "44px",
                 borderRadius: "12px",
-                background: "linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%)",
-                color: "#4F46E5",
+                background: "var(--brand-soft)",
+                color: "var(--brand)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 flexShrink: 0,
                 fontSize: "22px",
-                border: "1px solid rgba(79, 70, 229, 0.15)",
-                boxShadow: "0 2px 6px rgba(79, 70, 229, 0.12)",
+                border: "1px solid rgba(94, 140, 14, 0.15)",
+                boxShadow: "0 2px 6px rgba(94, 140, 14, 0.12)",
               }}
             >
-              📋
+              <Icon name="tasks" size={20} />
             </div>
             <div>
               <h2
@@ -248,21 +250,21 @@ export function CreateTaskModal({
                   margin: 0,
                   fontSize: "17px",
                   fontWeight: "700",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   letterSpacing: "-0.01em",
                 }}
               >
-                {editing ? "Sửa công việc" : "Tạo công việc mới"}
+                {editing ? tr("Edit task") : tr("New task")}
               </h2>
               <p
                 style={{
                   margin: "3px 0 0 0",
                   fontSize: "12.5px",
-                  color: "var(--muted, #8A93A6)",
+                  color: "var(--muted, #676A62)",
                   lineHeight: "1.4",
                 }}
               >
-                {editing ? "Cập nhật thông tin công việc" : "Giao việc, chỉ định người phụ trách và theo dõi tiến độ"}
+                {editing ? tr("Update the task details") : tr("Assign work, choose an owner and track progress")}
               </p>
             </div>
           </div>
@@ -272,7 +274,7 @@ export function CreateTaskModal({
             className="modal-close"
             disabled={loading}
             onClick={onClose}
-            aria-label="Đóng"
+            aria-label={tr("Close")}
             style={{
               width: "32px",
               height: "32px",
@@ -282,12 +284,12 @@ export function CreateTaskModal({
               borderRadius: "8px",
               border: "none",
               background: "transparent",
-              color: "var(--muted, #8A93A6)",
+              color: "var(--muted, #676A62)",
               cursor: loading ? "not-allowed" : "pointer",
               fontSize: "16px",
             }}
           >
-            ✕
+            <Icon name="x" size={18} />
           </button>
         </div>
 
@@ -310,11 +312,11 @@ export function CreateTaskModal({
                 display: "block",
                 fontSize: "13px",
                 fontWeight: "600",
-                color: "var(--text, #1E2632)",
+                color: "var(--text, #141513)",
                 marginBottom: "6px",
               }}
             >
-              Tên công việc <span style={{ color: "var(--danger, #EF4444)" }}>*</span>
+              {tr("Task name")}{" "}<span style={{ color: "var(--danger, #EF4444)" }}>*</span>
             </label>
             <input
               ref={nameInputRef}
@@ -325,14 +327,14 @@ export function CreateTaskModal({
                 setName(e.target.value);
                 if (error) setError(null);
               }}
-              placeholder="VD: Thiết kế mockup trang chủ, Kiểm tra hợp đồng pháp lý..."
+              placeholder={tr("e.g. Design the homepage mockup, Review the legal contract…")}
               style={{
                 width: "100%",
                 padding: "10px 12px",
                 borderRadius: "10px",
-                border: `1px solid ${error ? "var(--danger, #EF4444)" : "var(--line, #CBD5E1)"}`,
+                border: `1px solid ${error ? "var(--danger, #EF4444)" : "var(--line, #D3D3CA)"}`,
                 background: "var(--panel, #FFFFFF)",
-                color: "var(--text, #1E2632)",
+                color: "var(--text, #141513)",
                 fontSize: "13.5px",
                 outline: "none",
                 boxSizing: "border-box",
@@ -349,11 +351,11 @@ export function CreateTaskModal({
                   display: "block",
                   fontSize: "12.5px",
                   fontWeight: "600",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   marginBottom: "6px",
                 }}
               >
-                Dự án / Folder
+                {tr("Project / folder")}
               </label>
               <select
                 value={projectId}
@@ -363,18 +365,18 @@ export function CreateTaskModal({
                   width: "100%",
                   padding: "9px 12px",
                   borderRadius: "10px",
-                  border: "1px solid var(--line, #CBD5E1)",
+                  border: "1px solid var(--line, #D3D3CA)",
                   background: "var(--panel, #FFFFFF)",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   fontSize: "13px",
                   outline: "none",
                   boxSizing: "border-box",
                 }}
               >
-                <option value="">— Chọn Dự án / Folder —</option>
+                <option value="">{tr("— Choose a project or folder —")}</option>
                 {availableProjects.map((p) => (
                   <option key={p.id} value={p.id}>
-                    📁 {p.name}
+                    {p.name}
                   </option>
                 ))}
               </select>
@@ -387,11 +389,11 @@ export function CreateTaskModal({
                   display: "block",
                   fontSize: "12.5px",
                   fontWeight: "600",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   marginBottom: "6px",
                 }}
               >
-                Phòng ban phụ trách
+                {tr("Department")}
               </label>
               <select
                 value={departmentId}
@@ -401,18 +403,18 @@ export function CreateTaskModal({
                   width: "100%",
                   padding: "9px 12px",
                   borderRadius: "10px",
-                  border: "1px solid var(--line, #CBD5E1)",
+                  border: "1px solid var(--line, #D3D3CA)",
                   background: "var(--panel, #FFFFFF)",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   fontSize: "13px",
                   outline: "none",
                   boxSizing: "border-box",
                 }}
               >
-                <option value="">— Chọn Phòng ban —</option>
+                <option value="">{tr("— Choose a department —")}</option>
                 {availableDepartments.map((d) => (
                   <option key={d.id} value={d.id}>
-                    🏛️ {d.name}
+                    {d.name}
                   </option>
                 ))}
               </select>
@@ -427,11 +429,11 @@ export function CreateTaskModal({
                   display: "block",
                   fontSize: "12.5px",
                   fontWeight: "600",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   marginBottom: "6px",
                 }}
               >
-                Người phụ trách chính (PIC)
+                {tr("Owner")}
               </label>
               <select
                 value={picId}
@@ -441,18 +443,18 @@ export function CreateTaskModal({
                   width: "100%",
                   padding: "9px 12px",
                   borderRadius: "10px",
-                  border: "1px solid var(--line, #CBD5E1)",
+                  border: "1px solid var(--line, #D3D3CA)",
                   background: "var(--panel, #FFFFFF)",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   fontSize: "13px",
                   outline: "none",
                   boxSizing: "border-box",
                 }}
               >
-                <option value="">— Chưa gán người phụ trách —</option>
+                <option value="">{tr("— Unassigned —")}</option>
                 {employees.map((emp) => (
                   <option key={emp.id} value={emp.id}>
-                    👤 {emp.full_name} {emp.position_title ? `(${emp.position_title})` : ""}
+                    {emp.full_name} {emp.position_title ? `(${emp.position_title})` : ""}
                   </option>
                 ))}
               </select>
@@ -464,11 +466,11 @@ export function CreateTaskModal({
                   display: "block",
                   fontSize: "12.5px",
                   fontWeight: "600",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   marginBottom: "6px",
                 }}
               >
-                Hạn hoàn thành
+                {tr("Due date")}
               </label>
               <input
                 type="date"
@@ -479,9 +481,9 @@ export function CreateTaskModal({
                   width: "100%",
                   padding: "8px 12px",
                   borderRadius: "10px",
-                  border: "1px solid var(--line, #CBD5E1)",
+                  border: "1px solid var(--line, #D3D3CA)",
                   background: "var(--panel, #FFFFFF)",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   fontSize: "13px",
                   outline: "none",
                   boxSizing: "border-box",
@@ -498,11 +500,11 @@ export function CreateTaskModal({
                   display: "block",
                   fontSize: "12.5px",
                   fontWeight: "600",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   marginBottom: "6px",
                 }}
               >
-                Trạng thái ban đầu
+                {tr("Initial status")}
               </label>
               <select
                 value={status}
@@ -512,18 +514,18 @@ export function CreateTaskModal({
                   width: "100%",
                   padding: "9px 12px",
                   borderRadius: "10px",
-                  border: "1px solid var(--line, #CBD5E1)",
+                  border: "1px solid var(--line, #D3D3CA)",
                   background: "var(--panel, #FFFFFF)",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   fontSize: "13px",
                   outline: "none",
                   boxSizing: "border-box",
                 }}
               >
-                <option value="Cần làm">📌 Cần làm</option>
-                <option value="Đang làm">⚡ Đang làm</option>
-                <option value="Ý tưởng">💡 Ý tưởng</option>
-                <option value="Hoàn thành">✅ Hoàn thành</option>
+                <option value="Cần làm">{tr("To do")}</option>
+                <option value="Đang làm">{tr("In progress")}</option>
+                <option value="Ý tưởng">{tr("Idea")}</option>
+                <option value="Hoàn thành">{tr("Done")}</option>
               </select>
             </div>
 
@@ -533,18 +535,18 @@ export function CreateTaskModal({
                   display: "block",
                   fontSize: "12.5px",
                   fontWeight: "600",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   marginBottom: "6px",
                 }}
               >
-                Độ phức tạp (Effort Points)
+                {tr("Effort points")}
               </label>
               <div style={{ display: "flex", gap: "6px" }}>
                 {[
-                  { val: 1, label: "1 (Nhỏ)" },
-                  { val: 3, label: "3 (Vừa)" },
-                  { val: 5, label: "5 (Lớn)" },
-                  { val: 8, label: "8 (Rất lớn)" },
+                  { val: 1, label: tr("Small") },
+                  { val: 3, label: tr("Medium") },
+                  { val: 5, label: tr("Large") },
+                  { val: 8, label: tr("Very large") },
                 ].map((item) => {
                   const isSelected = effortPoints === item.val;
                   return (
@@ -552,20 +554,11 @@ export function CreateTaskModal({
                       key={item.val}
                       type="button"
                       onClick={() => setEffortPoints(isSelected ? null : item.val)}
-                      style={{
-                        flex: 1,
-                        padding: "6px 2px",
-                        borderRadius: "8px",
-                        fontSize: "11.5px",
-                        fontWeight: "600",
-                        border: `1.5px solid ${isSelected ? "#4F46E5" : "var(--line, #CBD5E1)"}`,
-                        background: isSelected ? "#EEF2FF" : "var(--panel, #FFFFFF)",
-                        color: isSelected ? "#4F46E5" : "var(--text, #1E2632)",
-                        cursor: "pointer",
-                        transition: "all 0.15s ease",
-                      }}
+                      className={`effort-chip${isSelected ? " is-on" : ""}`}
+                      aria-pressed={isSelected}
                     >
-                      {item.label}
+                      <b>{item.val}</b>
+                      <small>{item.label}</small>
                     </button>
                   );
                 })}
@@ -580,11 +573,11 @@ export function CreateTaskModal({
                 display: "block",
                 fontSize: "12.5px",
                 fontWeight: "600",
-                color: "var(--text, #1E2632)",
+                color: "var(--text, #141513)",
                 marginBottom: "8px",
               }}
             >
-              Đặc tính & Cờ theo dõi
+              {tr("Flags")}
             </label>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
               <label
@@ -594,8 +587,8 @@ export function CreateTaskModal({
                   gap: "8px",
                   padding: "8px 10px",
                   borderRadius: "8px",
-                  background: isFlagged ? "#FFFBEB" : "var(--bg, #F8FAFC)",
-                  border: `1px solid ${isFlagged ? "#FCD34D" : "var(--line, #E2E8F0)"}`,
+                  background: isFlagged ? "#FFFBEB" : "var(--bg, #F7F7F3)",
+                  border: `1px solid ${isFlagged ? "#FCD34D" : "var(--line, #E1E1D9)"}`,
                   cursor: "pointer",
                   fontSize: "12.5px",
                   fontWeight: "500",
@@ -607,7 +600,7 @@ export function CreateTaskModal({
                   onChange={(e) => setIsFlagged(e.target.checked)}
                   style={{ width: "15px", height: "15px" }}
                 />
-                <span>🚩 Gắn cờ quan trọng</span>
+                <span>{tr("Important")}</span>
               </label>
 
               <label
@@ -617,8 +610,8 @@ export function CreateTaskModal({
                   gap: "8px",
                   padding: "8px 10px",
                   borderRadius: "8px",
-                  background: isMilestone ? "#F5F3FF" : "var(--bg, #F8FAFC)",
-                  border: `1px solid ${isMilestone ? "#C4B5FD" : "var(--line, #E2E8F0)"}`,
+                  background: isMilestone ? "#F6FBE4" : "var(--bg, #F7F7F3)",
+                  border: `1px solid ${isMilestone ? "#B4DC1E" : "var(--line, #E1E1D9)"}`,
                   cursor: "pointer",
                   fontSize: "12.5px",
                   fontWeight: "500",
@@ -630,7 +623,7 @@ export function CreateTaskModal({
                   onChange={(e) => setIsMilestone(e.target.checked)}
                   style={{ width: "15px", height: "15px" }}
                 />
-                <span>🎯 Cột mốc (Milestone)</span>
+                <span>{tr("Milestone")}</span>
               </label>
 
               <label
@@ -640,8 +633,8 @@ export function CreateTaskModal({
                   gap: "8px",
                   padding: "8px 10px",
                   borderRadius: "8px",
-                  background: isProblem ? "#FEF2F2" : "var(--bg, #F8FAFC)",
-                  border: `1px solid ${isProblem ? "#FCA5A5" : "var(--line, #E2E8F0)"}`,
+                  background: isProblem ? "#FEF2F2" : "var(--bg, #F7F7F3)",
+                  border: `1px solid ${isProblem ? "#FCA5A5" : "var(--line, #E1E1D9)"}`,
                   cursor: "pointer",
                   fontSize: "12.5px",
                   fontWeight: "500",
@@ -653,7 +646,7 @@ export function CreateTaskModal({
                   onChange={(e) => setIsProblem(e.target.checked)}
                   style={{ width: "15px", height: "15px" }}
                 />
-                <span>⚠️ Có vấn đề / Rủi ro</span>
+                <span>{tr("Has an issue or risk")}</span>
               </label>
 
               <label
@@ -663,8 +656,8 @@ export function CreateTaskModal({
                   gap: "8px",
                   padding: "8px 10px",
                   borderRadius: "8px",
-                  background: canAutomate ? "#F0FDF4" : "var(--bg, #F8FAFC)",
-                  border: `1px solid ${canAutomate ? "#86EFAC" : "var(--line, #E2E8F0)"}`,
+                  background: canAutomate ? "#F0FDF4" : "var(--bg, #F7F7F3)",
+                  border: `1px solid ${canAutomate ? "#86EFAC" : "var(--line, #E1E1D9)"}`,
                   cursor: "pointer",
                   fontSize: "12.5px",
                   fontWeight: "500",
@@ -676,7 +669,7 @@ export function CreateTaskModal({
                   onChange={(e) => setCanAutomate(e.target.checked)}
                   style={{ width: "15px", height: "15px" }}
                 />
-                <span>🤖 Tự động hoá AI</span>
+                <span>{tr("AI automation")}</span>
               </label>
             </div>
           </div>
@@ -689,11 +682,11 @@ export function CreateTaskModal({
                   display: "block",
                   fontSize: "12.5px",
                   fontWeight: "600",
-                  color: "var(--text, #1E2632)",
+                  color: "var(--text, #141513)",
                   marginBottom: "6px",
                 }}
               >
-                Người tham gia phối hợp ({assigneeIds.length})
+                {tr("Collaborators (")}{assigneeIds.length})
               </label>
               <div
                 style={{
@@ -703,8 +696,8 @@ export function CreateTaskModal({
                   maxHeight: "84px",
                   overflowY: "auto",
                   padding: "6px",
-                  background: "var(--bg, #F8FAFC)",
-                  border: "1px solid var(--line, #E2E8F0)",
+                  background: "var(--bg, #F7F7F3)",
+                  border: "1px solid var(--line, #E1E1D9)",
                   borderRadius: "10px",
                 }}
               >
@@ -720,9 +713,9 @@ export function CreateTaskModal({
                         borderRadius: "6px",
                         fontSize: "12px",
                         fontWeight: "500",
-                        border: `1px solid ${isChecked ? "#4F46E5" : "var(--line, #CBD5E1)"}`,
-                        background: isChecked ? "#EEF2FF" : "var(--panel, #FFFFFF)",
-                        color: isChecked ? "#4F46E5" : "var(--text, #1E2632)",
+                        border: `1px solid ${isChecked ? "var(--brand)" : "var(--line, #D3D3CA)"}`,
+                        background: isChecked ? "#F6FBE4" : "var(--panel, #FFFFFF)",
+                        color: isChecked ? "var(--brand)" : "var(--text, #141513)",
                         cursor: "pointer",
                         display: "flex",
                         alignItems: "center",
@@ -745,25 +738,25 @@ export function CreateTaskModal({
                 display: "block",
                 fontSize: "12.5px",
                 fontWeight: "600",
-                color: "var(--text, #1E2632)",
+                color: "var(--text, #141513)",
                 marginBottom: "6px",
               }}
             >
-              Mô tả chi tiết & Ghi chú
+              {tr("Description & notes")}
             </label>
             <textarea
               rows={3}
               disabled={loading}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Nhập yêu cầu thực hiện, tiêu chí nghiệm thu hoặc ghi chú cho người nhận việc..."
+              placeholder={tr("Requirements, acceptance criteria or notes for the assignee…")}
               style={{
                 width: "100%",
                 padding: "8px 12px",
                 borderRadius: "10px",
-                border: "1px solid var(--line, #CBD5E1)",
+                border: "1px solid var(--line, #D3D3CA)",
                 background: "var(--panel, #FFFFFF)",
-                color: "var(--text, #1E2632)",
+                color: "var(--text, #141513)",
                 fontSize: "13px",
                 outline: "none",
                 resize: "vertical",
@@ -782,16 +775,16 @@ export function CreateTaskModal({
               gap: "10px",
               padding: "10px 12px",
               borderRadius: "10px",
-              background: "rgba(79, 70, 229, 0.06)",
-              border: "1px solid rgba(79, 70, 229, 0.15)",
+              background: "rgba(94, 140, 14, 0.06)",
+              border: "1px solid rgba(94, 140, 14, 0.15)",
               fontSize: "12px",
-              color: "#3730A3",
+              color: "var(--green-800)",
               lineHeight: "1.4",
             }}
           >
-            <span style={{ fontSize: "16px", marginTop: "1px" }}>📄</span>
+            <span style={{ marginTop: "1px", display: "inline-flex" }}><Icon name="wiki" size={16} /></span>
             <div>
-              <b>Tự động tạo Google Doc:</b> Một tài liệu Google Doc theo chuẩn công việc sẽ được tự động khởi tạo trên Google Drive và đính kèm vào thẻ việc này.
+              <b>{tr("Google Doc created automatically:")}</b> {tr("a task document is created in Google Drive and attached to this task.")}
             </div>
           </div>
           )}
@@ -802,16 +795,16 @@ export function CreateTaskModal({
               style={{
                 padding: "10px 12px",
                 borderRadius: "10px",
-                background: "#FEF2F2",
+                background: "var(--tint-red)",
                 border: "1px solid #FCA5A5",
-                color: "#B91C1C",
+                color: "var(--on-tint-red)",
                 fontSize: "13px",
                 display: "flex",
                 alignItems: "center",
                 gap: "8px",
               }}
             >
-              <span>⚠️</span>
+              <span><Icon name="alert" size={16} /></span>
               <span style={{ flex: 1 }}>{error}</span>
             </div>
           )}
@@ -825,24 +818,24 @@ export function CreateTaskModal({
               gap: "10px",
               marginTop: "6px",
               paddingTop: "14px",
-              borderTop: "1px solid var(--line, #ECEEF3)",
+              borderTop: "1px solid var(--line, #E1E1D9)",
               flexShrink: 0,
             }}
           >
             <Button type="button" variant="default" onClick={onClose} disabled={loading}>
-              Huỷ
+              {tr("Cancel")}
             </Button>
             <Button
               type="submit"
               variant="primary"
               disabled={loading}
               style={{
-                background: "linear-gradient(135deg, #4F46E5 0%, #4338CA 100%)",
-                borderColor: "#4338CA",
+                background: "var(--brand)",
+                borderColor: "var(--green-800)",
                 minWidth: "120px",
               }}
             >
-              {loading ? (editing ? "Đang lưu..." : "Đang tạo...") : editing ? "Lưu thay đổi" : "Tạo công việc"}
+              {loading ? (editing ? tr("Saving…") : tr("Creating…")) : editing ? tr("Save changes") : tr("Create task")}
             </Button>
           </div>
         </form>

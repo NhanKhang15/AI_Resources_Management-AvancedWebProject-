@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 export type TaskGroup = "mine" | "dept" | "all";
 
 export interface TaskGroupTabsProps {
@@ -6,9 +7,9 @@ export interface TaskGroupTabsProps {
 }
 
 const GROUPS: { id: TaskGroup; label: string }[] = [
-  { id: "mine", label: "Của tôi" },
-  { id: "dept", label: "Cả phòng" },
-  { id: "all", label: "Toàn công ty" },
+  { id: "mine", label: tr("Mine") },
+  { id: "dept", label: tr("My department") },
+  { id: "all", label: tr("Whole company") },
 ];
 
 export function TaskGroupTabs({ active, onChange }: TaskGroupTabsProps) {

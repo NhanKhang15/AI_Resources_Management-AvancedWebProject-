@@ -1,7 +1,7 @@
 const GRADIENTS = [
-  "linear-gradient(135deg,#6366f1,#8b5cf6,#ec4899)",
-  "linear-gradient(135deg,#0ea5e9,#22c7e8,#10b981)",
-  "linear-gradient(135deg,#f59e0b,#ef4444)",
+  "#141513",
+  "#2F6B3F",
+  "#4F6A08",
 ];
 
 /** Banner chỉ mang tính trang trí (không lưu ở backend) — chọn cố định theo id để không đổi màu mỗi lần tải lại. */

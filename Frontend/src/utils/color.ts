@@ -1,4 +1,4 @@
-const PALETTE = ["#4F6EF7", "#10B981", "#F59E0B", "#8B5CF6", "#EC4899", "#0EA5E9", "#0D9488"];
+const PALETTE = ["#4F6A08", "#1F4D3A", "#2F6B3F", "#3F5507", "#141513", "#3C5A14", "#5E7A1E", "#3C3F39"];
 
 /** Màu ổn định theo tên/khoá (dùng cho avatar, chấm màu dự án...) — cùng tên luôn ra cùng màu. */
 export function colorFromName(name: string): string {

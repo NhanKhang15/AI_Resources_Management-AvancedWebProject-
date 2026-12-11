@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Panel } from "../../components/ui/Panel";
 import type { WikiPageItem } from "../../api/wiki";
 
@@ -42,8 +43,8 @@ function renderNode(node: TreeNode, depth: number, selectedId: string | null, on
 export function WikiPageList({ pages, selectedId, onSelect }: WikiPageListProps) {
   const tree = buildTree(pages);
   return (
-    <Panel title={`📂 Tất cả trang (${pages.length})`} className="wiki-list" style={{ width: 280, flexShrink: 0, maxHeight: "70vh", overflow: "auto" }}>
-      {pages.length === 0 && <div className="mini-empty">Chưa có trang nào.</div>}
+    <Panel title={tr("All pages ({{p0}})", { p0: pages.length })} className="wiki-list" style={{ width: 280, flexShrink: 0, maxHeight: "70vh", overflow: "auto" }}>
+      {pages.length === 0 && <div className="mini-empty">{tr("No pages yet.")}</div>}
       {tree.map((node) => renderNode(node, 0, selectedId, onSelect))}
     </Panel>
   );

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Icon, type IconName } from "../../components/ui/Icon";
 import type { NavItemData } from "../../types/assistant";
 
@@ -20,7 +21,7 @@ export function MobileTabBar({ items, activeId, onNavigate, maxItems = 5 }: Mobi
   const visible = items.slice(0, maxItems);
 
   return (
-    <nav className="mtab" aria-label="Navigation">
+    <nav className="mtab" aria-label={tr("Navigation")}>
       {visible.map((item) => (
         <a
           key={item.id}

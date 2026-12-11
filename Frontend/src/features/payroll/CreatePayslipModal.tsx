@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { Modal } from "../../components/ui/Modal";
 import { Button } from "../../components/ui/Button";
@@ -38,7 +39,7 @@ export function CreatePayslipModal({ isOpen, onClose, onCreate, defaultPeriod, e
 
   async function handleSubmit() {
     if (!employeeId) {
-      setError("Vui lòng chọn nhân viên");
+      setError(tr("Choose an employee"));
       return;
     }
     setError(null);
@@ -57,19 +58,19 @@ export function CreatePayslipModal({ isOpen, onClose, onCreate, defaultPeriod, e
       });
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Tạo phiếu lương thất bại");
+      setError(err instanceof Error ? err.message : tr("Couldn't create the payslip"));
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <Modal isOpen={isOpen} title="✨ Đề xuất phiếu lương" onClose={onClose}>
+    <Modal isOpen={isOpen} title={tr("Propose payslip")} onClose={onClose}>
       <form className="settings-form" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
         <label>
-          Nhân viên
+          {tr("Employee")}
           <select value={employeeId} onChange={(e) => setEmployeeId(e.target.value)}>
-            <option value="">— Chọn nhân viên —</option>
+            <option value="">{tr("— Choose an employee —")}</option>
             {employees.map((e) => (
               <option key={e.id} value={e.id}>
                 {e.full_name}
@@ -78,38 +79,38 @@ export function CreatePayslipModal({ isOpen, onClose, onCreate, defaultPeriod, e
           </select>
         </label>
         <label>
-          Kỳ lương
+          {tr("Period")}
           <input type="month" value={period} onChange={(e) => setPeriod(e.target.value)} />
         </label>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <label style={{ flex: 1, minWidth: 120 }}>
-            Lương cơ bản
-            <input type="number" min={0} value={baseSalary} onChange={(e) => setBaseSalary(e.target.value)} placeholder="VNĐ" />
+            {tr("Base salary")}
+            <input type="number" min={0} value={baseSalary} onChange={(e) => setBaseSalary(e.target.value)} placeholder={tr("VND")} />
           </label>
           <label style={{ flex: 1, minWidth: 120 }}>
-            Phụ cấp
+            {tr("Allowances")}
             <input type="number" min={0} value={allowance} onChange={(e) => setAllowance(e.target.value)} />
           </label>
           <label style={{ flex: 1, minWidth: 120 }}>
-            Thưởng
+            {tr("Bonus")}
             <input type="number" min={0} value={bonus} onChange={(e) => setBonus(e.target.value)} />
           </label>
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <label style={{ flex: 1, minWidth: 120 }}>
-            Bảo hiểm
+            {tr("Insurance")}
             <input type="number" min={0} value={insurance} onChange={(e) => setInsurance(e.target.value)} />
           </label>
           <label style={{ flex: 1, minWidth: 120 }}>
-            Thuế TNCN
+            {tr("Income tax")}
             <input type="number" min={0} value={tax} onChange={(e) => setTax(e.target.value)} />
           </label>
           <label style={{ flex: 1, minWidth: 120 }}>
-            Khấu trừ khác
+            {tr("Other deductions")}
             <input type="number" min={0} value={otherDeduction} onChange={(e) => setOtherDeduction(e.target.value)} />
           </label>
           <label style={{ flex: 1, minWidth: 100 }}>
-            Ngày công
+            {tr("Working days")}
             <input type="number" min={0} max={31} value={workDays} onChange={(e) => setWorkDays(e.target.value)} />
           </label>
         </div>
@@ -117,7 +118,7 @@ export function CreatePayslipModal({ isOpen, onClose, onCreate, defaultPeriod, e
         {error && <div className="text-sm text-red-600 font-medium">{error}</div>}
 
         <Button variant="primary" type="submit" disabled={saving}>
-          {saving ? "Đang lưu..." : "✨ Tạo đề xuất"}
+          {saving ? tr("Saving…") : tr("Create proposal")}
         </Button>
       </form>
     </Modal>
